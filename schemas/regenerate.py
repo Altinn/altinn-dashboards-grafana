@@ -18,6 +18,7 @@ KINDS = {
     "GrafanaFolder": "grafanafolders",
     "GrafanaNotificationPolicy": "grafananotificationpolicies",
     "GrafanaNotificationPolicyRoute": "grafananotificationpolicyroutes",
+    "GrafanaNotificationTemplate": "grafananotificationtemplates",
 }
 BASE = ("https://raw.githubusercontent.com/grafana/grafana-operator/"
         f"{OPERATOR_VERSION}/config/crd/bases/grafana.integreatly.org_")
