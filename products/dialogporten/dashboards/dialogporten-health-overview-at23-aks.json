@@ -1,0 +1,3948 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": true,
+      "title": "Reference health dashboard",
+      "type": "link",
+      "url": "/d/fexgf9j6dydxca/1ef99b2?var-sub=8a353de8-d81d-468d-a40d-f3574b6bb3f4&var-env=test&var-envrg=dp-be-test-rg&var-envval=i7se3jtjey3lo"
+    }
+  ],
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dis-core-at23-products-amw"
+      },
+      "description": "Completed HTTP requests per second over five minutes, grouped by the AKS deployment that handled them. Health probes and /metrics are excluded. End-user routes handled by web-api-so count under SO deployment. New route/status counters need a baseline before their first increase is visible; missing telemetry stays No data.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "hideTimeOverride": true,
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "displayMode": "gradient",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 18,
+          "valueSize": 60
+        },
+        "textMode": "value_and_name",
+        "wideLayout": false
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "(sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-so\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m]))) or vector(0/0)",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "ServiceOwner",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "(sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-eu\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m]))) or vector(0/0)",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "EndUser",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "(sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"graphql\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m]))) or vector(0/0)",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "GraphQL",
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "title": "Requests per second",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dis-core-at23-products-amw"
+      },
+      "description": "HTTP 5xx percentage of non-probe requests in a five-minute window, per AKS deployment. A window without observed traffic is No data, not a healthy 0%. Includes the exception-testing endpoint; GraphQL errors returned with HTTP 200 are not HTTP 5xx.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "mappings": [
+            {
+              "options": {
+                "match": "null",
+                "result": {
+                  "color": "text",
+                  "text": "No data"
+                }
+              },
+              "type": "special"
+            },
+            {
+              "options": {
+                "match": "nan",
+                "result": {
+                  "color": "text",
+                  "text": "No data"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "min": 0,
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 0
+      },
+      "hideTimeOverride": true,
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 14,
+          "valueSize": 30
+        },
+        "textMode": "value_and_name",
+        "wideLayout": false
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "(100 * ((sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-so\",http_route!~\"/health(/.*)?|/metrics(/.*)?\",http_response_status_code=~\"5..\"}[5m])) or (0 * sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-so\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])))) / (sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-so\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])) > 0))) or vector(0/0)",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "SO",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "(100 * ((sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-eu\",http_route!~\"/health(/.*)?|/metrics(/.*)?\",http_response_status_code=~\"5..\"}[5m])) or (0 * sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-eu\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])))) / (sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-eu\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])) > 0))) or vector(0/0)",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "EU",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "(100 * ((sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"graphql\",http_route!~\"/health(/.*)?|/metrics(/.*)?\",http_response_status_code=~\"5..\"}[5m])) or (0 * sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"graphql\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])))) / (sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"graphql\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])) > 0))) or vector(0/0)",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "GraphQL",
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "title": "Server Errors",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Messages waiting in the MassTransit outbox: latest five-minute mean, with a trend over the selected time range. Orange means every recorded outbox sample in the trailing 30 minutes exceeded 250. Green means that persistent-backlog condition is not met; it does not guarantee healthy draining. Colour is neutral when the warning query has no sample within five minutes. The separate alert also has a 15-minute pending period.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
+          },
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "match": "null",
+                "result": {
+                  "color": "text",
+                  "text": "No data"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "min": 0,
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 0
+      },
+      "hideTimeOverride": true,
+      "id": 12,
+      "options": {
+        "colorMode": "value",
+        "displayMode": "gradient",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "let step = 1m;\nlet startTime = bin($__timeFrom(), step);\nlet endTime = bin(min_of($__timeTo(), now()), step) - step;\nlet minutes = customMetrics\n| where timestamp >= startTime - 4m and timestamp < endTime + step\n| where name == \"dialogporten.outbox.queue_size\"\n| summarize MinuteValue=avg(value) by b=bin(timestamp, step);\nlet rolling = minutes\n| mv-expand offset=range(0, 4, 1) to typeof(long)\n| extend timestamp=b + offset * step\n| summarize Mean=avg(MinuteValue) by timestamp;\nrange timestamp from startTime to endTime step step\n| join kind=leftouter rolling on timestamp\n| project timestamp, ['Outbox queue size']=Mean\n| order by timestamp asc",
+            "resources": [
+              "/subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-be-test-rg/providers/Microsoft.Insights/components/dp-be-test-applicationInsights"
+            ],
+            "resultFormat": "time_series",
+            "timeColumn": "timestamp"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        },
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "let endTime = min_of($__timeTo(), now());\ncustomMetrics\n| where timestamp > endTime - 30m and timestamp <= endTime\n| where name == \"dialogporten.outbox.queue_size\"\n| summarize Samples=count(), Minimum=min(value), Latest=max(timestamp)\n| project Colour=case(Samples == 0 or Latest < endTime - 5m, \"text\", Minimum > 250, \"orange\", \"green\")",
+            "resources": [
+              "/subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-be-test-rg/providers/Microsoft.Insights/components/dp-be-test-applicationInsights"
+            ],
+            "resultFormat": "table",
+            "timeColumn": "timestamp"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "B"
+        }
+      ],
+      "title": "Outbox backlog",
+      "transformations": [
+        {
+          "id": "configFromData",
+          "options": {
+            "applyTo": {
+              "id": "byType",
+              "options": "number"
+            },
+            "configRefId": "B",
+            "mappings": [
+              {
+                "fieldName": "Colour",
+                "handlerKey": "color",
+                "reducerId": "last"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Unprocessed messages across every queue and topic in Dialogporten's Service Bus, averaged over five minutes. A sustained climb means a consumer is falling behind.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "#EAB839",
+                "value": 500
+              },
+              {
+                "color": "orange",
+                "value": 1500
+              },
+              {
+                "color": "red",
+                "value": 5000
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 0
+      },
+      "hideTimeOverride": true,
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "displayMode": "gradient",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "ActiveMessages",
+            "metricNamespace": "microsoft.servicebus/namespaces",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.servicebus/namespaces",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-test-rg",
+                "resourceName": "dp-be-test-service-bus-i7se3jtjey3lo",
+                "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+        }
+      ],
+      "timeShift": "1m",
+      "title": "Active msgs · DP",
+      "transformations": [
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "DP active messages",
+            "mode": "windowFunctions",
+            "replaceFields": true,
+            "window": {
+              "field": "Count of active messages in a Queue/Topic.",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 5,
+              "windowSizeMode": "fixed"
+            }
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dis-core-at23-products-amw"
+      },
+      "description": "Completed HTTP requests per second over five minutes, grouped by the AKS deployment that handled them. Health probes and /metrics are excluded. End-user routes handled by web-api-so count under SO deployment. New route/status counters need a baseline before their first increase is visible; missing telemetry stays No data.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 4
+      },
+      "hideTimeOverride": true,
+      "id": 23,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-so\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m]))",
+          "format": "time_series",
+          "instant": false,
+          "legendFormat": "ServiceOwner",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "transformations": [],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dis-core-at23-products-amw"
+      },
+      "description": "Completed HTTP requests per second over five minutes, grouped by the AKS deployment that handled them. Health probes and /metrics are excluded. End-user routes handled by web-api-so count under SO deployment. New route/status counters need a baseline before their first increase is visible; missing telemetry stays No data.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 4
+      },
+      "hideTimeOverride": true,
+      "id": 25,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-eu\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m]))",
+          "format": "time_series",
+          "instant": false,
+          "legendFormat": "EndUser",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "transformations": [],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dis-core-at23-products-amw"
+      },
+      "description": "Completed HTTP requests per second over five minutes, grouped by the AKS deployment that handled them. Health probes and /metrics are excluded. End-user routes handled by web-api-so count under SO deployment. New route/status counters need a baseline before their first increase is visible; missing telemetry stays No data.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 4
+      },
+      "hideTimeOverride": true,
+      "id": 24,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"graphql\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m]))",
+          "format": "time_series",
+          "instant": false,
+          "legendFormat": "GraphQL",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "transformations": [],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dis-core-at23-products-amw"
+      },
+      "description": "HTTP 5xx percentage of non-probe requests in a five-minute window, per AKS deployment. A window without observed traffic is No data, not a healthy 0%. Includes the exception-testing endpoint; GraphQL errors returned with HTTP 200 are not HTTP 5xx.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisGridShow": false,
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "axisSoftMax": 3,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "match": "nan",
+                "result": {
+                  "color": "text",
+                  "text": "No data"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SO"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "EU"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GraphQL"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 4
+      },
+      "hideTimeOverride": true,
+      "id": 26,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "100 * ((sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-so\",http_route!~\"/health(/.*)?|/metrics(/.*)?\",http_response_status_code=~\"5..\"}[5m])) or (0 * sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-so\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])))) / (sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-so\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])) > 0))",
+          "format": "time_series",
+          "instant": false,
+          "legendFormat": "SO",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "100 * ((sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-eu\",http_route!~\"/health(/.*)?|/metrics(/.*)?\",http_response_status_code=~\"5..\"}[5m])) or (0 * sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-eu\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])))) / (sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-eu\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])) > 0))",
+          "format": "time_series",
+          "instant": false,
+          "legendFormat": "EU",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "100 * ((sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"graphql\",http_route!~\"/health(/.*)?|/metrics(/.*)?\",http_response_status_code=~\"5..\"}[5m])) or (0 * sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"graphql\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])))) / (sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"graphql\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])) > 0))",
+          "format": "time_series",
+          "instant": false,
+          "legendFormat": "GraphQL",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "transformations": [],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Latest available one-minute maximum dead-letter backlog. Dialogporten covers the shared test namespace; Adapter is the exact altinn.dialogportenadapter.webapi entity in the AT23 notifications namespace. Gauge samples are not summed over time.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Dialogporten"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Adapter"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 4
+      },
+      "hideTimeOverride": true,
+      "id": 29,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "DeadletteredMessages",
+            "metricNamespace": "microsoft.servicebus/namespaces",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.servicebus/namespaces",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-test-rg",
+                "resourceName": "dp-be-test-service-bus-i7se3jtjey3lo",
+                "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [
+              {
+                "dimension": "EntityName",
+                "filters": [
+                  "altinn.dialogportenadapter.webapi"
+                ],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "DeadletteredMessages",
+            "metricNamespace": "microsoft.servicebus/namespaces",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.servicebus/namespaces",
+                "region": "norwayeast",
+                "resourceGroup": "altinnplatform-at23-rg",
+                "resourceName": "altinn-notifications-at23-service-bus",
+                "subscription": "de41df22-8dd0-435b-98dd-6152cd371e92"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "B",
+          "subscription": "de41df22-8dd0-435b-98dd-6152cd371e92"
+        }
+      ],
+      "timeShift": "1m",
+      "title": "DLQ",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Five-minute mean of the one-minute maximum active-message backlog on altinn.dialogportenadapter.webapi in the AT23 notifications namespace.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 10
+              },
+              {
+                "color": "orange",
+                "value": 25
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Adapter"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 4
+      },
+      "hideTimeOverride": true,
+      "id": 30,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [
+              {
+                "dimension": "EntityName",
+                "filters": [
+                  "altinn.dialogportenadapter.webapi"
+                ],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "ActiveMessages",
+            "metricNamespace": "microsoft.servicebus/namespaces",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.servicebus/namespaces",
+                "region": "norwayeast",
+                "resourceGroup": "altinnplatform-at23-rg",
+                "resourceName": "altinn-notifications-at23-service-bus",
+                "subscription": "de41df22-8dd0-435b-98dd-6152cd371e92"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "B",
+          "subscription": "de41df22-8dd0-435b-98dd-6152cd371e92"
+        }
+      ],
+      "timeShift": "1m",
+      "title": "Active msgs · Adapter",
+      "transformations": [
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Adapter active messages",
+            "mode": "windowFunctions",
+            "replaceFields": true,
+            "window": {
+              "field": "Count of active messages in a Queue/Topic.",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 5,
+              "windowSizeMode": "fixed"
+            }
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dis-core-at23-products-amw"
+      },
+      "description": "Five-minute HTTP duration histogram p95 in milliseconds, per AKS deployment. Requires an estimated increase of at least 25 non-probe requests. Based on Prometheus metrics rather than selectively sampled Application Insights request traces. Buckets approximate the percentile.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "match": "null",
+                "result": {
+                  "color": "text",
+                  "text": "Low sample / no data"
+                }
+              },
+              "type": "special"
+            },
+            {
+              "options": {
+                "match": "nan",
+                "result": {
+                  "color": "text",
+                  "text": "Low sample / no data"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "min": 0,
+          "noValue": "Low sample / no data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 500
+              },
+              {
+                "color": "red",
+                "value": 1000
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "ServiceOwner"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "EndUser"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 0,
+        "y": 8
+      },
+      "id": 6,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value_and_name",
+        "wideLayout": false
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "((1000 * histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-so\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])))) and on () (sum(increase(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-so\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])) >= 25)) or vector(0/0)",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "ServiceOwner",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "((1000 * histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-eu\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])))) and on () (sum(increase(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-eu\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])) >= 25)) or vector(0/0)",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "EndUser",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "Latency p95 - WebAPI",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dis-core-at23-products-amw"
+      },
+      "description": "Five-minute HTTP duration histogram p95 in milliseconds, per AKS deployment. Requires an estimated increase of at least 25 non-probe requests. Based on Prometheus metrics rather than selectively sampled Application Insights request traces. Buckets approximate the percentile. Measures the whole GraphQL HTTP request, not each GraphQL operation or subscription.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "match": "null",
+                "result": {
+                  "color": "text",
+                  "text": "Low sample / no data"
+                }
+              },
+              "type": "special"
+            },
+            {
+              "options": {
+                "match": "nan",
+                "result": {
+                  "color": "text",
+                  "text": "Low sample / no data"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "min": 0,
+          "noValue": "Low sample / no data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 1000
+              },
+              {
+                "color": "red",
+                "value": 5000
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 5,
+        "y": 8
+      },
+      "id": 11,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "((1000 * histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"graphql\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])))) and on () (sum(increase(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"graphql\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])) >= 25)) or vector(0/0)",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "GraphQL",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Latency p95 - GraphQL",
+      "transformations": [],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Postgres CPU use as a share of the instance, taking each minute's average. Short spikes read lower here than on the IOPS and bandwidth gauges, which take each minute's peak.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 10,
+        "y": 8
+      },
+      "id": 3,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "cpu_percent",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-test-rg",
+                "resourceName": "dp-be-test-postgres2-i7se3jtjey3lo",
+                "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+        }
+      ],
+      "title": "DB CPU",
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Trailing 10-minute mean IOPS share. Diagnostic only: saturation alert additionally requires queue depth ≥100. IOPS alone is not proof of user impact.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 75
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 13,
+        "y": 8
+      },
+      "hideTimeOverride": true,
+      "id": 9,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "disk_iops_consumed_percentage",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-test-rg",
+                "resourceName": "dp-be-test-postgres2-i7se3jtjey3lo",
+                "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+        }
+      ],
+      "timeShift": "1m",
+      "title": "DB IOPS",
+      "transformations": [
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "DB IOPS",
+            "mode": "windowFunctions",
+            "replaceFields": true,
+            "window": {
+              "field": "Disk IOPS Consumed Percentage",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 10,
+              "windowSizeMode": "fixed"
+            }
+          }
+        }
+      ],
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Cache memory used for key/value pairs as a percentage of available cache memory, from Azure's Used Memory Percentage metric. Shows the latest available one-minute maximum. The 0–100% scale follows the cache capacity automatically; this is not process RSS (which also includes fragmentation and metadata).",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "match": "null",
+                "result": {
+                  "color": "text",
+                  "text": "No data"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "max": 100,
+          "min": 0,
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 8
+      },
+      "id": 27,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "dimensionFilters": [],
+            "metricName": "usedmemorypercentage",
+            "metricNamespace": "Microsoft.Cache/Redis",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "Microsoft.Cache/Redis",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-test-rg",
+                "resourceName": "dp-be-test-redis-i7se3jtjey3lo",
+                "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+        }
+      ],
+      "title": "Redis Memory",
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Used storage percentage, bytes used and bytes free on the shared Dialogporten test PostgreSQL server.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 85
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Used %"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "max"
+              },
+              {
+                "id": "displayName",
+                "value": "Used"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "text",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "max"
+              },
+              {
+                "id": "displayName",
+                "value": "Free"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "text",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 20,
+        "y": 8
+      },
+      "id": 14,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value_and_name",
+        "wideLayout": false
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "storage_percent",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-test-rg",
+                "resourceName": "dp-be-test-postgres2-i7se3jtjey3lo",
+                "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "storage_used",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-test-rg",
+                "resourceName": "dp-be-test-postgres2-i7se3jtjey3lo",
+                "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "B",
+          "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "storage_free",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-test-rg",
+                "resourceName": "dp-be-test-postgres2-i7se3jtjey3lo",
+                "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "C",
+          "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+        }
+      ],
+      "title": "DB Usage",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dis-core-at23-products-amw"
+      },
+      "description": "Five-minute HTTP duration histogram p95 in milliseconds, per AKS deployment. Requires an estimated increase of at least 25 non-probe requests. Based on Prometheus metrics rather than selectively sampled Application Insights request traces. Buckets approximate the percentile.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "axisSoftMax": 600,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed+area"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 500
+              },
+              {
+                "color": "red",
+                "value": 1000
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "ServiceOwner"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "EndUser"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 0,
+        "y": 12
+      },
+      "id": 22,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "(1000 * histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-so\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])))) and on () (sum(increase(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-so\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])) >= 25)",
+          "format": "time_series",
+          "instant": false,
+          "legendFormat": "ServiceOwner",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "(1000 * histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-eu\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])))) and on () (sum(increase(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"web-api-eu\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])) >= 25)",
+          "format": "time_series",
+          "instant": false,
+          "legendFormat": "EndUser",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "transformations": [],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dis-core-at23-products-amw"
+      },
+      "description": "Five-minute HTTP duration histogram p95 in milliseconds, per AKS deployment. Requires an estimated increase of at least 25 non-probe requests. Based on Prometheus metrics rather than selectively sampled Application Insights request traces. Buckets approximate the percentile. Measures the whole GraphQL HTTP request, not each GraphQL operation or subscription.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "axisSoftMax": 1200,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed+area"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 1000
+              },
+              {
+                "color": "red",
+                "value": 5000
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 5,
+        "y": 12
+      },
+      "id": 20,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "editorMode": "code",
+          "expr": "(1000 * histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"graphql\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])))) and on () (sum(increase(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=\"graphql\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m])) >= 25)",
+          "format": "time_series",
+          "instant": false,
+          "legendFormat": "GraphQL",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "transformations": [],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Open connections on the shared test PostgreSQL server. Gauge maximum is read from the server's max_connections metric; verified as 429 on 22 September 2026. Orange/red thresholds are 75%/90% of that limit.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [],
+          "max": 429,
+          "min": 0,
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 75
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 10,
+        "y": 12
+      },
+      "id": 4,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "active_connections",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-test-rg",
+                "resourceName": "dp-be-test-postgres2-i7se3jtjey3lo",
+                "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "max_connections",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-test-rg",
+                "resourceName": "dp-be-test-postgres2-i7se3jtjey3lo",
+                "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+              }
+            ],
+            "timeGrain": "PT30M"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "B",
+          "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+        }
+      ],
+      "title": "DB Conn",
+      "transformations": [
+        {
+          "id": "configFromData",
+          "options": {
+            "applyTo": {
+              "id": "byName",
+              "options": "Active Connections"
+            },
+            "configRefId": "B",
+            "mappings": [
+              {
+                "fieldName": "Max Connections",
+                "handlerKey": "max",
+                "reducerId": "lastNotNull"
+              }
+            ]
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Time",
+                "Active Connections"
+              ]
+            }
+          }
+        }
+      ],
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Disk input/output bandwidth as a share of what's provisioned, each minute's peak.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 75
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 13,
+        "y": 12
+      },
+      "id": 10,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "disk_bandwidth_consumed_percentage",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-test-rg",
+                "resourceName": "dp-be-test-postgres2-i7se3jtjey3lo",
+                "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+        }
+      ],
+      "title": "DB IO BW",
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Age of the oldest open transaction, idle ones included. A hung query or a leaked idle-in-transaction session shows up here as a steady climb, before request latency degrades. Long-running maintenance (pg_dump, manual vacuum) also registers. Not smoothed: the spike is the signal.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisGridShow": false,
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "axisSoftMax": 30,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 120
+              },
+              {
+                "color": "red",
+                "value": 600
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 12
+      },
+      "id": 28,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000
+            ],
+            "dimensionFilters": [],
+            "metricName": "longest_transaction_time_sec",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-test-rg",
+                "resourceName": "dp-be-test-postgres2-i7se3jtjey3lo",
+                "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+        }
+      ],
+      "title": "DB Oldest Txn",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "AKS-only recorded feature operations and GraphQL operation traces. REST Feature Metric Recorded Information logs are currently absent from the products LAW. GraphQL traces are selectively sampled, so their recorded counts are not complete operation throughput. HTTP rates remain available in Prometheus panels.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 0,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "id": 7,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "let step = 1m;\nlet startTime = $__timeFrom();\nlet endTime = bin(min_of($__timeTo(), now()), step);\nlet WebApiOps =\n    traces\n    | where timestamp >= startTime and timestamp < endTime\n    | where cloud_RoleName in (\"dialogporten-web-api-so\", \"dialogporten-web-api-eu\")\n    | where message startswith \"Feature Metric Recorded\"\n    | extend Parts = split(tostring(customDimensions.FeatureType), \".\")\n    | extend Area = tostring(Parts[6])\n    | extend Area = case(Area == \"ServiceOwner\", \"SO\", Area == \"EndUser\", \"EU\",\n                         Area == \"AccessManagement\", \"AM\", Area == \"WellKnown\", \"WK\", Area)\n    | project timestamp, Op = strcat(Area, \".\", tostring(Parts[-1])), Weight = todouble(coalesce(itemCount, 1));\nlet GraphQlOps =\n    requests\n    | where timestamp >= startTime and timestamp < endTime\n    | where cloud_RoleName == \"dialogporten-graphql\"\n    | where name startswith \"GQL: \"\n    | extend Operation = substring(name, 5)\n    | extend Operation = replace_regex(Operation, @\"^(query|mutation|subscription)\\s+\", \"\")\n    | project timestamp, Op = strcat(\"GQL.\", Operation), Weight = todouble(coalesce(itemCount, 1));\nlet Ops = materialize(union WebApiOps, GraphQlOps);\nlet TopOps = toscalar(\n    Ops | summarize n = sum(Weight) by Op | top 6 by n desc | summarize make_set(Op));\nOps\n| extend Op = iif(set_has_element(TopOps, Op), Op, \"other\")\n| summarize Rate = sum(Weight) / 60.0 by timestamp = bin(timestamp, step), Op\n| evaluate pivot(Op, sum(Rate))\n| order by timestamp asc\n",
+            "resources": [
+              "/subscriptions/3be00243-992b-41a2-8bb5-34ed04f7d653/resourceGroups/dis-core-at23-monitor-rg/providers/Microsoft.Insights/components/dis-core-at23-products-ai"
+            ],
+            "resultFormat": "time_series",
+            "timeColumn": "timestamp"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "timeFrom": "15m",
+      "title": "Ops by operation (ops/s)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "AKS-only Feature Metric Recorded logs grouped by CallerOrg, with the same organization map as the test dashboard. These Information-level events are not currently reaching the products LAW, so the panel cannot populate until collection is corrected. No Container Apps traffic is substituted.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 0,
+          "displayName": "${__field.labels.CallerOrg}",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": ""
+            },
+            "properties": []
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "id": 15,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "let step = 1m;\nlet startTime = $__timeFrom();\nlet endTime = bin(min_of($__timeTo(), now()), step);\n\n// Altinn service owners (altinncdn.no/orgs/altinn-orgs.json, fetched 2026-08-27),\n// full Norwegian names, marked with a trailing *.\nlet OrgMap = datatable(CallerOrg:string, ServiceOwner:string)\n[\n    \"999999990\", \"ACN Test org*\",\n    \"995646137\", \"Avfall Sør AS*\",\n    \"974706121\", \"Altinn Sentralforvaltning*\",\n    \"999999991\", \"BFT Test org*\",\n    \"916960190\", \"BITS AS*\",\n    \"964338531\", \"Bergen kommune*\",\n    \"974760673\", \"Brønnøysundregistrene*\",\n    \"989023578\", \"Brannvesenet Midt IKS*\",\n    \"986128433\", \"Barne-, ungdoms- og familiedirektoratet*\",\n    \"974761211\", \"Arbeidstilsynet*\",\n    \"310797510\", \"Digdir Labs*\",\n    \"986252932\", \"Direktoratet for forvaltning og økonomistyring*\",\n    \"974760223\", \"Direktoratet for byggkvalitet*\",\n    \"991825827\", \"Digdir*\",\n    \"964983291\", \"Digitale Helgeland*\",\n    \"984195796\", \"Domstolene i Norge*\",\n    \"974760282\", \"Direktoratet for mineralforvaltning*\",\n    \"974761467\", \"Datatilsynet*\",\n    \"867668292\", \"Direktoratet for Strålevern og Atomsikkerhet*\",\n    \"974760983\", \"Direktoratet for samfunnssikkerhet og beredskap*\",\n    \"915933149\", \"Direktoratet for e-helse*\",\n    \"915925529\", \"Elhub*\",\n    \"983609155\", \"Enova SF*\",\n    \"971203420\", \"Fiskeridirektoratet*\",\n    \"983744516\", \"Folkehelseinstituttet*\",\n    \"941856543\", \"Fjellinjen AS*\",\n    \"987414502\", \"Fellesordning for avtalefestet pensjon*\",\n    \"921693230\", \"Viken Fylkeskommune*\",\n    \"972417815\", \"Fiskeri- og kystdepartementet*\",\n    \"986105174\", \"Forsvaret*\",\n    \"985847215\", \"Gjenopptakelseskommisjonen*\",\n    \"942114184\", \"Husbanken*\",\n    \"983544622\", \"Helsedirektoratet*\",\n    \"928033821\", \"Hemit HF*\",\n    \"971349077\", \"Havforskningsinstituttet*\",\n    \"964951284\", \"Horten kommune*\",\n    \"997005562\", \"Helse Møre og Romsdal*\",\n    \"974761394\", \"Statens Helsetilsyn*\",\n    \"985359385\", \"IKT Agder IKS*\",\n    \"930283487\", \"Indigo IKT IKS*\",\n    \"938275130\", \"Skedsmo kommune*\",\n    \"964965226\", \"Stavanger kommune*\",\n    \"820710592\", \"Lillestrøm kommune*\",\n    \"942110464\", \"Trondheim kommune*\",\n    \"970935657\", \"Statens forurensningstilsyn*\",\n    \"840747972\", \"Finanstilsynet*\",\n    \"971032146\", \"Kommuner/fylkeskommuner*\",\n    \"931796003\", \"KS Digitale fellestjenester*\",\n    \"974761246\", \"Konkurransetilsynet*\",\n    \"971040238\", \"Kartverket*\",\n    \"874783242\", \"Kystverket*\",\n    \"818711832\", \"Luftambulansetjenesten HF*\",\n    \"981105516\", \"Luftfartstilsynet*\",\n    \"982391490\", \"Lotteri- og stiftelsestilsynet*\",\n    \"985399077\", \"Mattilsynet*\",\n    \"999601391\", \"Miljødirektoratet*\",\n    \"957387969\", \"MIDTRE NAMDAL AVFALLSSELSKAP IKS*\",\n    \"889640782\", \"Arbeids- og velferdsetaten (NAV)*\",\n    \"937884117\", \"Norges Bank*\",\n    \"976029100\", \"Nasjonalbiblioteket*\",\n    \"922092648\", \"Nordre Follo kommune*\",\n    \"994598759\", \"Norsk helsenett*\",\n    \"974446871\", \"Nasjonal kommunikasjonsmyndighet*\",\n    \"971527412\", \"Kulturdirektoratet*\",\n    \"985042667\", \"NOKUT (Nasjonalt organ for kvalitet i utdanningen)*\",\n    \"870917732\", \"Sokkeldirektoratet*\",\n    \"984936923\", \"Norsk pasientskadeerstatning*\",\n    \"985165262\", \"Nasjonal sikkerhetsmyndighet*\",\n    \"970205039\", \"Norges vassdrags- og energidirektorat*\",\n    \"977161630\", \"Energidepartementet*\",\n    \"971183675\", \"Oslo kommune*\",\n    \"874761532\", \"Økokrim*\",\n    \"971526157\", \"Patentstyret*\",\n    \"982531950\", \"Politiet*\",\n    \"915429785\", \"Politi- og lensmannsetaten*\",\n    \"993474118\", \"ReIT AS*\",\n    \"971042656\", \"ROMSDALSHALVØYA INTERKOMMUNALE RENOVASJONSSELSKAP IKS*\",\n    \"975936333\", \"Remidt IKS*\",\n    \"971278374\", \"Statsbygg*\",\n    \"974761262\", \"Sjøfartsdirektoratet*\",\n    \"999999992\", \"Klima- og forurensningsdirektoratet*\",\n    \"974762501\", \"Statsforvalteren i Vestfold og Telemark*\",\n    \"881143712\", \"Statens havarikommisjon*\",\n    \"971648198\", \"Statens innkrevingssentral*\",\n    \"974761076\", \"Skatteetaten*\",\n    \"918929673\", \"Sivil klareringsmyndighet*\",\n    \"981544315\", \"Landbruksdirektoratet*\",\n    \"960885406\", \"Statens Lånekasse for utdanning*\",\n    \"974761122\", \"Direktoratet for medisinske produkter*\",\n    \"974760967\", \"Statens pensjonskasse*\",\n    \"986186999\", \"Statens Sivilrettsforvaltning*\",\n    \"971526920\", \"Statistisk sentralbyrå*\",\n    \"919824573\", \"SØRE SUNNMØRE IKT KOMMUNALT OPPGÅVEFELLESSKAP*\",\n    \"921627009\", \"Statsforvalterens fellestjenester*\",\n    \"874761222\", \"Statens arbeidsmiljøinstitutt*\",\n    \"998554640\", \"Statped*\",\n    \"971032081\", \"Statens vegvesen*\",\n    \"915772137\", \"Symfoni AS*\",\n    \"880455702\", \"Tolletaten*\",\n    \"960509811\", \"Trafikkforsikringsforeningen*\",\n    \"914459265\", \"Advokattilsynet*\",\n    \"974761084\", \"Trygderetten*\",\n    \"974760746\", \"Utlendingsdirektoratet*\",\n    \"970018131\", \"Utdanningsdirektoratet*\",\n    \"916132727\", \"Valgdirektoratet*\",\n    \"998283914\", \"Novari IKS*\"\n];\n// Consumers that are not service owners show as their organisation number:\n// their names are not kept in this public repository.\nlet ConsumerMap = datatable(CallerOrg:string, ConsumerName:string)[];\nlet Calls = materialize(\n    traces\n    | where timestamp >= startTime and timestamp < endTime\n    | where cloud_RoleName in (\"dialogporten-web-api-so\", \"dialogporten-web-api-eu\")\n    | where message startswith \"Feature Metric Recorded\"\n    | extend CallerOrg = tostring(customDimensions.CallerOrg), Weight = todouble(coalesce(itemCount, 1))\n    // Altinn platform services call on behalf of other organisations, so name the\n    // service rather than the org holding the token. Derived from the resource\n    // being acted on, since no client id reaches this telemetry.\n    | extend PlatformSvc = case(\n          tostring(customDimensions.ServiceResource) contains \"migratedcorrespondence\", \"Digdir / Correspondence*\",\n          tostring(customDimensions.ServiceResource) startswith \"urn:altinn:resource:eformidling\", \"Digdir / eFormidling*\",\n          \"\")\n    | lookup kind=leftouter OrgMap on CallerOrg\n    | lookup kind=leftouter ConsumerMap on CallerOrg\n    | extend CallerOrg = coalesce(\n          iif(CallerOrg == \"991825827\" and isnotempty(PlatformSvc), PlatformSvc, \"\"),\n          ServiceOwner, ConsumerName, CallerOrg));\n// Collapse the long tail into a single series so the legend stays readable.\n// The busiest 8 callers are ~99% of traffic; the rest are grouped, not dropped.\nlet TopCallers = toscalar(\n    Calls\n    | summarize n = sum(Weight) by CallerOrg\n    | top 8 by n desc\n    | summarize make_set(CallerOrg));\nCalls\n| extend CallerOrg = iif(set_has_element(TopCallers, CallerOrg), CallerOrg, \"other\")\n| summarize RPS = sum(Weight) / 60.0 by timestamp = bin(timestamp, step), CallerOrg\n| where timestamp < bin(now(), step)\n| order by timestamp asc",
+            "resources": [
+              "/subscriptions/3be00243-992b-41a2-8bb5-34ed04f7d653/resourceGroups/dis-core-at23-monitor-rg/providers/Microsoft.Insights/components/dis-core-at23-products-ai"
+            ],
+            "resultFormat": "time_series",
+            "timeColumn": "timestamp"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "timeFrom": "15m",
+      "title": "Ops by caller (ops/s)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "id": 32,
+      "panels": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "description": "Available replicas per deployment. Compare desired count in the replica chart below; no data is not zero.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                },
+                {
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
+              "noValue": "No data",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 6,
+            "x": 0,
+            "y": 25
+          },
+          "id": 33,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": false
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "dis-core-at23-products-amw"
+              },
+              "editorMode": "code",
+              "expr": "max by (deployment) (kube_deployment_status_replicas_available{namespace=\"product-dialogporten\",cluster=\"dis-core-at23-aks\"})",
+              "format": "time_series",
+              "instant": true,
+              "legendFormat": "{{deployment}}",
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Available replicas",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "description": "Extrapolated restart increases across current application-container series during the selected range; Linkerd sidecars excluded.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                },
+                {
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
+              "noValue": "No data",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 6,
+            "x": 6,
+            "y": 25
+          },
+          "id": 34,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": false
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "dis-core-at23-products-amw"
+              },
+              "editorMode": "code",
+              "expr": "sum by (container) (increase(kube_pod_container_status_restarts_total{namespace=\"product-dialogporten\",cluster=\"dis-core-at23-aks\",container=~\"web-api-so|web-api-eu|graphql|service\"}[$__range]))",
+              "format": "time_series",
+              "instant": true,
+              "legendFormat": "{{container}}",
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "App restarts · selected range",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "description": "Recent means an HTTP metric sample in the last 3 minutes, including probes, while Kubernetes reports desired replicas. This is telemetry freshness, not application success or direct scrape health.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "options": {
+                    "0": {
+                      "color": "red",
+                      "text": "Stale / missing"
+                    },
+                    "1": {
+                      "color": "green",
+                      "text": "Recent"
+                    }
+                  },
+                  "type": "value"
+                },
+                {
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                },
+                {
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
+              "noValue": "No data",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 6,
+            "x": 12,
+            "y": 25
+          },
+          "id": 35,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": false
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "dis-core-at23-products-amw"
+              },
+              "editorMode": "code",
+              "expr": "(((time() - max by (k8s_deployment_name) (timestamp(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=~\"web-api-so|web-api-eu|graphql|service\"}))) < bool 180) or on (k8s_deployment_name) (0 * max by (k8s_deployment_name) (label_replace(kube_deployment_spec_replicas{cluster=\"dis-core-at23-aks\",namespace=\"product-dialogporten\",deployment=~\"web-api-so|web-api-eu|graphql|service\"} > 0, \"k8s_deployment_name\", \"$1\", \"deployment\", \"(.*)\")))) and on (k8s_deployment_name) max by (k8s_deployment_name) (label_replace(kube_deployment_spec_replicas{cluster=\"dis-core-at23-aks\",namespace=\"product-dialogporten\",deployment=~\"web-api-so|web-api-eu|graphql|service\"} > 0, \"k8s_deployment_name\", \"$1\", \"deployment\", \"(.*)\"))",
+              "format": "time_series",
+              "instant": true,
+              "legendFormat": "{{k8s_deployment_name}}",
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Recent HTTP telemetry",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "description": "Observed means at least one non-probe HTTP series in the last 24 hours, not a request count or current traffic assertion. Not observed is expected before API traffic starts; no telemetry at all remains no data.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "options": {
+                    "0": {
+                      "color": "blue",
+                      "text": "Not observed"
+                    },
+                    "1": {
+                      "color": "green",
+                      "text": "Observed"
+                    }
+                  },
+                  "type": "value"
+                },
+                {
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                },
+                {
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
+              "noValue": "No data",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 6,
+            "x": 18,
+            "y": 25
+          },
+          "id": 36,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": false
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "dis-core-at23-products-amw"
+              },
+              "editorMode": "code",
+              "expr": "max by (k8s_deployment_name) (present_over_time(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=~\"web-api-so|web-api-eu|graphql\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[24h])) or on (k8s_deployment_name) (0 * max by (k8s_deployment_name) (present_over_time(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=~\"web-api-so|web-api-eu|graphql\"}[24h])))",
+              "format": "time_series",
+              "instant": true,
+              "legendFormat": "{{k8s_deployment_name}}",
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "API HTTP series · last 24h",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "description": "CPU cores used by application containers, summed across replicas. Linkerd sidecars excluded.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 6,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "decimals": 2,
+              "mappings": [
+                {
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                },
+                {
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
+              "noValue": "No data",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "cores"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 0,
+            "y": 30
+          },
+          "id": 37,
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "dis-core-at23-products-amw"
+              },
+              "editorMode": "code",
+              "expr": "sum by (container) (rate(container_cpu_usage_seconds_total{namespace=\"product-dialogporten\",cluster=\"dis-core-at23-aks\",container=~\"web-api-so|web-api-eu|graphql|service\"}[5m]))",
+              "format": "time_series",
+              "instant": false,
+              "legendFormat": "{{container}}",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "App CPU · cores",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "description": "Working-set bytes for application containers, summed across replicas. Linkerd sidecars excluded.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 6,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "decimals": 2,
+              "mappings": [
+                {
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                },
+                {
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
+              "noValue": "No data",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 12,
+            "y": 30
+          },
+          "id": 38,
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "dis-core-at23-products-amw"
+              },
+              "editorMode": "code",
+              "expr": "sum by (container) (container_memory_working_set_bytes{namespace=\"product-dialogporten\",cluster=\"dis-core-at23-aks\",container=~\"web-api-so|web-api-eu|graphql|service\"})",
+              "format": "time_series",
+              "instant": false,
+              "legendFormat": "{{container}}",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "App memory · working set",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "description": "Diagnostic comparison. Probe traffic is not included in the API panels above; API series stay absent until recorded. Uses trailing 5-minute rates.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 6,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "decimals": 2,
+              "mappings": [
+                {
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                },
+                {
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
+              "noValue": "No data",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "reqps"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 0,
+            "y": 37
+          },
+          "id": 39,
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "dis-core-at23-products-amw"
+              },
+              "editorMode": "code",
+              "expr": "sum by (k8s_deployment_name) (rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=~\"web-api-so|web-api-eu|graphql\",http_route=~\"/health(/.*)?|/metrics(/.*)?\"}[5m]))",
+              "format": "time_series",
+              "instant": false,
+              "legendFormat": "{{k8s_deployment_name}} · probes",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "dis-core-at23-products-amw"
+              },
+              "editorMode": "code",
+              "expr": "sum by (k8s_deployment_name) (rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"product-dialogporten\",k8s_cluster_name=\"dis-core-at23-aks\",k8s_deployment_name=~\"web-api-so|web-api-eu|graphql\",http_route!~\"/health(/.*)?|/metrics(/.*)?\"}[5m]))",
+              "format": "time_series",
+              "instant": false,
+              "legendFormat": "{{k8s_deployment_name}} · API",
+              "range": true,
+              "refId": "B"
+            }
+          ],
+          "title": "HTTP telemetry · probes and API traffic",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dis-core-at23-products-amw"
+          },
+          "description": "Available versus desired replicas per deployment from kube-state-metrics.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 6,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "decimals": 2,
+              "mappings": [
+                {
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                },
+                {
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "color": "text",
+                      "text": "No data"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
+              "noValue": "No data",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 12,
+            "y": 37
+          },
+          "id": 40,
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "dis-core-at23-products-amw"
+              },
+              "editorMode": "code",
+              "expr": "max by (deployment) (kube_deployment_status_replicas_available{namespace=\"product-dialogporten\",cluster=\"dis-core-at23-aks\"})",
+              "format": "time_series",
+              "instant": false,
+              "legendFormat": "{{deployment}} · available",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "dis-core-at23-products-amw"
+              },
+              "editorMode": "code",
+              "expr": "max by (deployment) (kube_deployment_spec_replicas{namespace=\"product-dialogporten\",cluster=\"dis-core-at23-aks\"})",
+              "format": "time_series",
+              "instant": false,
+              "legendFormat": "{{deployment}} · desired",
+              "range": true,
+              "refId": "B"
+            }
+          ],
+          "title": "Replicas · available and desired",
+          "type": "timeseries"
+        }
+      ],
+      "title": "Runtime and telemetry diagnostics",
+      "type": "row"
+    }
+  ],
+  "preload": false,
+  "refresh": "30s",
+  "schemaVersion": 42,
+  "tags": [
+    "Azure Monitor",
+    "Dialogporten",
+    "AKS",
+    "AT23",
+    "Overview"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "Dialogporten-Test",
+          "value": "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+        },
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "definition": "",
+        "description": "Retained for the environment rollout. Dashboard queries currently use AT23 applications and shared Dialogporten test resources.",
+        "label": "Subscription",
+        "name": "sub",
+        "options": [],
+        "query": {
+          "azureLogAnalytics": {
+            "query": "",
+            "resources": []
+          },
+          "azureResourceGraph": {
+            "query": "resourcecontainers\n| where type == 'microsoft.resources/subscriptions'\n| where name startswith 'Dialogporten'\n| project text = name, value = subscriptionId"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "8a353de8-d81d-468d-a40d-f3574b6bb3f4",
+            "c595f787-450d-4c57-84fa-abc5f95d5459",
+            "e4926efc-0577-47b3-9c3d-757925630eca"
+          ]
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "test",
+          "value": "test"
+        },
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "description": "Retained for the environment rollout. Dashboard queries currently use AT23 applications and shared Dialogporten test resources.",
+        "label": "Environment",
+        "name": "env",
+        "options": [],
+        "query": {
+          "azureLogAnalytics": {
+            "query": "",
+            "resources": []
+          },
+          "queryType": "Azure Resource Groups",
+          "refId": "A",
+          "subscription": "$sub"
+        },
+        "refresh": 1,
+        "regex": "dp-be-(?<env>test|yt01|staging|prod)-rg",
+        "regexApplyTo": "value",
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "dp-be-test-rg",
+          "value": "dp-be-test-rg"
+        },
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "hide": 2,
+        "label": "EnvironmentResourceGroup",
+        "name": "envrg",
+        "options": [],
+        "query": {
+          "azureLogAnalytics": {
+            "query": "",
+            "resources": []
+          },
+          "queryType": "Azure Resource Groups",
+          "refId": "A",
+          "subscription": "$sub"
+        },
+        "refresh": 1,
+        "regex": "dp-be-$env-rg",
+        "regexApplyTo": "value",
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "definition": "",
+        "description": "Suffix used in resource names (postgres/service-bus)",
+        "hide": 2,
+        "label": "Unique environment value",
+        "name": "envval",
+        "options": [],
+        "query": {
+          "azureLogAnalytics": {
+            "query": "",
+            "resources": []
+          },
+          "azureResourceGraph": {
+            "query": "Resources\n| where subscriptionId =~ '$sub'\n| where resourceGroup =~ '$envrg'\n| where type =~ 'microsoft.dbforpostgresql/flexibleservers'\n| project name"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "$sub"
+          ]
+        },
+        "refresh": 1,
+        "regex": "^dp-be-$env-postgres2-(?<text>[a-z0-9]+)$",
+        "regexApplyTo": "value",
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Dialogporten — Health Overview (AT23 / AKS)",
+  "uid": "dp-health-overview-aks",
+  "weekStart": ""
+}

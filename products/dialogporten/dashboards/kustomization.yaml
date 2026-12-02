@@ -1,0 +1,111 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: grafana
+generatorOptions:
+  disableNameSuffixHash: true
+resources:
+  - net-runtime-monitor-azure-monitor.yaml
+  - application-insights.yaml
+  - container-app-jobs.yaml
+  - container-apps.yaml
+  - container-apps-aggregate-view.yaml
+  - deployments.yaml
+  - dialogporten-error-digest-prod-wip.yaml
+  - dialogporten-exceptions-perf.yaml
+  - dialogporten-exceptions-prod.yaml
+  - dialogporten-exceptions-staging.yaml
+  - dialogporten-exceptions-test.yaml
+  - dialogporten-api-outcomes-and-dependencies-experimental.yaml
+  - dialogporten-health-overview-tv-azure-monitor.yaml
+  - dialogporten-health-overview-tv-azure-monitor-experimental.yaml
+  - dialogporten-health-overview-tv-azure-monitor-experimental-simple.yaml
+  - dialogporten-message-delivery-experimental.yaml
+  - dialogporten-platform-services-experimental.yaml
+  - dialogporten-recovery-experimental.yaml
+  - okr.yaml
+  - overview.yaml
+  - postgresql-flexible-server.yaml
+  - redis.yaml
+  - tv-monitor.yaml
+  - dialogporten-flux.yaml
+  - dialogporten-app-insights-views-prototype.yaml
+  - dialogporten-health-overview-at23-aks.yaml
+configMapGenerator:
+  - name: dashboard-dialogporten-net-runtime-monitor-azure-monitor
+    files:
+      - net-runtime-monitor-azure-monitor.json
+  - name: dashboard-dialogporten-application-insights
+    files:
+      - application-insights.json
+  - name: dashboard-dialogporten-container-app-jobs
+    files:
+      - container-app-jobs.json
+  - name: dashboard-dialogporten-container-apps
+    files:
+      - container-apps.json
+  - name: dashboard-dialogporten-container-apps-aggregate-view
+    files:
+      - container-apps-aggregate-view.json
+  - name: dashboard-dialogporten-deployments
+    files:
+      - deployments.json
+  - name: dashboard-dialogporten-dialogporten-error-digest-prod-wip
+    files:
+      - dialogporten-error-digest-prod-wip.json
+  - name: dashboard-dialogporten-dialogporten-exceptions-perf
+    files:
+      - dialogporten-exceptions-perf.json
+  - name: dashboard-dialogporten-dialogporten-exceptions-prod
+    files:
+      - dialogporten-exceptions-prod.json
+  - name: dashboard-dialogporten-dialogporten-exceptions-staging
+    files:
+      - dialogporten-exceptions-staging.json
+  - name: dashboard-dialogporten-dialogporten-exceptions-test
+    files:
+      - dialogporten-exceptions-test.json
+  - name: dashboard-dialogporten-dialogporten-api-outcomes-and-dependencies-experimental
+    files:
+      - dialogporten-api-outcomes-and-dependencies-experimental.json
+  - name: dashboard-dialogporten-dialogporten-health-overview-tv-azure-monitor
+    files:
+      - dialogporten-health-overview-tv-azure-monitor.json
+  - name: dashboard-dialogporten-dialogporten-health-overview-tv-azure-monitor-experimental
+    files:
+      - dialogporten-health-overview-tv-azure-monitor-experimental.json
+  - name: dashboard-dialogporten-dialogporten-health-overview-tv-azure-monitor-experimental-simple
+    files:
+      - dialogporten-health-overview-tv-azure-monitor-experimental-simple.json
+  - name: dashboard-dialogporten-dialogporten-message-delivery-experimental
+    files:
+      - dialogporten-message-delivery-experimental.json
+  - name: dashboard-dialogporten-dialogporten-platform-services-experimental
+    files:
+      - dialogporten-platform-services-experimental.json
+  - name: dashboard-dialogporten-dialogporten-recovery-experimental
+    files:
+      - dialogporten-recovery-experimental.json
+  - name: dashboard-dialogporten-okr
+    files:
+      - okr.json
+  - name: dashboard-dialogporten-overview
+    files:
+      - overview.json
+  - name: dashboard-dialogporten-postgresql-flexible-server
+    files:
+      - postgresql-flexible-server.json
+  - name: dashboard-dialogporten-redis
+    files:
+      - redis.json
+  - name: dashboard-dialogporten-tv-monitor
+    files:
+      - tv-monitor.json
+  - name: dashboard-dialogporten-dialogporten-flux
+    files:
+      - dialogporten-flux.json
+  - name: dashboard-dialogporten-dialogporten-app-insights-views-prototype
+    files:
+      - dialogporten-app-insights-views-prototype.json
+  - name: dashboard-dialogporten-dialogporten-health-overview-at23-aks
+    files:
+      - dialogporten-health-overview-at23-aks.json

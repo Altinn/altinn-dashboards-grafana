@@ -1,0 +1,411 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "links": [
+    {
+      "includeVars": false,
+      "keepTime": true,
+      "title": "Health overview",
+      "type": "link",
+      "url": "/d/fexgf9j6dydxca?var-env=$env&var-sub=$sub"
+    },
+    {
+      "includeVars": false,
+      "keepTime": true,
+      "title": "Jobs",
+      "type": "link",
+      "url": "/d/Wh6Si5g4t?var-env=$env&var-sub=$sub"
+    },
+    {
+      "includeVars": false,
+      "keepTime": true,
+      "title": "Recovery · Experimental",
+      "type": "link",
+      "url": "/d/dp-recovery-exp?var-env=$env&var-sub=$sub"
+    },
+    {
+      "includeVars": false,
+      "keepTime": true,
+      "title": "Platform services · Experimental",
+      "type": "link",
+      "url": "/d/dp-platform-exp?var-env=$env&var-sub=$sub"
+    }
+  ],
+  "panels": [
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "content": "**Experimental · read-only**  \nNative PostgreSQL point-in-time recovery and Backup Vault retention are separate protections. This view matches protected resource IDs to live servers; `ProtectionConfigured` alone does not prove recoverability. Azure Resource Graph shows current inventory.\n\n**Restore exercise / achieved RTO: unknown.** No restore-test evidence is connected. A listed recovery point does not prove a successful restore. Missing nonproduction vaulted coverage is not automatically an outage.",
+        "mode": "markdown"
+      },
+      "title": "Recovery coverage",
+      "transparent": true,
+      "type": "text"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Current server inventory. Coverage is a source-ID match, not an assertion that a vault is mandatory for this environment.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "VaultCoverage"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "Matching vaulted protection found": {
+                        "color": "blue",
+                        "index": 1
+                      },
+                      "No matching vaulted protection found": {
+                        "color": "orange",
+                        "index": 0
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "id": 2,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "azureResourceGraph": {
+            "query": "resources\n| where subscriptionId =~ '$sub' and resourceGroup =~ 'dp-be-$env-rg' and type =~ 'microsoft.dbforpostgresql/flexibleservers'\n| extend SourceId=tolower(id)\n| project SourceId, Server=name, NativeRetentionDays=toint(properties.backup.backupRetentionDays), EarliestNativeRestore=todatetime(properties.backup.earliestRestoreDate), GeoRedundantBackup=tostring(properties.backup.geoRedundantBackup), HA=tostring(properties.highAvailability.mode)\n| join kind=leftouter (\n RecoveryServicesResources | where type =~ 'microsoft.dataprotection/backupvaults/backupinstances'\n | extend SourceId=tolower(tostring(properties.dataSourceInfo.resourceID))\n | project SourceId, VaultInstance=name, LatestVaultedRestore=todatetime(properties.backupInstanceExtendedProperties.recoveryPointInfo.latestRecoveryPointInPrimaryRegion)\n) on SourceId\n| extend VaultCoverage=iff(isempty(VaultInstance),'No matching vaulted protection found','Matching vaulted protection found')\n| project Server,NativeRetentionDays,EarliestNativeRestore,GeoRedundantBackup,HA,VaultCoverage,LatestVaultedRestore",
+            "resultFormat": "table"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "$sub"
+          ]
+        }
+      ],
+      "title": "Live databases · native PITR and matching vaulted protection",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "No rows means no matching vaulted instances were discovered. Empty data is not successful protection.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SourceExists"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "Source resource exists": {
+                        "color": "blue",
+                        "index": 1
+                      },
+                      "Source resource missing": {
+                        "color": "red",
+                        "index": 0
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "id": 3,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "azureResourceGraph": {
+            "query": "RecoveryServicesResources\n| where subscriptionId =~ '$sub' and resourceGroup =~ 'dp-be-$env-rg' and type =~ 'microsoft.dataprotection/backupvaults/backupinstances'\n| extend SourceId=tolower(tostring(properties.dataSourceInfo.resourceID))\n| project SourceId, ProtectedSource=tostring(properties.dataSourceInfo.resourceName), ProtectionState=tostring(properties.currentProtectionState), LatestRecoveryPoint=todatetime(properties.backupInstanceExtendedProperties.recoveryPointInfo.latestRecoveryPointInPrimaryRegion), BackupFrequency=tostring(properties.backupInstanceExtendedProperties.policyExtendedInfo.configuredRPGenerationFrequency), Retention=tostring(properties.backupInstanceExtendedProperties.policyExtendedInfo.configuredMaximumRetention)\n| join kind=leftouter (resources | project SourceId=tolower(id),LiveResource=name) on SourceId\n| extend SourceExists=iff(isempty(LiveResource),'Source resource missing','Source resource exists'),RecoveryPointAgeDays=datetime_diff('day',now(),LatestRecoveryPoint)\n| project ProtectedSource,SourceExists,ProtectionState,LatestRecoveryPoint,RecoveryPointAgeDays,BackupFrequency,Retention",
+            "resultFormat": "table"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "$sub"
+          ]
+        }
+      ],
+      "title": "Vaulted protection · source existence and recovery-point age",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Fixed bounded 30-day history exposed by Resource Graph. Absence of jobs does not prove absence of backups; check native PITR and protection inventory.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "Completed": {
+                        "color": "green",
+                        "index": 1
+                      },
+                      "Failed": {
+                        "color": "red",
+                        "index": 0
+                      },
+                      "InProgress": {
+                        "color": "blue",
+                        "index": 2
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "id": 4,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "azureResourceGraph": {
+            "query": "RecoveryServicesResources\n| where subscriptionId =~ '$sub' and resourceGroup =~ 'dp-be-$env-rg' and type =~ 'microsoft.dataprotection/backupvaults/backupjobs'\n| where todatetime(properties.startTime) > ago(30d)\n| project Started=todatetime(properties.startTime),Ended=todatetime(properties.endTime),Source=tostring(properties.dataSourceName),Operation=tostring(properties.operation),Status=tostring(properties.status),Error=tostring(properties.errorDetails[0].innerError.code),Duration=tostring(properties.duration)\n| order by Started desc",
+            "resultFormat": "table"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "$sub"
+          ]
+        }
+      ],
+      "title": "Backup / restore attempts · last 30 days",
+      "type": "table"
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": [
+    "Dialogporten",
+    "experimental"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "prod",
+          "value": "prod"
+        },
+        "includeAll": false,
+        "label": "Environment",
+        "multi": false,
+        "name": "env",
+        "options": [
+          {
+            "selected": true,
+            "text": "prod",
+            "value": "prod"
+          },
+          {
+            "selected": false,
+            "text": "staging",
+            "value": "staging"
+          },
+          {
+            "selected": false,
+            "text": "test",
+            "value": "test"
+          },
+          {
+            "selected": false,
+            "text": "yt01",
+            "value": "yt01"
+          }
+        ],
+        "query": "prod,staging,test,yt01",
+        "type": "custom"
+      },
+      {
+        "current": {
+          "text": "c595f787-450d-4c57-84fa-abc5f95d5459",
+          "value": "c595f787-450d-4c57-84fa-abc5f95d5459"
+        },
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "hide": 2,
+        "label": "sub",
+        "name": "sub",
+        "options": [],
+        "query": {
+          "azureResourceGraph": {
+            "query": "ResourceContainers | where type =~ 'microsoft.resources/subscriptions/resourcegroups' | where name =~ 'dp-be-$env-rg' | project text=subscriptionId, value=subscriptionId"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "c595f787-450d-4c57-84fa-abc5f95d5459",
+            "e4926efc-0577-47b3-9c3d-757925630eca",
+            "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+          ]
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Dialogporten — Recovery (Experimental)",
+  "uid": "dp-recovery-exp"
+}

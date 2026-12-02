@@ -1,0 +1,175 @@
+# dashboard-linter exclusions for the Dialogporten dashboards. CI lints each changed JSON with --strict.
+exclusions:
+  panel-datasource-rule:
+    reason: >-
+      Panels pin their datasource (azure-monitor-oob, or dis-core-at23-products-amw on the
+      AT23/AKS board), or use the Azure Monitor-typed ${ds} variable. Dialogporten Flux uses a
+      Prometheus datasource variable named env whose saved default is a real workspace, as in
+      dashboards/dis-core. A ${datasource} variable would save 'default', and a Prometheus-typed
+      panel would then fall back to the first Prometheus datasource. See CLAUDE.md.
+    entries:
+      - dashboard: .NET Runtime Monitor (Azure Monitor)
+      - dashboard: Application insights
+      - dashboard: Container App Jobs
+      - dashboard: Container Apps
+      - dashboard: Container Apps Aggregate View
+      - dashboard: Deployments
+      - dashboard: Dialogporten - Error Digest - Prod (WIP)
+      - dashboard: Dialogporten - Exceptions - Perf
+      - dashboard: Dialogporten - Exceptions - Prod
+      - dashboard: Dialogporten - Exceptions - Staging
+      - dashboard: Dialogporten - Exceptions - Test
+      - dashboard: Dialogporten App Insights views (prototype)
+      - dashboard: Dialogporten Flux
+      - dashboard: Dialogporten — API Outcomes and Dependencies (Experimental)
+      - dashboard: Dialogporten — Health Overview (AT23 / AKS)
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor)
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental Simple
+      - dashboard: Dialogporten — Message Delivery (Experimental)
+      - dashboard: Dialogporten — Platform Services (Experimental)
+      - dashboard: Dialogporten — Recovery (Experimental)
+      - dashboard: OKR
+      - dashboard: Overview
+      - dashboard: PostgreSQL Flexible Server
+      - dashboard: Redis
+      - dashboard: TV Monitor
+  template-datasource-rule:
+    reason: >-
+      No variable named datasource; see panel-datasource-rule.
+    entries:
+      - dashboard: .NET Runtime Monitor (Azure Monitor)
+      - dashboard: Application insights
+      - dashboard: Container App Jobs
+      - dashboard: Container Apps
+      - dashboard: Container Apps Aggregate View
+      - dashboard: Deployments
+      - dashboard: Dialogporten - Error Digest - Prod (WIP)
+      - dashboard: Dialogporten - Exceptions - Perf
+      - dashboard: Dialogporten - Exceptions - Prod
+      - dashboard: Dialogporten - Exceptions - Staging
+      - dashboard: Dialogporten - Exceptions - Test
+      - dashboard: Dialogporten App Insights views (prototype)
+      - dashboard: Dialogporten Flux
+      - dashboard: Dialogporten — API Outcomes and Dependencies (Experimental)
+      - dashboard: Dialogporten — Health Overview (AT23 / AKS)
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor)
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental Simple
+      - dashboard: Dialogporten — Message Delivery (Experimental)
+      - dashboard: Dialogporten — Platform Services (Experimental)
+      - dashboard: Dialogporten — Recovery (Experimental)
+      - dashboard: OKR
+      - dashboard: Overview
+      - dashboard: PostgreSQL Flexible Server
+      - dashboard: Redis
+      - dashboard: TV Monitor
+  uneditable-dashboard:
+    reason: >-
+      Kept editable so a change can be tried in the Grafana UI before it goes into git. The
+      operator re-applies the JSON from git, so edits made in the UI do not last.
+    entries:
+      - dashboard: .NET Runtime Monitor (Azure Monitor)
+      - dashboard: Application insights
+      - dashboard: Container App Jobs
+      - dashboard: Container Apps
+      - dashboard: Container Apps Aggregate View
+      - dashboard: Deployments
+      - dashboard: Dialogporten - Error Digest - Prod (WIP)
+      - dashboard: Dialogporten - Exceptions - Perf
+      - dashboard: Dialogporten - Exceptions - Prod
+      - dashboard: Dialogporten - Exceptions - Staging
+      - dashboard: Dialogporten - Exceptions - Test
+      - dashboard: Dialogporten App Insights views (prototype)
+      - dashboard: Dialogporten Flux
+      - dashboard: Dialogporten — API Outcomes and Dependencies (Experimental)
+      - dashboard: Dialogporten — Health Overview (AT23 / AKS)
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor)
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental Simple
+      - dashboard: Dialogporten — Message Delivery (Experimental)
+      - dashboard: Dialogporten — Platform Services (Experimental)
+      - dashboard: Dialogporten — Recovery (Experimental)
+      - dashboard: OKR
+      - dashboard: Overview
+      - dashboard: PostgreSQL Flexible Server
+      - dashboard: Redis
+      - dashboard: TV Monitor
+  template-on-time-change-reload-rule:
+    reason: >-
+      Variables load with the dashboard, as on the company Grafana. Most list Azure resources
+      (subscriptions, resource groups, resource names), which do not change with the time range.
+    entries:
+      - dashboard: .NET Runtime Monitor (Azure Monitor)
+      - dashboard: Application insights
+      - dashboard: Container App Jobs
+      - dashboard: Container Apps
+      - dashboard: Container Apps Aggregate View
+      - dashboard: Deployments
+      - dashboard: Dialogporten - Exceptions - Perf
+      - dashboard: Dialogporten - Exceptions - Prod
+      - dashboard: Dialogporten - Exceptions - Staging
+      - dashboard: Dialogporten - Exceptions - Test
+      - dashboard: Dialogporten — API Outcomes and Dependencies (Experimental)
+      - dashboard: Dialogporten — Health Overview (AT23 / AKS)
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor)
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental Simple
+      - dashboard: Dialogporten — Message Delivery (Experimental)
+      - dashboard: Dialogporten — Platform Services (Experimental)
+      - dashboard: Dialogporten — Recovery (Experimental)
+      - dashboard: Overview
+      - dashboard: PostgreSQL Flexible Server
+      - dashboard: Redis
+      - dashboard: TV Monitor
+  panel-title-description-rule:
+    reason: >-
+      Ported from the company Grafana, where these panels have no description. Descriptions are
+      added when a dashboard is reworked.
+    entries:
+      - dashboard: .NET Runtime Monitor (Azure Monitor)
+      - dashboard: Application insights
+      - dashboard: Container App Jobs
+      - dashboard: Container Apps
+      - dashboard: Container Apps Aggregate View
+      - dashboard: Dialogporten — Health Overview (AT23 / AKS)
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor)
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental
+      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental Simple
+      - dashboard: Dialogporten — Platform Services (Experimental)
+      - dashboard: OKR
+      - dashboard: Overview
+      - dashboard: PostgreSQL Flexible Server
+      - dashboard: Redis
+      - dashboard: TV Monitor
+  panel-units-rule:
+    reason: >-
+      Tables of job configuration, failure signals, executions, discovered services and
+      callers; their columns mix text, times and counts, so no single unit applies.
+    entries:
+      - dashboard: Container App Jobs
+      - dashboard: Dialogporten App Insights views (prototype)
+      - dashboard: Dialogporten — Platform Services (Experimental)
+  template-job-rule:
+    reason: >-
+      Every series on this dashboard comes from kube-state-metrics in the dis-core workspaces, so
+      a job template would filter nothing. Panels filter on the product-dialogporten namespace
+      instead.
+    entries:
+      - dashboard: Dialogporten Flux
+  template-instance-rule:
+    reason: >-
+      No instance template by design: the instance is the kube-state-metrics scrape target, not
+      the object a panel shows. Panels filter on namespace, object name and pod.
+    entries:
+      - dashboard: Dialogporten Flux
+  target-job-rule:
+    reason: >-
+      Single job per metric family; see template-job-rule.
+    entries:
+      - dashboard: Dialogporten Flux
+  target-instance-rule:
+    reason: >-
+      No instance template; see template-instance-rule.
+    entries:
+      - dashboard: Dialogporten Flux
