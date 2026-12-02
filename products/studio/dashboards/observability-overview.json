@@ -1,7 +1,7 @@
 {
   "uid": "altinn-studio-observability",
   "title": "Altinn Studio - Observability",
-  "description": "Health of the Victoria observability stack in Studio prod (namespace observability): the metrics, logs and traces storage pairs (copies a and b), observability-proxy in front of them, the agents replicating to them, and the VictoriaMetrics operator. From the stack's own metrics, scraped every 30 s by vmagent-self into the stack itself. This dashboard has no environment variable: these self-monitoring metrics describe only the Studio prod observability stack and have no deployment.environment.name dimension.",
+  "description": "Health of the Victoria observability stack in Studio prod (namespace observability): the metrics, logs and traces storage pairs (copies a and b), observability-proxy in front of them, the agents replicating to them, and the VictoriaMetrics operator. From the stack's own metrics, scraped every 30 s by vmagent-self into the stack itself. This dashboard has no environment variable: these self-monitoring metrics describe only the Studio prod observability stack and have no deployment.environment.name dimension. The Collectors row is the exception. It shows the OpenTelemetry Collectors that send telemetry to the stack from Studio's, DIS Core's and Runtime's clusters, from the metrics they send with it, and names each one's environment, cluster and service owner in the legend.",
   "tags": [
     "altinn-studio",
     "altinn-studio-observability"
@@ -2618,6 +2618,318 @@
           "showLegend": true,
           "calcs": [
             "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "links": []
+    },
+    {
+      "type": "row",
+      "title": "Collectors",
+      "id": 37,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 87
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Data the collectors could not export",
+      "description": "What each OpenTelemetry Collector dropped because an exporter gave up retrying or its queue was full (otelcol_exporter_send_failed_*, otelcol_exporter_enqueue_failed_*). Should be zero: anything here is lost. The router's load_balancing exporters send to the gateway in the same cluster, and the gateway's otlp_http exporters send to this stack. The azure_monitor exporters never count a failure, so data lost on its way to Application Insights does not show here.",
+      "id": 38,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 88,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "sum by (Env, cluster, service_owner, collector, exporter, signal) (label_move(label_replace(increase({__name__=~\"otelcol_exporter_(send|enqueue)_failed_(spans|metric_points|log_records)\"}[$__interval]) keep_metric_names, \"signal\", \"$1\", \"__name__\", \"otelcol_exporter_[a-z]+_failed_(.+)\"), \"deployment.environment.name\", \"Env\", \"k8s.cluster.name\", \"cluster\", \"altinn.service_owner\", \"service_owner\", \"k8s.deployment.name\", \"collector\"))",
+          "legendFormat": "{{Env}} {{cluster}} {{service_owner}} {{collector}} \u2192 {{exporter}} {{signal}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "interval": "1m",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "links": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Data the collectors refused",
+      "description": "What each OpenTelemetry Collector's memory limiter refused because the collector was at its memory limit (otelcol_receiver_refused_*). The sender retries for a while and then drops it. Look first at the exporter queues: a queue that cannot drain fills the collector's memory.",
+      "id": 39,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 88,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "sum by (Env, cluster, service_owner, collector, receiver, signal) (label_move(label_replace(increase({__name__=~\"otelcol_receiver_refused_(spans|metric_points|log_records)\"}[$__interval]) keep_metric_names, \"signal\", \"$1\", \"__name__\", \"otelcol_receiver_refused_(.+)\"), \"deployment.environment.name\", \"Env\", \"k8s.cluster.name\", \"cluster\", \"altinn.service_owner\", \"service_owner\", \"k8s.deployment.name\", \"collector\"))",
+          "legendFormat": "{{Env}} {{cluster}} {{service_owner}} {{collector}} {{receiver}} {{signal}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "interval": "1m",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "links": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Data without a route",
+      "description": "What a Runtime router or gateway dropped for want of a route it knows (filter/unrouted). Should be zero. The router drops telemetry from a pod it has no route for, such as one in a namespace it does not know, and the gateway drops telemetry whose route it does not know rather than send it to the wrong workspace.",
+      "id": 40,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 96,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "sum by (Env, cluster, service_owner, collector, signal) (label_move(label_replace(increase({__name__=~\"otelcol_processor_filter_(spans|datapoints|logs).filtered\", filter=\"filter/unrouted\"}[$__interval]) keep_metric_names, \"signal\", \"$1\", \"__name__\", \"otelcol_processor_filter_(spans|datapoints|logs).filtered\"), \"deployment.environment.name\", \"Env\", \"k8s.cluster.name\", \"cluster\", \"altinn.service_owner\", \"service_owner\", \"k8s.deployment.name\", \"collector\"))",
+          "legendFormat": "{{Env}} {{cluster}} {{service_owner}} {{collector}} {{signal}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "interval": "1m",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "links": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Exporter queue use",
+      "description": "How full each OpenTelemetry Collector's exporter queues are, for the replica with the fullest (otelcol_exporter_queue_size over otelcol_exporter_queue_capacity). At 100% the exporter drops what does not fit.",
+      "id": 41,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 96,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "label_move(max by (\"deployment.environment.name\", \"k8s.cluster.name\", \"altinn.service_owner\", \"k8s.deployment.name\", exporter) (otelcol_exporter_queue_size / otelcol_exporter_queue_capacity), \"deployment.environment.name\", \"Env\", \"k8s.cluster.name\", \"cluster\", \"altinn.service_owner\", \"service_owner\", \"k8s.deployment.name\", \"collector\")",
+          "legendFormat": "{{Env}} {{cluster}} {{service_owner}} {{collector}} \u2192 {{exporter}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "max"
           ]
         },
         "tooltip": {
