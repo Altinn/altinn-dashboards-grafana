@@ -1,0 +1,14 @@
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: external-grafana-dialogporten-postgresql-flexible-server
+  namespace: grafana
+spec:
+  folderRef: external-grafana-dialogporten
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  configMapRef:
+    name: dashboard-dialogporten-postgresql-flexible-server
+    key: postgresql-flexible-server.json

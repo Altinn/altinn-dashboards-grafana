@@ -1,0 +1,1385 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "links": [
+    {
+      "includeVars": false,
+      "keepTime": true,
+      "title": "Health overview",
+      "type": "link",
+      "url": "/d/fexgf9j6dydxca?var-env=$env&var-sub=$sub"
+    },
+    {
+      "includeVars": false,
+      "keepTime": true,
+      "title": "Jobs",
+      "type": "link",
+      "url": "/d/Wh6Si5g4t?var-env=$env&var-sub=$sub"
+    },
+    {
+      "includeVars": false,
+      "keepTime": true,
+      "title": "Recovery · Experimental",
+      "type": "link",
+      "url": "/d/dp-recovery-exp?var-env=$env&var-sub=$sub"
+    },
+    {
+      "includeVars": false,
+      "keepTime": true,
+      "title": "Platform services · Experimental",
+      "type": "link",
+      "url": "/d/dp-platform-exp?var-env=$env&var-sub=$sub"
+    }
+  ],
+  "panels": [
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "content": "**Experimental · read-only**  \nResource names and subscriptions follow the selected environment. Key Vault and App Configuration are selected automatically; storage is a per-account selection. **No data is unknown, not zero or healthy.** The inventory below shows what was discovered. No storage account was deployed in `dp-be-test-rg` or `dp-be-yt01-rg` at implementation; storage panels in those environments are not applicable.\n\nPercentages and capacity are gauges; request/result panels show counts per time bucket. Secret/certificate expiry and restore drills are not instrumented here.",
+        "mode": "markdown"
+      },
+      "title": "Platform service scope",
+      "transparent": true,
+      "type": "text"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "id": 2,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "azureResourceGraph": {
+            "query": "resources | where subscriptionId =~ '$sub' and resourceGroup =~ 'dp-be-$env-rg' | where type in~ ('microsoft.keyvault/vaults','microsoft.appconfiguration/configurationstores','microsoft.storage/storageaccounts') | project Resource=name,Type=type,Location=location | order by Type asc,Resource asc",
+            "resultFormat": "table"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "$sub"
+          ]
+        }
+      ],
+      "title": "Discovered platform services",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Availability; Average. No value remains no data. ",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "noValue": "No data",
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 11
+      },
+      "id": 10,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "alias": "Availability",
+            "dimensionFilters": [],
+            "metricName": "Availability",
+            "metricNamespace": "microsoft.keyvault/vaults",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.keyvault/vaults",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "$keyvault",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto",
+            "top": "100"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "Key Vault availability",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "ServiceApiLatency; Average. No value remains no data. ",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "noValue": "No data",
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 11
+      },
+      "id": 11,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "alias": "ServiceApiLatency",
+            "dimensionFilters": [],
+            "metricName": "ServiceApiLatency",
+            "metricNamespace": "microsoft.keyvault/vaults",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.keyvault/vaults",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "$keyvault",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto",
+            "top": "100"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "Key Vault API latency",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "ServiceApiResult; Count. No value remains no data. Split by StatusCodeClass; top 100 series.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "noValue": "No data",
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 11
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Count",
+            "alias": "{{StatusCodeClass}}",
+            "dimensionFilters": [
+              {
+                "dimension": "StatusCodeClass",
+                "filters": [
+                  "*"
+                ],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "ServiceApiResult",
+            "metricNamespace": "microsoft.keyvault/vaults",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.keyvault/vaults",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "$keyvault",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto",
+            "top": "100"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "Key Vault results by HTTP class",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "HttpIncomingRequestCount; Total. No value remains no data. Split by StatusCode; top 100 series.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "noValue": "No data",
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 19
+      },
+      "id": 13,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "alias": "{{StatusCode}}",
+            "dimensionFilters": [
+              {
+                "dimension": "StatusCode",
+                "filters": [
+                  "*"
+                ],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "HttpIncomingRequestCount",
+            "metricNamespace": "microsoft.appconfiguration/configurationstores",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.appconfiguration/configurationstores",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "$config",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto",
+            "top": "100"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "App Configuration requests by status",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "ThrottledHttpRequestCount; Total. No value remains no data. ",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "noValue": "No data",
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 19
+      },
+      "id": 14,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "alias": "ThrottledHttpRequestCount",
+            "dimensionFilters": [],
+            "metricName": "ThrottledHttpRequestCount",
+            "metricNamespace": "microsoft.appconfiguration/configurationstores",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.appconfiguration/configurationstores",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "$config",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto",
+            "top": "100"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "App Configuration throttled requests",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "RequestQuotaUsage; Maximum. No value remains no data. ",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "noValue": "No data",
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 19
+      },
+      "id": 15,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "alias": "RequestQuotaUsage",
+            "dimensionFilters": [],
+            "metricName": "RequestQuotaUsage",
+            "metricNamespace": "microsoft.appconfiguration/configurationstores",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.appconfiguration/configurationstores",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "$config",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto",
+            "top": "100"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "App Configuration quota usage",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Availability; Average. No value remains no data. ",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "noValue": "No data",
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 27
+      },
+      "id": 16,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "alias": "Availability",
+            "dimensionFilters": [],
+            "metricName": "Availability",
+            "metricNamespace": "microsoft.storage/storageaccounts",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.storage/storageaccounts",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "$storage",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto",
+            "top": "100"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "Storage availability",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "SuccessE2ELatency; Average. No value remains no data. ",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "noValue": "No data",
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 27
+      },
+      "id": 17,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "alias": "SuccessE2ELatency",
+            "dimensionFilters": [],
+            "metricName": "SuccessE2ELatency",
+            "metricNamespace": "microsoft.storage/storageaccounts",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.storage/storageaccounts",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "$storage",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto",
+            "top": "100"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "Storage request latency",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Transactions; Total. No value remains no data. Split by ResponseType; top 100 series.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "noValue": "No data",
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 27
+      },
+      "id": 18,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "alias": "{{ResponseType}}",
+            "dimensionFilters": [
+              {
+                "dimension": "ResponseType",
+                "filters": [
+                  "*"
+                ],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "Transactions",
+            "metricNamespace": "microsoft.storage/storageaccounts",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.storage/storageaccounts",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "$storage",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto",
+            "top": "100"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "Storage results by response type",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "SaturationShoebox; Average. No value remains no data. ",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "noValue": "No data",
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 35
+      },
+      "id": 19,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "alias": "SaturationShoebox",
+            "dimensionFilters": [],
+            "metricName": "SaturationShoebox",
+            "metricNamespace": "microsoft.keyvault/vaults",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.keyvault/vaults",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "$keyvault",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto",
+            "top": "100"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "Key Vault saturation",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "HttpIncomingRequestDuration; Average. No value remains no data. ",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "noValue": "No data",
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 35
+      },
+      "id": 20,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "alias": "HttpIncomingRequestDuration",
+            "dimensionFilters": [],
+            "metricName": "HttpIncomingRequestDuration",
+            "metricNamespace": "microsoft.appconfiguration/configurationstores",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.appconfiguration/configurationstores",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "$config",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto",
+            "top": "100"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "App Configuration latency",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "UsedCapacity; Average. No value remains no data. ",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "noValue": "No data",
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 35
+      },
+      "id": 21,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "alias": "UsedCapacity",
+            "dimensionFilters": [],
+            "metricName": "UsedCapacity",
+            "metricNamespace": "microsoft.storage/storageaccounts",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.storage/storageaccounts",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "$storage",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1H",
+            "top": "100"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "Storage used capacity",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": [
+    "Dialogporten",
+    "experimental"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "prod",
+          "value": "prod"
+        },
+        "includeAll": false,
+        "label": "Environment",
+        "multi": false,
+        "name": "env",
+        "options": [
+          {
+            "selected": true,
+            "text": "prod",
+            "value": "prod"
+          },
+          {
+            "selected": false,
+            "text": "staging",
+            "value": "staging"
+          },
+          {
+            "selected": false,
+            "text": "test",
+            "value": "test"
+          },
+          {
+            "selected": false,
+            "text": "yt01",
+            "value": "yt01"
+          }
+        ],
+        "query": "prod,staging,test,yt01",
+        "type": "custom"
+      },
+      {
+        "current": {
+          "text": "c595f787-450d-4c57-84fa-abc5f95d5459",
+          "value": "c595f787-450d-4c57-84fa-abc5f95d5459"
+        },
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "hide": 2,
+        "label": "sub",
+        "name": "sub",
+        "options": [],
+        "query": {
+          "azureResourceGraph": {
+            "query": "ResourceContainers | where type =~ 'microsoft.resources/subscriptions/resourcegroups' | where name =~ 'dp-be-$env-rg' | project text=subscriptionId, value=subscriptionId"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "c595f787-450d-4c57-84fa-abc5f95d5459",
+            "e4926efc-0577-47b3-9c3d-757925630eca",
+            "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+          ]
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "description": "Discovered in the selected environment; empty selection means no resource was discovered.",
+        "hide": 2,
+        "label": "keyvault",
+        "name": "keyvault",
+        "options": [],
+        "query": {
+          "azureResourceGraph": {
+            "query": "resources | where subscriptionId =~ '$sub' and resourceGroup =~ 'dp-be-$env-rg' and type =~ 'microsoft.keyvault/vaults' | project text=name,value=name"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "c595f787-450d-4c57-84fa-abc5f95d5459",
+            "e4926efc-0577-47b3-9c3d-757925630eca",
+            "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+          ]
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "description": "Discovered in the selected environment; empty selection means no resource was discovered.",
+        "hide": 2,
+        "label": "config",
+        "name": "config",
+        "options": [],
+        "query": {
+          "azureResourceGraph": {
+            "query": "resources | where subscriptionId =~ '$sub' and resourceGroup =~ 'dp-be-$env-rg' and type =~ 'microsoft.appconfiguration/configurationstores' | project text=name,value=name"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "c595f787-450d-4c57-84fa-abc5f95d5459",
+            "e4926efc-0577-47b3-9c3d-757925630eca",
+            "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+          ]
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "description": "Discovered in the selected environment; empty selection means no resource was discovered.",
+        "hide": 0,
+        "label": "Storage account",
+        "name": "storage",
+        "options": [],
+        "query": {
+          "azureResourceGraph": {
+            "query": "resources | where subscriptionId =~ '$sub' and resourceGroup =~ 'dp-be-$env-rg' and type =~ 'microsoft.storage/storageaccounts' and name !contains 'backupvault' | project text=name,value=name"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "c595f787-450d-4c57-84fa-abc5f95d5459",
+            "e4926efc-0577-47b3-9c3d-757925630eca",
+            "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+          ]
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Dialogporten — Platform Services (Experimental)",
+  "uid": "dp-platform-exp"
+}

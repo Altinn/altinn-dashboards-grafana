@@ -1,0 +1,14 @@
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: external-grafana-dialogporten-container-app-jobs
+  namespace: grafana
+spec:
+  folderRef: external-grafana-dialogporten
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  configMapRef:
+    name: dashboard-dialogporten-container-app-jobs
+    key: container-app-jobs.json

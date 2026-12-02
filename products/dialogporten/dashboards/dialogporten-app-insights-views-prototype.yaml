@@ -1,0 +1,14 @@
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: external-grafana-dialogporten-dialogporten-app-insights-views-prototype
+  namespace: grafana
+spec:
+  folderRef: external-grafana-dialogporten
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  configMapRef:
+    name: dashboard-dialogporten-dialogporten-app-insights-views-prototype
+    key: dialogporten-app-insights-views-prototype.json

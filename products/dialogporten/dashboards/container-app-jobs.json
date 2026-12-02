@@ -1,0 +1,939 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "datasource",
+          "uid": "grafana"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "target": {
+          "limit": 100,
+          "matchAny": false,
+          "tags": [],
+          "type": "dashboard"
+        },
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "links": [
+    {
+      "includeVars": false,
+      "keepTime": true,
+      "title": "Health overview",
+      "type": "link",
+      "url": "/d/fexgf9j6dydxca?var-env=$env&var-sub=$sub"
+    },
+    {
+      "includeVars": false,
+      "keepTime": true,
+      "title": "Jobs",
+      "type": "link",
+      "url": "/d/Wh6Si5g4t?var-env=$env&var-sub=$sub"
+    },
+    {
+      "includeVars": false,
+      "keepTime": true,
+      "title": "Recovery · Experimental",
+      "type": "link",
+      "url": "/d/dp-recovery-exp?var-env=$env&var-sub=$sub"
+    },
+    {
+      "includeVars": false,
+      "keepTime": true,
+      "title": "Platform services · Experimental",
+      "type": "link",
+      "url": "/d/dp-platform-exp?var-env=$env&var-sub=$sub"
+    }
+  ],
+  "panels": [
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "content": "**Current status panels always assess now** using fixed lookbacks. Charts and execution history follow the selected range (maximum 30 days).\n\nAzure job inventory supplies the names, trigger and UTC cron schedule. Completion status uses a **fixed 30-day lookback**, independent of the chart range, so never-run jobs remain visible. Every-minute runs have 3 minutes of grace, every-five-minute runs 10 minutes, and daily runs one hour. Other cron patterns are explicitly **not assessed**. Manual jobs have no freshness SLA.\n\nFailure events do not prove a failed business operation; use the execution history and logs when investigating. Last job event can be a secret-sync event and is not a successful execution.",
+        "mode": "markdown"
+      },
+      "title": "Job execution and freshness",
+      "transparent": true,
+      "type": "text"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "Latest scheduled run completed": {
+                        "color": "green",
+                        "index": 0
+                      },
+                      "Manual - no schedule SLA": {
+                        "color": "blue",
+                        "index": 4
+                      },
+                      "No successful completion in 30d": {
+                        "color": "red",
+                        "index": 3
+                      },
+                      "Overdue": {
+                        "color": "red",
+                        "index": 2
+                      },
+                      "Schedule outside supported cadence - not assessed": {
+                        "color": "orange",
+                        "index": 5
+                      },
+                      "Within grace - completion pending": {
+                        "color": "blue",
+                        "index": 1
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "id": 2,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": false,
+            "query": "let Inventory = print Items=dynamic(${jobInventory:json})\n| mv-expand Item=Items\n| extend Parts=split(tostring(Item),'~')\n| project Job=tostring(Parts[0]),Trigger=tostring(Parts[1]),CronUTC=tostring(Parts[2]);\nlet LastEvents = ContainerAppSystemLogs_CL\n| where TimeGenerated > ago(30d) and isnotempty(JobName_s)\n| summarize LastSuccess=maxif(TimeGenerated,Reason_s == \"Completed\"),LastJobEvent=max(TimeGenerated),CompletedExecutions=dcountif(ExecutionName_s,Reason_s == \"Completed\" and isnotempty(ExecutionName_s)) by Job=JobName_s;\nInventory\n| join kind=leftouter LastEvents on Job\n| extend CronParts=split(CronUTC,' ')\n| extend DailyHour=toint(CronParts[1]),DailyMinute=toint(CronParts[0])\n| extend DueToday=startofday(now()) + DailyHour*1h + DailyMinute*1m\n| extend MostRecentDue=case(CronUTC == \"* * * * *\",bin(now(),1m),CronUTC == \"*/5 * * * *\",bin(now(),5m),CronUTC matches regex @\"^\\d+ \\d+ \\* \\* \\*$\",iff(now() >= DueToday,DueToday,DueToday-1d),datetime(null)),Grace=case(CronUTC == \"* * * * *\",3m,CronUTC == \"*/5 * * * *\",10m,1h)\n| extend RequiredDue=case(CronUTC == \"* * * * *\",bin(now()-3m,1m),CronUTC == \"*/5 * * * *\",bin(now()-10m,5m),MostRecentDue)\n| extend Status=case(Trigger == \"Manual\",\"Manual - no schedule SLA\",isnull(MostRecentDue),\"Schedule outside supported cadence - not assessed\",isnotnull(LastSuccess) and LastSuccess >= MostRecentDue,\"Latest scheduled run completed\",(isnotnull(LastSuccess) and LastSuccess >= RequiredDue) or (CronUTC !in (\"* * * * *\",\"*/5 * * * *\") and now() <= MostRecentDue+Grace),\"Within grace - completion pending\",isnull(LastSuccess),\"No successful completion in 30d\",\"Overdue\")\n| extend MinutesSinceSuccess=round(datetime_diff('second',now(),LastSuccess)/60.0,1)\n| project Job,Trigger,CronUTC,Status,LastSuccess,MinutesSinceSuccess,MostRecentDue,LastJobEvent,CompletedExecutions\n| where Trigger == \"Schedule\" | order by Job asc",
+            "resources": [
+              "$workspace"
+            ],
+            "resultFormat": "table",
+            "timeColumn": "TimeGenerated"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "timeFrom": "30d",
+      "title": "Current scheduled jobs · latest success and lateness",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "Latest scheduled run completed": {
+                        "color": "green",
+                        "index": 0
+                      },
+                      "Manual - no schedule SLA": {
+                        "color": "blue",
+                        "index": 4
+                      },
+                      "No successful completion in 30d": {
+                        "color": "red",
+                        "index": 3
+                      },
+                      "Overdue": {
+                        "color": "red",
+                        "index": 2
+                      },
+                      "Schedule outside supported cadence - not assessed": {
+                        "color": "orange",
+                        "index": 5
+                      },
+                      "Within grace - completion pending": {
+                        "color": "blue",
+                        "index": 1
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "id": 3,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": false,
+            "query": "let Inventory = print Items=dynamic(${jobInventory:json})\n| mv-expand Item=Items\n| extend Parts=split(tostring(Item),'~')\n| project Job=tostring(Parts[0]),Trigger=tostring(Parts[1]),CronUTC=tostring(Parts[2]);\nlet LastEvents = ContainerAppSystemLogs_CL\n| where TimeGenerated > ago(30d) and isnotempty(JobName_s)\n| summarize LastSuccess=maxif(TimeGenerated,Reason_s == \"Completed\"),LastJobEvent=max(TimeGenerated),CompletedExecutions=dcountif(ExecutionName_s,Reason_s == \"Completed\" and isnotempty(ExecutionName_s)) by Job=JobName_s;\nInventory\n| join kind=leftouter LastEvents on Job\n| extend CronParts=split(CronUTC,' ')\n| extend DailyHour=toint(CronParts[1]),DailyMinute=toint(CronParts[0])\n| extend DueToday=startofday(now()) + DailyHour*1h + DailyMinute*1m\n| extend MostRecentDue=case(CronUTC == \"* * * * *\",bin(now(),1m),CronUTC == \"*/5 * * * *\",bin(now(),5m),CronUTC matches regex @\"^\\d+ \\d+ \\* \\* \\*$\",iff(now() >= DueToday,DueToday,DueToday-1d),datetime(null)),Grace=case(CronUTC == \"* * * * *\",3m,CronUTC == \"*/5 * * * *\",10m,1h)\n| extend RequiredDue=case(CronUTC == \"* * * * *\",bin(now()-3m,1m),CronUTC == \"*/5 * * * *\",bin(now()-10m,5m),MostRecentDue)\n| extend Status=case(Trigger == \"Manual\",\"Manual - no schedule SLA\",isnull(MostRecentDue),\"Schedule outside supported cadence - not assessed\",isnotnull(LastSuccess) and LastSuccess >= MostRecentDue,\"Latest scheduled run completed\",(isnotnull(LastSuccess) and LastSuccess >= RequiredDue) or (CronUTC !in (\"* * * * *\",\"*/5 * * * *\") and now() <= MostRecentDue+Grace),\"Within grace - completion pending\",isnull(LastSuccess),\"No successful completion in 30d\",\"Overdue\")\n| extend MinutesSinceSuccess=round(datetime_diff('second',now(),LastSuccess)/60.0,1)\n| project Job,Trigger,CronUTC,Status,LastSuccess,MinutesSinceSuccess,MostRecentDue,LastJobEvent,CompletedExecutions\n| where Trigger != \"Schedule\" | order by Job asc",
+            "resources": [
+              "$workspace"
+            ],
+            "resultFormat": "table",
+            "timeColumn": "TimeGenerated"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "timeFrom": "30d",
+      "title": "Manual jobs · recent success, no schedule SLA",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 16,
+        "x": 0,
+        "y": 19
+      },
+      "id": 4,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "azureResourceGraph": {
+            "query": "resources | where subscriptionId =~ '$sub' and resourceGroup =~ 'dp-be-$env-rg' and type =~ 'microsoft.app/jobs' | project Job=name,Trigger=tostring(properties.configuration.triggerType),CronUTC=tostring(properties.configuration.scheduleTriggerConfig.cronExpression) | order by Trigger desc,Job asc",
+            "resultFormat": "table"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "$sub"
+          ]
+        }
+      ],
+      "title": "Current Azure job configuration",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "No system telemetry in 24h": {
+                        "color": "red",
+                        "index": 2
+                      },
+                      "Recent system telemetry": {
+                        "color": "green",
+                        "index": 0
+                      },
+                      "System telemetry older than 15m": {
+                        "color": "orange",
+                        "index": 1
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 19
+      },
+      "id": 5,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": false,
+            "query": "ContainerAppSystemLogs_CL\n| where TimeGenerated > ago(24h)\n| summarize LastSystemEvent=max(TimeGenerated)\n| extend AgeMinutes=round(datetime_diff('second',now(),LastSystemEvent)/60.0,1),Status=case(isnull(LastSystemEvent),\"No system telemetry in 24h\",LastSystemEvent < ago(15m),\"System telemetry older than 15m\",\"Recent system telemetry\")\n| project Status,LastSystemEvent,AgeMinutes",
+            "resources": [
+              "$workspace"
+            ],
+            "resultFormat": "table",
+            "timeColumn": "TimeGenerated"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "timeFrom": "24h",
+      "title": "Current system telemetry · last 24h",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {},
+          "noValue": "No data",
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 26
+      },
+      "id": 6,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "ContainerAppSystemLogs_CL\n| where TimeGenerated > ago(30d) and $__timeFilter(TimeGenerated)\n| where JobName_s startswith \"dp-be-$env-\" and Reason_s == \"Completed\"\n| summarize CompletedExecutions=dcount(ExecutionName_s) by TimeGenerated=bin(TimeGenerated,15m),Job=JobName_s | order by TimeGenerated asc",
+            "resources": [
+              "$workspace"
+            ],
+            "resultFormat": "time_series",
+            "timeColumn": "TimeGenerated"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "title": "Completed executions · 15-minute buckets",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 26
+      },
+      "id": 7,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "ContainerAppSystemLogs_CL\n| where TimeGenerated > ago(30d) and $__timeFilter(TimeGenerated)\n| where JobName_s startswith \"dp-be-$env-\" and (Reason_s == \"Error\" or Log_s contains \"exit code: 1\" or Reason_s == \"BackoffLimitExceeded\" or Reason_s == \"DeadlineExceeded\")\n| summarize Events=count(),LastSeen=max(TimeGenerated) by Job=JobName_s,Reason=Reason_s\n| order by LastSeen desc",
+            "resources": [
+              "$workspace"
+            ],
+            "resultFormat": "table",
+            "timeColumn": "TimeGenerated"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "title": "Failure signals · selected range, max 30d",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Up to 100 executions with both SuccessfulCreate and Completed events. Duration includes startup. Missing event pairs are omitted; they are not zero-duration executions.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 34
+      },
+      "id": 8,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "ContainerAppSystemLogs_CL\n| where TimeGenerated > ago(30d) and $__timeFilter(TimeGenerated)\n| where JobName_s startswith \"dp-be-$env-\" and isnotempty(ExecutionName_s)\n| summarize Started=minif(TimeGenerated,Reason_s == \"SuccessfulCreate\"),Completed=maxif(TimeGenerated,Reason_s == \"Completed\") by Job=JobName_s,Execution=ExecutionName_s\n| where isnotnull(Started) and isnotnull(Completed) and Completed >= Started\n| extend DurationSeconds=datetime_diff('millisecond',Completed,Started)/1000.0\n| project Completed,Job,Execution,DurationSeconds\n| order by Completed desc | take 100",
+            "resources": [
+              "$workspace"
+            ],
+            "resultFormat": "table",
+            "timeColumn": "TimeGenerated"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "title": "Recent completed executions · creation to completion",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Checks the output of the custom-metrics job, not merely whether its container ran. Five-minute freshness target is informational; this does not create an alert.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "Emitter not deployed in current inventory": {
+                        "color": "blue",
+                        "index": 0
+                      },
+                      "No outbox metric in 24h": {
+                        "color": "red",
+                        "index": 1
+                      },
+                      "Outbox metric older than 5m": {
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "Recent outbox metric": {
+                        "color": "green",
+                        "index": 3
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 34
+      },
+      "id": 9,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": false,
+            "query": "let EmitterExpected=toscalar(print Items=dynamic(${jobInventory:json}) | mv-expand Item=Items | where tostring(Item) startswith \"dp-be-$env-custom-metrics~\" | count) > 0;\ncustomMetrics | where timestamp > ago(24h) and name == \"dialogporten.outbox.queue_size\"\n| summarize LastMetric=max(timestamp)\n| extend AgeMinutes=round(datetime_diff('second',now(),LastMetric)/60.0,1),Status=case(not(EmitterExpected),\"Emitter not deployed in current inventory\",isnull(LastMetric),\"No outbox metric in 24h\",LastMetric < ago(5m),\"Outbox metric older than 5m\",\"Recent outbox metric\")\n| project Status,LastMetric,AgeMinutes",
+            "resources": [
+              "$insights"
+            ],
+            "resultFormat": "table",
+            "timeColumn": "timestamp"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "timeFrom": "24h",
+      "title": "Outbox metric freshness · last 24h",
+      "type": "table"
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": [
+    "Dialogporten",
+    "jobs"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "prod",
+          "value": "prod"
+        },
+        "includeAll": false,
+        "label": "Environment",
+        "multi": false,
+        "name": "env",
+        "options": [
+          {
+            "selected": true,
+            "text": "prod",
+            "value": "prod"
+          },
+          {
+            "selected": false,
+            "text": "staging",
+            "value": "staging"
+          },
+          {
+            "selected": false,
+            "text": "test",
+            "value": "test"
+          },
+          {
+            "selected": false,
+            "text": "yt01",
+            "value": "yt01"
+          }
+        ],
+        "query": "prod,staging,test,yt01",
+        "type": "custom"
+      },
+      {
+        "current": {
+          "text": "c595f787-450d-4c57-84fa-abc5f95d5459",
+          "value": "c595f787-450d-4c57-84fa-abc5f95d5459"
+        },
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "hide": 2,
+        "label": "sub",
+        "name": "sub",
+        "options": [],
+        "query": {
+          "azureResourceGraph": {
+            "query": "ResourceContainers | where type =~ 'microsoft.resources/subscriptions/resourcegroups' | where name =~ 'dp-be-$env-rg' | project text=subscriptionId, value=subscriptionId"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "c595f787-450d-4c57-84fa-abc5f95d5459",
+            "e4926efc-0577-47b3-9c3d-757925630eca",
+            "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+          ]
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "dp-be-prod-insightsWorkspace",
+          "value": "/subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.OperationalInsights/workspaces/dp-be-prod-insightsWorkspace"
+        },
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "hide": 2,
+        "label": "workspace",
+        "name": "workspace",
+        "options": [],
+        "query": {
+          "azureResourceGraph": {
+            "query": "resources | where subscriptionId =~ '$sub' and resourceGroup =~ 'dp-be-$env-rg' | where type =~ 'microsoft.operationalinsights/workspaces' | project text=name,value=id"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "c595f787-450d-4c57-84fa-abc5f95d5459",
+            "e4926efc-0577-47b3-9c3d-757925630eca",
+            "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+          ]
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": null,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "hide": 2,
+        "includeAll": true,
+        "label": "jobInventory",
+        "multi": true,
+        "name": "jobInventory",
+        "options": [
+          {
+            "selected": true,
+            "text": "All",
+            "value": "$__all"
+          },
+          {
+            "selected": false,
+            "text": "dp-be-prod-cost-metrics",
+            "value": "dp-be-prod-cost-metrics~Schedule~0 2 * * *"
+          },
+          {
+            "selected": false,
+            "text": "dp-be-prod-custom-metrics",
+            "value": "dp-be-prod-custom-metrics~Schedule~* * * * *"
+          },
+          {
+            "selected": false,
+            "text": "dp-be-prod-db-migration-job",
+            "value": "dp-be-prod-db-migration-job~Manual~"
+          },
+          {
+            "selected": false,
+            "text": "dp-be-prod-reindex-search",
+            "value": "dp-be-prod-reindex-search~Manual~"
+          },
+          {
+            "selected": false,
+            "text": "dp-be-prod-sync-rp-info",
+            "value": "dp-be-prod-sync-rp-info~Schedule~10 3 * * *"
+          },
+          {
+            "selected": false,
+            "text": "dp-be-prod-sync-sr-mappings",
+            "value": "dp-be-prod-sync-sr-mappings~Schedule~*/5 * * * *"
+          }
+        ],
+        "query": {
+          "azureResourceGraph": {
+            "query": "resources | where subscriptionId =~ '$sub' and resourceGroup =~ 'dp-be-$env-rg' and type =~ 'microsoft.app/jobs' | project text=name,value=strcat(name,'~',tostring(properties.configuration.triggerType),'~',tostring(properties.configuration.scheduleTriggerConfig.cronExpression)) | order by text asc"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "c595f787-450d-4c57-84fa-abc5f95d5459",
+            "e4926efc-0577-47b3-9c3d-757925630eca",
+            "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+          ]
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "dp-be-prod-applicationInsights",
+          "value": "/subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.Insights/components/dp-be-prod-applicationInsights"
+        },
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "hide": 2,
+        "label": "insights",
+        "name": "insights",
+        "options": [],
+        "query": {
+          "azureResourceGraph": {
+            "query": "resources | where subscriptionId =~ '$sub' and resourceGroup =~ 'dp-be-$env-rg' and type =~ 'microsoft.insights/components' | project text=name,value=id"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "c595f787-450d-4c57-84fa-abc5f95d5459",
+            "e4926efc-0577-47b3-9c3d-757925630eca",
+            "8a353de8-d81d-468d-a40d-f3574b6bb3f4"
+          ]
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Container App Jobs",
+  "uid": "Wh6Si5g4t"
+}

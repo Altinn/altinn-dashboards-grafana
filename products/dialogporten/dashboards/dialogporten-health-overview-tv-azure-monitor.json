@@ -1,0 +1,4175 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Unsampled ingress requests per second, trailing five-minute mean. ServiceOwner, GraphQL and EndUser retain independent graph scales below.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "hideTimeOverride": true,
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "displayMode": "gradient",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 18,
+          "valueSize": 60
+        },
+        "textMode": "value_and_name",
+        "wideLayout": false
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerApps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-webapi-so-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": true,
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        },
+        {
+          "datasource": {
+            "name": "Expression",
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "$A/60",
+          "refId": "B",
+          "type": "math"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerapps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-graphql-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": true,
+          "queryType": "Azure Monitor",
+          "refId": "C",
+          "subscription": "$sub"
+        },
+        {
+          "datasource": {
+            "name": "Expression",
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "$C/60",
+          "refId": "D",
+          "type": "math"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerapps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-webapi-eu-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": true,
+          "queryType": "Azure Monitor",
+          "refId": "E",
+          "subscription": "$sub"
+        },
+        {
+          "datasource": {
+            "name": "Expression",
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "$E/60",
+          "refId": "F",
+          "type": "math"
+        }
+      ],
+      "timeShift": "1m",
+      "title": "Requests per second",
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns",
+            "valueLabel": "resourceName"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "dp-be-.*?-(.*)-.*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "ServiceOwner",
+            "mode": "windowFunctions",
+            "replaceFields": false,
+            "window": {
+              "field": "webapi-so",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 5,
+              "windowSizeMode": "fixed"
+            }
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "GraphQL",
+            "mode": "windowFunctions",
+            "replaceFields": false,
+            "window": {
+              "field": "graphql",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 5,
+              "windowSizeMode": "fixed"
+            }
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "EndUser",
+            "mode": "windowFunctions",
+            "replaceFields": false,
+            "window": {
+              "field": "webapi-eu",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 5,
+              "windowSizeMode": "fixed"
+            }
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Time",
+                "ServiceOwner",
+                "GraphQL",
+                "EndUser"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "EndUser": 2,
+              "GraphQL": 3,
+              "ServiceOwner": 1,
+              "Time": 0
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Unsampled Container Apps HTTP 5xx / all ingress requests, per complete minute. Orange ≥1%, red ≥2%: investigate this API. Zero traffic or missing telemetry shows no data; HTTP status does not cover GraphQL errors returned with HTTP 200. This colour is not a paging rule. Absent 5xx categories are treated as zero only against the matching request-volume series; zero or missing request volume produces no percentage.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "mappings": [
+            {
+              "options": {
+                "match": "null",
+                "result": {
+                  "color": "text",
+                  "text": "No data"
+                }
+              },
+              "type": "special"
+            },
+            {
+              "options": {
+                "match": "nan",
+                "result": {
+                  "color": "text",
+                  "text": "No data"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "min": 0,
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 0
+      },
+      "hideTimeOverride": true,
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 14,
+          "valueSize": 30
+        },
+        "textMode": "value_and_name",
+        "wideLayout": false
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerApps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-webapi-so-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": false,
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [
+              {
+                "dimension": "statusCodeCategory",
+                "filters": [
+                  "5xx"
+                ],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerApps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-webapi-so-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": false,
+          "queryType": "Azure Monitor",
+          "refId": "B",
+          "subscription": "$sub"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerapps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-graphql-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": false,
+          "queryType": "Azure Monitor",
+          "refId": "D",
+          "subscription": "$sub"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [
+              {
+                "dimension": "statusCodeCategory",
+                "filters": [
+                  "5xx"
+                ],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerapps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-graphql-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": false,
+          "queryType": "Azure Monitor",
+          "refId": "E",
+          "subscription": "$sub"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerapps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-webapi-eu-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": false,
+          "queryType": "Azure Monitor",
+          "refId": "G",
+          "subscription": "$sub"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [
+              {
+                "dimension": "statusCodeCategory",
+                "filters": [
+                  "5xx"
+                ],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerapps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-webapi-eu-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": false,
+          "queryType": "Azure Monitor",
+          "refId": "H",
+          "subscription": "$sub"
+        }
+      ],
+      "timeShift": "1m",
+      "title": "Server Errors",
+      "transformations": [
+        {
+          "filter": {
+            "id": "byRefId",
+            "options": "A"
+          },
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^Requests.*",
+            "renamePattern": "SO total"
+          }
+        },
+        {
+          "filter": {
+            "id": "byRefId",
+            "options": "B"
+          },
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^Requests.*",
+            "renamePattern": "SO 5xx"
+          }
+        },
+        {
+          "filter": {
+            "id": "byRefId",
+            "options": "D"
+          },
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^Requests.*",
+            "renamePattern": "GraphQL total"
+          }
+        },
+        {
+          "filter": {
+            "id": "byRefId",
+            "options": "E"
+          },
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^Requests.*",
+            "renamePattern": "GraphQL 5xx"
+          }
+        },
+        {
+          "filter": {
+            "id": "byRefId",
+            "options": "G"
+          },
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^Requests.*",
+            "renamePattern": "EU total"
+          }
+        },
+        {
+          "filter": {
+            "id": "byRefId",
+            "options": "H"
+          },
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^Requests.*",
+            "renamePattern": "EU 5xx"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "SO errors",
+            "mode": "reduceRow",
+            "reduce": {
+              "include": [
+                "SO 5xx"
+              ],
+              "nullValueMode": "asZero",
+              "reducer": "sum"
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "SO ratio",
+            "binary": {
+              "left": "SO errors",
+              "operator": "/",
+              "right": "SO total"
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "SO",
+            "binary": {
+              "left": "SO ratio",
+              "operator": "*",
+              "right": "100"
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "GraphQL errors",
+            "mode": "reduceRow",
+            "reduce": {
+              "include": [
+                "GraphQL 5xx"
+              ],
+              "nullValueMode": "asZero",
+              "reducer": "sum"
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "GraphQL ratio",
+            "binary": {
+              "left": "GraphQL errors",
+              "operator": "/",
+              "right": "GraphQL total"
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "GraphQL",
+            "binary": {
+              "left": "GraphQL ratio",
+              "operator": "*",
+              "right": "100"
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "EU errors",
+            "mode": "reduceRow",
+            "reduce": {
+              "include": [
+                "EU 5xx"
+              ],
+              "nullValueMode": "asZero",
+              "reducer": "sum"
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "EU ratio",
+            "binary": {
+              "left": "EU errors",
+              "operator": "/",
+              "right": "EU total"
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "EU",
+            "binary": {
+              "left": "EU ratio",
+              "operator": "*",
+              "right": "100"
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Time",
+                "SO",
+                "GraphQL",
+                "EU"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "EU": 2,
+              "GraphQL": 3,
+              "SO": 1,
+              "Time": 0
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Messages waiting in the MassTransit outbox: latest five-minute mean, with a trend over the selected time range. Orange means every recorded outbox sample in the trailing 30 minutes exceeded 250. Green means that persistent-backlog condition is not met; it does not guarantee healthy draining. Colour is neutral when the warning query has no sample within five minutes. The separate alert also has a 15-minute pending period.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
+          },
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "match": "null",
+                "result": {
+                  "color": "text",
+                  "text": "No data"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "min": 0,
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 0
+      },
+      "hideTimeOverride": true,
+      "id": 12,
+      "options": {
+        "colorMode": "value",
+        "displayMode": "gradient",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "customNamespace": "Azure.ApplicationInsights",
+            "dimensionFilters": [],
+            "metricName": "dialogporten.outbox.queue_size",
+            "metricNamespace": "microsoft.insights/components",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "Microsoft.Insights/components",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-applicationInsights",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        },
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "let endTime = min_of($__timeTo(), now());\ncustomMetrics\n| where timestamp > endTime - 30m and timestamp <= endTime\n| where name == \"dialogporten.outbox.queue_size\"\n| summarize Samples=count(), Minimum=min(value), Latest=max(timestamp)\n| project Colour=case(Samples == 0 or Latest < endTime - 5m, \"text\", Minimum > 250, \"orange\", \"green\")",
+            "resources": [
+              "/subscriptions/$sub/resourceGroups/dp-be-$env-rg/providers/Microsoft.Insights/components/dp-be-$env-applicationInsights"
+            ],
+            "resultFormat": "table",
+            "timeColumn": "timestamp"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "B"
+        }
+      ],
+      "timeShift": "1m",
+      "title": "Outbox backlog",
+      "transformations": [
+        {
+          "filter": {
+            "id": "byRefId",
+            "options": "A"
+          },
+          "id": "calculateField",
+          "options": {
+            "alias": "Outbox queue size",
+            "mode": "windowFunctions",
+            "replaceFields": true,
+            "window": {
+              "field": "dialogporten.outbox.queue_size",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 5,
+              "windowSizeMode": "fixed"
+            }
+          }
+        },
+        {
+          "id": "configFromData",
+          "options": {
+            "applyTo": {
+              "id": "byType",
+              "options": "number"
+            },
+            "configRefId": "B",
+            "mappings": [
+              {
+                "fieldName": "Colour",
+                "handlerKey": "color",
+                "reducerId": "last"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Unprocessed messages across every queue and topic in Dialogporten's Service Bus, averaged over five minutes. A sustained climb means a consumer is falling behind.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "#EAB839",
+                "value": 500
+              },
+              {
+                "color": "orange",
+                "value": 1500
+              },
+              {
+                "color": "red",
+                "value": 5000
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 0
+      },
+      "hideTimeOverride": true,
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "displayMode": "gradient",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "ActiveMessages",
+            "metricNamespace": "microsoft.servicebus/namespaces",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.servicebus/namespaces",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "dp-be-$env-service-bus-$envval",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "timeShift": "1m",
+      "title": "Active msgs · DP",
+      "transformations": [
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Active messages",
+            "mode": "windowFunctions",
+            "replaceFields": true,
+            "window": {
+              "field": "Count of active messages in a Queue/Topic.",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 5,
+              "windowSizeMode": "fixed"
+            }
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Trailing 5-minute mean of the container app request rate.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 4
+      },
+      "hideTimeOverride": true,
+      "id": 23,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerApps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-webapi-so-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": true,
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        },
+        {
+          "datasource": {
+            "name": "Expression",
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "$A/60",
+          "refId": "B",
+          "type": "math"
+        }
+      ],
+      "timeShift": "1m",
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns",
+            "valueLabel": "resourceName"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "dp-be-.*?-(.*)-.*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "webapi-so",
+            "mode": "windowFunctions",
+            "replaceFields": true,
+            "window": {
+              "field": "webapi-so",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 5,
+              "windowSizeMode": "fixed"
+            }
+          }
+        }
+      ],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Trailing 5-minute mean of the container app request rate.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 4
+      },
+      "hideTimeOverride": true,
+      "id": 25,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerapps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-webapi-eu-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": true,
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        },
+        {
+          "datasource": {
+            "name": "Expression",
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "$A/60",
+          "refId": "B",
+          "type": "math"
+        }
+      ],
+      "timeShift": "1m",
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns",
+            "valueLabel": "resourceName"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "dp-be-.*?-(.*)-.*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "webapi-eu",
+            "mode": "windowFunctions",
+            "replaceFields": true,
+            "window": {
+              "field": "webapi-eu",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 5,
+              "windowSizeMode": "fixed"
+            }
+          }
+        }
+      ],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Trailing 5-minute mean of the container app request rate.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 4
+      },
+      "hideTimeOverride": true,
+      "id": 24,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerapps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-graphql-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": true,
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        },
+        {
+          "datasource": {
+            "name": "Expression",
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "$A/60",
+          "refId": "B",
+          "type": "math"
+        }
+      ],
+      "timeShift": "1m",
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns",
+            "valueLabel": "resourceName"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "dp-be-.*?-(.*)-.*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "graphql",
+            "mode": "windowFunctions",
+            "replaceFields": true,
+            "window": {
+              "field": "graphql",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 5,
+              "windowSizeMode": "fixed"
+            }
+          }
+        }
+      ],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Share of requests answered 5xx, per minute. Deliberately not smoothed: errors are events, and averaging would understate a spike. Absent 5xx categories are treated as zero only against the matching request-volume series; zero or missing request volume produces no percentage.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisGridShow": false,
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "axisSoftMax": 3,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "match": "nan",
+                "result": {
+                  "color": "text",
+                  "text": "No data"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SO"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "EU"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GraphQL"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 4
+      },
+      "hideTimeOverride": true,
+      "id": 26,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerApps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-webapi-so-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": false,
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [
+              {
+                "dimension": "statusCodeCategory",
+                "filters": [
+                  "5xx"
+                ],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerApps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-webapi-so-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": false,
+          "queryType": "Azure Monitor",
+          "refId": "B",
+          "subscription": "$sub"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerapps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-graphql-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": false,
+          "queryType": "Azure Monitor",
+          "refId": "D",
+          "subscription": "$sub"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [
+              {
+                "dimension": "statusCodeCategory",
+                "filters": [
+                  "5xx"
+                ],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerapps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-graphql-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": false,
+          "queryType": "Azure Monitor",
+          "refId": "E",
+          "subscription": "$sub"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerapps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-webapi-eu-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": false,
+          "queryType": "Azure Monitor",
+          "refId": "G",
+          "subscription": "$sub"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [
+              {
+                "dimension": "statusCodeCategory",
+                "filters": [
+                  "5xx"
+                ],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerapps",
+                "region": "norwayeast",
+                "resourceGroup": "$envrg",
+                "resourceName": "dp-be-$env-webapi-eu-ca",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "hide": false,
+          "queryType": "Azure Monitor",
+          "refId": "H",
+          "subscription": "$sub"
+        }
+      ],
+      "timeShift": "1m",
+      "transformations": [
+        {
+          "filter": {
+            "id": "byRefId",
+            "options": "A"
+          },
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^Requests.*",
+            "renamePattern": "SO total"
+          }
+        },
+        {
+          "filter": {
+            "id": "byRefId",
+            "options": "B"
+          },
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^Requests.*",
+            "renamePattern": "SO 5xx"
+          }
+        },
+        {
+          "filter": {
+            "id": "byRefId",
+            "options": "D"
+          },
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^Requests.*",
+            "renamePattern": "GraphQL total"
+          }
+        },
+        {
+          "filter": {
+            "id": "byRefId",
+            "options": "E"
+          },
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^Requests.*",
+            "renamePattern": "GraphQL 5xx"
+          }
+        },
+        {
+          "filter": {
+            "id": "byRefId",
+            "options": "G"
+          },
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^Requests.*",
+            "renamePattern": "EU total"
+          }
+        },
+        {
+          "filter": {
+            "id": "byRefId",
+            "options": "H"
+          },
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^Requests.*",
+            "renamePattern": "EU 5xx"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "SO errors",
+            "mode": "reduceRow",
+            "reduce": {
+              "include": [
+                "SO 5xx"
+              ],
+              "nullValueMode": "asZero",
+              "reducer": "sum"
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "SO ratio",
+            "binary": {
+              "left": "SO errors",
+              "operator": "/",
+              "right": "SO total"
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "SO",
+            "binary": {
+              "left": "SO ratio",
+              "operator": "*",
+              "right": "100"
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "GraphQL errors",
+            "mode": "reduceRow",
+            "reduce": {
+              "include": [
+                "GraphQL 5xx"
+              ],
+              "nullValueMode": "asZero",
+              "reducer": "sum"
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "GraphQL ratio",
+            "binary": {
+              "left": "GraphQL errors",
+              "operator": "/",
+              "right": "GraphQL total"
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "GraphQL",
+            "binary": {
+              "left": "GraphQL ratio",
+              "operator": "*",
+              "right": "100"
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "EU errors",
+            "mode": "reduceRow",
+            "reduce": {
+              "include": [
+                "EU 5xx"
+              ],
+              "nullValueMode": "asZero",
+              "reducer": "sum"
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "EU ratio",
+            "binary": {
+              "left": "EU errors",
+              "operator": "/",
+              "right": "EU total"
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "EU",
+            "binary": {
+              "left": "EU ratio",
+              "operator": "*",
+              "right": "100"
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Time",
+                "SO",
+                "GraphQL",
+                "EU"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "EU": 2,
+              "GraphQL": 3,
+              "SO": 1,
+              "Time": 0
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Messages that failed processing and were parked. Dialogporten covers its whole Service Bus namespace; Storage covers the Dialogporten adapter queue in Altinn's notifications bus. Anything above zero needs a look - nothing retries out of a dead-letter queue on its own.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "locale"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Dialogporten"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Adapter"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 4
+      },
+      "hideTimeOverride": true,
+      "id": 29,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "DeadletteredMessages",
+            "metricNamespace": "microsoft.servicebus/namespaces",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.servicebus/namespaces",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "dp-be-$env-service-bus-$envval",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [
+              {
+                "dimension": "EntityName",
+                "filters": [
+                  "altinn.dialogportenadapter.webapi"
+                ],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "DeadletteredMessages",
+            "metricNamespace": "microsoft.servicebus/namespaces",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.servicebus/namespaces",
+                "region": "norwayeast",
+                "resourceGroup": "altinnplatform-$env-rg",
+                "resourceName": "altinn-notifications-$env-service-bus",
+                "subscription": "1ab2d164-1861-4ff8-be8c-069c3ee3b70a"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "B",
+          "subscription": "1ab2d164-1861-4ff8-be8c-069c3ee3b70a"
+        }
+      ],
+      "timeShift": "1m",
+      "title": "DLQ",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Unprocessed messages on the Dialogporten adapter queue in Altinn's notifications bus, averaged over five minutes. The queue normally empties within a minute, so a value that stays up means the adapter is not draining - a different signal from the DLQ, where messages the adapter rejected end up.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 10
+              },
+              {
+                "color": "orange",
+                "value": 25
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Dialogporten"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Storage"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 4
+      },
+      "hideTimeOverride": true,
+      "id": 30,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [
+              {
+                "dimension": "EntityName",
+                "filters": [
+                  "altinn.dialogportenadapter.webapi"
+                ],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "ActiveMessages",
+            "metricNamespace": "microsoft.servicebus/namespaces",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.servicebus/namespaces",
+                "region": "norwayeast",
+                "resourceGroup": "altinnplatform-$env-rg",
+                "resourceName": "altinn-notifications-$env-service-bus",
+                "subscription": "1ab2d164-1861-4ff8-be8c-069c3ee3b70a"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "B",
+          "subscription": "1ab2d164-1861-4ff8-be8c-069c3ee3b70a"
+        }
+      ],
+      "timeShift": "1m",
+      "title": "Active msgs · Adapter",
+      "transformations": [
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Count of active messages in a Queue/Topic.",
+            "mode": "windowFunctions",
+            "replaceFields": true,
+            "window": {
+              "field": "Count of active messages in a Queue/Topic.",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 5,
+              "windowSizeMode": "fixed"
+            }
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Sampled request p95 over trailing 5 minutes; at least 25 rows required. Low-sample windows are explicitly missing, never replaced with an older green value. First four minutes of the selected range are omitted for a complete window. Colour is diagnostic, not paging.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "match": "null",
+                "result": {
+                  "color": "text",
+                  "text": "Low sample / no data"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "min": 0,
+          "noValue": "Low sample / no data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 500
+              },
+              {
+                "color": "red",
+                "value": 1000
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "ServiceOwner"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "EndUser"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 0,
+        "y": 8
+      },
+      "id": 6,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value_and_name",
+        "wideLayout": false
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "let step = 1m;\nlet fromTime = bin($__timeFrom(), step) + 4m;\nlet toTime = min_of(bin($__timeTo(), step) - step, bin(now(), step) - step);\nlet samples = requests\n| where timestamp >= fromTime - 4m and timestamp < toTime + step\n| where cloud_RoleName endswith \"-webapi-so-ca\"\n| where not(name startswith \"GQL: subscription\")\n| extend b = bin(timestamp, step)\n| mv-expand offset = range(0, 4, 1) to typeof(long)\n| extend ts = b + offset * step\n| summarize n=count(), p95_ms=percentile(duration,95) by ts;\nrange ts from fromTime to toTime step step\n| join kind=leftouter samples on ts\n| project timestamp=ts, p95=iif(n >= 25, p95_ms, real(null))\n| order by timestamp asc",
+            "resources": [
+              "/subscriptions/$sub/resourceGroups/dp-be-$env-rg/providers/Microsoft.Insights/components/dp-be-$env-applicationInsights"
+            ],
+            "resultFormat": "time_series",
+            "timeColumn": "timestamp"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        },
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "let step = 1m;\nlet fromTime = bin($__timeFrom(), step) + 4m;\nlet toTime = min_of(bin($__timeTo(), step) - step, bin(now(), step) - step);\nlet samples = requests\n| where timestamp >= fromTime - 4m and timestamp < toTime + step\n| where cloud_RoleName endswith \"-webapi-eu-ca\"\n| where not(name startswith \"GQL: subscription\")\n| extend b = bin(timestamp, step)\n| mv-expand offset = range(0, 4, 1) to typeof(long)\n| extend ts = b + offset * step\n| summarize n=count(), p95_ms=percentile(duration,95) by ts;\nrange ts from fromTime to toTime step step\n| join kind=leftouter samples on ts\n| project timestamp=ts, p95=iif(n >= 25, p95_ms, real(null))\n| order by timestamp asc",
+            "resources": [
+              "/subscriptions/$sub/resourceGroups/dp-be-$env-rg/providers/Microsoft.Insights/components/dp-be-$env-applicationInsights"
+            ],
+            "resultFormat": "time_series",
+            "timeColumn": "timestamp"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "B"
+        }
+      ],
+      "title": "Latency p95 - WebAPI",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Sampled request p95 over trailing 5 minutes; at least 25 rows required. Low-sample windows are explicitly missing, never replaced with an older green value. First four minutes of the selected range are omitted for a complete window. Colour is diagnostic, not paging.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "match": "null",
+                "result": {
+                  "color": "text",
+                  "text": "Low sample / no data"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "min": 0,
+          "noValue": "Low sample / no data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 1000
+              },
+              {
+                "color": "red",
+                "value": 5000
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 5,
+        "y": 8
+      },
+      "id": 11,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "let step = 1m;\nlet fromTime = bin($__timeFrom(), step) + 4m;\nlet toTime = min_of(bin($__timeTo(), step) - step, bin(now(), step) - step);\nlet samples = requests\n| where timestamp >= fromTime - 4m and timestamp < toTime + step\n| where cloud_RoleName endswith \"-graphql-ca\"\n| where not(name startswith \"GQL: subscription\")\n| extend b = bin(timestamp, step)\n| mv-expand offset = range(0, 4, 1) to typeof(long)\n| extend ts = b + offset * step\n| summarize n=count(), p95_ms=percentile(duration,95) by ts;\nrange ts from fromTime to toTime step step\n| join kind=leftouter samples on ts\n| project timestamp=ts, p95=iif(n >= 25, p95_ms, real(null))\n| order by timestamp asc",
+            "resources": [
+              "/subscriptions/$sub/resourceGroups/dp-be-$env-rg/providers/Microsoft.Insights/components/dp-be-$env-applicationInsights"
+            ],
+            "resultFormat": "time_series",
+            "timeColumn": "timestamp"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "title": "Latency p95 - GraphQL",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Postgres CPU use as a share of the instance, taking each minute's average. Short spikes read lower here than on the IOPS and bandwidth gauges, which take each minute's peak.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 10,
+        "y": 8
+      },
+      "id": 3,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "cpu_percent",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "dp-be-$env-postgres2-$envval",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "DB CPU",
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Trailing 10-minute mean IOPS share. Diagnostic only: saturation alert additionally requires queue depth ≥100. IOPS alone is not proof of user impact.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 75
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 13,
+        "y": 8
+      },
+      "hideTimeOverride": true,
+      "id": 9,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "disk_iops_consumed_percentage",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "dp-be-$env-postgres2-$envval",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "timeShift": "1m",
+      "title": "DB IOPS",
+      "transformations": [
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "IOPS",
+            "mode": "windowFunctions",
+            "replaceFields": true,
+            "window": {
+              "field": "Disk IOPS Consumed Percentage",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 10,
+              "windowSizeMode": "fixed"
+            }
+          }
+        }
+      ],
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Cache memory used for key/value pairs as a percentage of available cache memory, from Azure's Used Memory Percentage metric. Shows the latest available one-minute maximum. The 0–100% scale follows the cache capacity automatically; this is not process RSS (which also includes fragmentation and metadata).",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "match": "null",
+                "result": {
+                  "color": "text",
+                  "text": "No data"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "max": 100,
+          "min": 0,
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 8
+      },
+      "id": 27,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "dimensionFilters": [],
+            "metricName": "usedmemorypercentage",
+            "metricNamespace": "Microsoft.Cache/Redis",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "Microsoft.Cache/Redis",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "dp-be-$env-redis-$envval",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "Redis Memory",
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Disk used on the Postgres server. Auto-grow is off, and the server goes read-only at 95% full, so the orange and red thresholds sit deliberately below that.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 85
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Used %"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "max"
+              },
+              {
+                "id": "displayName",
+                "value": "Used"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "text",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "max"
+              },
+              {
+                "id": "displayName",
+                "value": "Free"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "text",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 20,
+        "y": 8
+      },
+      "id": 14,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "percentChangeColorMode": "disabled",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value_and_name",
+        "wideLayout": false
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "storage_percent",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "dp-be-$env-postgres2-$envval",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "storage_used",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "dp-be-$env-postgres2-$envval",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "B",
+          "subscription": "$sub"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Average",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "storage_free",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "dp-be-$env-postgres2-$envval",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "C",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "DB Usage",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "p95 over a 5-minute sliding window, stepped every minute.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "axisSoftMax": 600,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed+area"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 500
+              },
+              {
+                "color": "red",
+                "value": 1000
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "ServiceOwner"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "EndUser"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 0,
+        "y": 12
+      },
+      "id": 22,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "let step = 1m;\nlet fromTime = bin($__timeFrom(), step) + 4m;\nlet toTime = min_of(bin($__timeTo(), step) - step, bin(now(), step) - step);\nlet samples = requests\n| where timestamp >= fromTime - 4m and timestamp < toTime + step\n| where cloud_RoleName endswith \"-webapi-so-ca\"\n| where not(name startswith \"GQL: subscription\")\n| extend b = bin(timestamp, step)\n| mv-expand offset = range(0, 4, 1) to typeof(long)\n| extend ts = b + offset * step\n| summarize n=count(), p95_ms=percentile(duration,95) by ts;\nrange ts from fromTime to toTime step step\n| join kind=leftouter samples on ts\n| project timestamp=ts, p95=iif(n >= 25, p95_ms, real(null))\n| order by timestamp asc",
+            "resources": [
+              "/subscriptions/$sub/resourceGroups/dp-be-$env-rg/providers/Microsoft.Insights/components/dp-be-$env-applicationInsights"
+            ],
+            "resultFormat": "time_series",
+            "timeColumn": "timestamp"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        },
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "let step = 1m;\nlet fromTime = bin($__timeFrom(), step) + 4m;\nlet toTime = min_of(bin($__timeTo(), step) - step, bin(now(), step) - step);\nlet samples = requests\n| where timestamp >= fromTime - 4m and timestamp < toTime + step\n| where cloud_RoleName endswith \"-webapi-eu-ca\"\n| where not(name startswith \"GQL: subscription\")\n| extend b = bin(timestamp, step)\n| mv-expand offset = range(0, 4, 1) to typeof(long)\n| extend ts = b + offset * step\n| summarize n=count(), p95_ms=percentile(duration,95) by ts;\nrange ts from fromTime to toTime step step\n| join kind=leftouter samples on ts\n| project timestamp=ts, p95=iif(n >= 25, p95_ms, real(null))\n| order by timestamp asc",
+            "resources": [
+              "/subscriptions/$sub/resourceGroups/dp-be-$env-rg/providers/Microsoft.Insights/components/dp-be-$env-applicationInsights"
+            ],
+            "resultFormat": "time_series",
+            "timeColumn": "timestamp"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "B"
+        }
+      ],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "p95 over a 5-minute sliding window, stepped every minute.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "axisSoftMax": 1200,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed+area"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 1000
+              },
+              {
+                "color": "red",
+                "value": 5000
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 5,
+        "y": 12
+      },
+      "id": 20,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "let step = 1m;\nlet fromTime = bin($__timeFrom(), step) + 4m;\nlet toTime = min_of(bin($__timeTo(), step) - step, bin(now(), step) - step);\nlet samples = requests\n| where timestamp >= fromTime - 4m and timestamp < toTime + step\n| where cloud_RoleName endswith \"-graphql-ca\"\n| where not(name startswith \"GQL: subscription\")\n| extend b = bin(timestamp, step)\n| mv-expand offset = range(0, 4, 1) to typeof(long)\n| extend ts = b + offset * step\n| summarize n=count(), p95_ms=percentile(duration,95) by ts;\nrange ts from fromTime to toTime step step\n| join kind=leftouter samples on ts\n| project timestamp=ts, p95=iif(n >= 25, p95_ms, real(null))\n| order by timestamp asc",
+            "resources": [
+              "/subscriptions/$sub/resourceGroups/dp-be-$env-rg/providers/Microsoft.Insights/components/dp-be-$env-applicationInsights"
+            ],
+            "resultFormat": "time_series",
+            "timeColumn": "timestamp"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Open connections to the Postgres server, against its limit of 5000.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [],
+          "max": 5000,
+          "min": 0,
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 75
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 10,
+        "y": 12
+      },
+      "id": 4,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "active_connections",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "dp-be-$env-postgres2-$envval",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "DB Conn",
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Disk input/output bandwidth as a share of what's provisioned, each minute's peak.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 75
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 13,
+        "y": 12
+      },
+      "id": 10,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [],
+            "metricName": "disk_bandwidth_consumed_percentage",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "dp-be-$env-postgres2-$envval",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "DB IO BW",
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Age of the oldest open transaction, idle ones included. A hung query or a leaked idle-in-transaction session shows up here as a steady climb, before request latency degrades. Long-running maintenance (pg_dump, manual vacuum) also registers. Not smoothed: the spike is the signal.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisGridShow": false,
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "axisSoftMax": 30,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 120
+              },
+              {
+                "color": "red",
+                "value": 600
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 12
+      },
+      "id": 28,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000
+            ],
+            "dimensionFilters": [],
+            "metricName": "longest_transaction_time_sec",
+            "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.dbforpostgresql/flexibleservers",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "dp-be-$env-postgres2-$envval",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A",
+          "subscription": "$sub"
+        }
+      ],
+      "title": "DB Oldest Txn",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Operations per second over complete one-minute buckets. The six busiest operations across WebAPI and named GraphQL requests are shown; all remaining operations are grouped as \"other\". SO = ServiceOwner, EU = EndUser, AM = AccessManagement, WK = WellKnown, GQL = GraphQL. WebAPI counts recorded internal handler executions (PATCH can record both get and update). GQL counts named request telemetry, weighted by itemCount, using root-field names; a request with multiple root fields remains one combined operation. These are activity rates, not identical units of work or a complete ingress request count. The caller chart remains WebAPI-only.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 0,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "id": 7,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "let step = 1m;\nlet startTime = $__timeFrom();\nlet endTime = bin(min_of($__timeTo(), now()), step);\nlet WebApiOps =\n    traces\n    | where timestamp >= startTime and timestamp < endTime\n    | where message startswith \"Feature Metric Recorded\"\n    | extend Parts = split(tostring(customDimensions.FeatureType), \".\")\n    | extend Area = tostring(Parts[6])\n    | extend Area = case(Area == \"ServiceOwner\", \"SO\", Area == \"EndUser\", \"EU\",\n                         Area == \"AccessManagement\", \"AM\", Area == \"WellKnown\", \"WK\", Area)\n    | project timestamp, Op = strcat(Area, \".\", tostring(Parts[-1])), Weight = 1.0;\nlet GraphQlOps =\n    requests\n    | where timestamp >= startTime and timestamp < endTime\n    | where cloud_RoleName contains \"graphql\"\n    | where name startswith \"GQL: \"\n    | extend Operation = substring(name, 5)\n    | extend Operation = replace_regex(Operation, @\"^(query|mutation|subscription)\\s+\", \"\")\n    | project timestamp, Op = strcat(\"GQL.\", Operation), Weight = todouble(coalesce(itemCount, 1));\nlet Ops = materialize(union WebApiOps, GraphQlOps);\nlet TopOps = toscalar(\n    Ops | summarize n = sum(Weight) by Op | top 6 by n desc | summarize make_set(Op));\nOps\n| extend Op = iif(set_has_element(TopOps, Op), Op, \"other\")\n| summarize Rate = sum(Weight) / 60.0 by timestamp = bin(timestamp, step), Op\n| evaluate pivot(Op, sum(Rate))\n| order by timestamp asc\n",
+            "resources": [
+              "/subscriptions/$sub/resourceGroups/dp-be-$env-rg/providers/Microsoft.Insights/components/dp-be-$env-applicationInsights"
+            ],
+            "resultFormat": "time_series",
+            "timeColumn": "timestamp"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "timeFrom": "15m",
+      "title": "Ops by operation (ops/s)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Operations per second by the organisation making the call. Names ending in * are Altinn service owners or platform services; the rest are other consumers, and a raw org number is a caller not yet labelled. Digdir's traffic is broken out by the platform service behind it, shown as Digdir / Correspondence and Digdir / eFormidling. The eight busiest are named, the rest grouped as \"other\". Counts feature executions, not HTTP requests. PATCH can record get and update; GraphQL is excluded.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 0,
+          "displayName": "${__field.labels.CallerOrg}",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": ""
+            },
+            "properties": []
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "id": 15,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "let step = 1m;\n\n// Altinn service owners (altinncdn.no/orgs/altinn-orgs.json, fetched 2026-08-27),\n// full Norwegian names, marked with a trailing *.\nlet OrgMap = datatable(CallerOrg:string, ServiceOwner:string)\n[\n    \"999999990\", \"ACN Test org*\",\n    \"995646137\", \"Avfall Sør AS*\",\n    \"974706121\", \"Altinn Sentralforvaltning*\",\n    \"999999991\", \"BFT Test org*\",\n    \"916960190\", \"BITS AS*\",\n    \"964338531\", \"Bergen kommune*\",\n    \"974760673\", \"Brønnøysundregistrene*\",\n    \"989023578\", \"Brannvesenet Midt IKS*\",\n    \"986128433\", \"Barne-, ungdoms- og familiedirektoratet*\",\n    \"974761211\", \"Arbeidstilsynet*\",\n    \"310797510\", \"Digdir Labs*\",\n    \"986252932\", \"Direktoratet for forvaltning og økonomistyring*\",\n    \"974760223\", \"Direktoratet for byggkvalitet*\",\n    \"991825827\", \"Digdir*\",\n    \"964983291\", \"Digitale Helgeland*\",\n    \"984195796\", \"Domstolene i Norge*\",\n    \"974760282\", \"Direktoratet for mineralforvaltning*\",\n    \"974761467\", \"Datatilsynet*\",\n    \"867668292\", \"Direktoratet for Strålevern og Atomsikkerhet*\",\n    \"974760983\", \"Direktoratet for samfunnssikkerhet og beredskap*\",\n    \"915933149\", \"Direktoratet for e-helse*\",\n    \"915925529\", \"Elhub*\",\n    \"983609155\", \"Enova SF*\",\n    \"971203420\", \"Fiskeridirektoratet*\",\n    \"983744516\", \"Folkehelseinstituttet*\",\n    \"941856543\", \"Fjellinjen AS*\",\n    \"987414502\", \"Fellesordning for avtalefestet pensjon*\",\n    \"921693230\", \"Viken Fylkeskommune*\",\n    \"972417815\", \"Fiskeri- og kystdepartementet*\",\n    \"986105174\", \"Forsvaret*\",\n    \"985847215\", \"Gjenopptakelseskommisjonen*\",\n    \"942114184\", \"Husbanken*\",\n    \"983544622\", \"Helsedirektoratet*\",\n    \"928033821\", \"Hemit HF*\",\n    \"971349077\", \"Havforskningsinstituttet*\",\n    \"964951284\", \"Horten kommune*\",\n    \"997005562\", \"Helse Møre og Romsdal*\",\n    \"974761394\", \"Statens Helsetilsyn*\",\n    \"985359385\", \"IKT Agder IKS*\",\n    \"930283487\", \"Indigo IKT IKS*\",\n    \"938275130\", \"Skedsmo kommune*\",\n    \"964965226\", \"Stavanger kommune*\",\n    \"820710592\", \"Lillestrøm kommune*\",\n    \"942110464\", \"Trondheim kommune*\",\n    \"970935657\", \"Statens forurensningstilsyn*\",\n    \"840747972\", \"Finanstilsynet*\",\n    \"971032146\", \"Kommuner/fylkeskommuner*\",\n    \"931796003\", \"KS Digitale fellestjenester*\",\n    \"974761246\", \"Konkurransetilsynet*\",\n    \"971040238\", \"Kartverket*\",\n    \"874783242\", \"Kystverket*\",\n    \"818711832\", \"Luftambulansetjenesten HF*\",\n    \"981105516\", \"Luftfartstilsynet*\",\n    \"982391490\", \"Lotteri- og stiftelsestilsynet*\",\n    \"985399077\", \"Mattilsynet*\",\n    \"999601391\", \"Miljødirektoratet*\",\n    \"957387969\", \"MIDTRE NAMDAL AVFALLSSELSKAP IKS*\",\n    \"889640782\", \"Arbeids- og velferdsetaten (NAV)*\",\n    \"937884117\", \"Norges Bank*\",\n    \"976029100\", \"Nasjonalbiblioteket*\",\n    \"922092648\", \"Nordre Follo kommune*\",\n    \"994598759\", \"Norsk helsenett*\",\n    \"974446871\", \"Nasjonal kommunikasjonsmyndighet*\",\n    \"971527412\", \"Kulturdirektoratet*\",\n    \"985042667\", \"NOKUT (Nasjonalt organ for kvalitet i utdanningen)*\",\n    \"870917732\", \"Sokkeldirektoratet*\",\n    \"984936923\", \"Norsk pasientskadeerstatning*\",\n    \"985165262\", \"Nasjonal sikkerhetsmyndighet*\",\n    \"970205039\", \"Norges vassdrags- og energidirektorat*\",\n    \"977161630\", \"Energidepartementet*\",\n    \"971183675\", \"Oslo kommune*\",\n    \"874761532\", \"Økokrim*\",\n    \"971526157\", \"Patentstyret*\",\n    \"982531950\", \"Politiet*\",\n    \"915429785\", \"Politi- og lensmannsetaten*\",\n    \"993474118\", \"ReIT AS*\",\n    \"971042656\", \"ROMSDALSHALVØYA INTERKOMMUNALE RENOVASJONSSELSKAP IKS*\",\n    \"975936333\", \"Remidt IKS*\",\n    \"971278374\", \"Statsbygg*\",\n    \"974761262\", \"Sjøfartsdirektoratet*\",\n    \"999999992\", \"Klima- og forurensningsdirektoratet*\",\n    \"974762501\", \"Statsforvalteren i Vestfold og Telemark*\",\n    \"881143712\", \"Statens havarikommisjon*\",\n    \"971648198\", \"Statens innkrevingssentral*\",\n    \"974761076\", \"Skatteetaten*\",\n    \"918929673\", \"Sivil klareringsmyndighet*\",\n    \"981544315\", \"Landbruksdirektoratet*\",\n    \"960885406\", \"Statens Lånekasse for utdanning*\",\n    \"974761122\", \"Direktoratet for medisinske produkter*\",\n    \"974760967\", \"Statens pensjonskasse*\",\n    \"986186999\", \"Statens Sivilrettsforvaltning*\",\n    \"971526920\", \"Statistisk sentralbyrå*\",\n    \"919824573\", \"SØRE SUNNMØRE IKT KOMMUNALT OPPGÅVEFELLESSKAP*\",\n    \"921627009\", \"Statsforvalterens fellestjenester*\",\n    \"874761222\", \"Statens arbeidsmiljøinstitutt*\",\n    \"998554640\", \"Statped*\",\n    \"971032081\", \"Statens vegvesen*\",\n    \"915772137\", \"Symfoni AS*\",\n    \"880455702\", \"Tolletaten*\",\n    \"960509811\", \"Trafikkforsikringsforeningen*\",\n    \"914459265\", \"Advokattilsynet*\",\n    \"974761084\", \"Trygderetten*\",\n    \"974760746\", \"Utlendingsdirektoratet*\",\n    \"970018131\", \"Utdanningsdirektoratet*\",\n    \"916132727\", \"Valgdirektoratet*\",\n    \"998283914\", \"Novari IKS*\"\n];\n// Consumers that are not service owners show as their organisation number:\n// their names are not kept in this public repository.\nlet ConsumerMap = datatable(CallerOrg:string, ConsumerName:string)[];\nlet Calls = materialize(\n    traces\n    | where message startswith \"Feature Metric Recorded\"\n    | extend CallerOrg = tostring(customDimensions.CallerOrg)\n    // Altinn platform services call on behalf of other organisations, so name the\n    // service rather than the org holding the token. Derived from the resource\n    // being acted on, since no client id reaches this telemetry.\n    | extend PlatformSvc = case(\n          tostring(customDimensions.ServiceResource) contains \"migratedcorrespondence\", \"Digdir / Correspondence*\",\n          tostring(customDimensions.ServiceResource) startswith \"urn:altinn:resource:eformidling\", \"Digdir / eFormidling*\",\n          \"\")\n    | lookup kind=leftouter OrgMap on CallerOrg\n    | lookup kind=leftouter ConsumerMap on CallerOrg\n    | extend CallerOrg = coalesce(\n          iif(CallerOrg == \"991825827\" and isnotempty(PlatformSvc), PlatformSvc, \"\"),\n          ServiceOwner, ConsumerName, CallerOrg));\n// Collapse the long tail into a single series so the legend stays readable.\n// The busiest 8 callers are ~99% of traffic; the rest are grouped, not dropped.\nlet TopCallers = toscalar(\n    Calls\n    | summarize n = count() by CallerOrg\n    | top 8 by n desc\n    | summarize make_set(CallerOrg));\nCalls\n| extend CallerOrg = iif(set_has_element(TopCallers, CallerOrg), CallerOrg, \"other\")\n| summarize RPS = todouble(count()) / 60.0 by timestamp = bin(timestamp, step), CallerOrg\n| where timestamp < bin(now(), step)\n| order by timestamp asc",
+            "resources": [
+              "/subscriptions/$sub/resourceGroups/dp-be-$env-rg/providers/Microsoft.Insights/components/dp-be-$env-applicationInsights"
+            ],
+            "resultFormat": "time_series",
+            "timeColumn": "timestamp"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "timeFrom": "15m",
+      "title": "Ops by caller (ops/s)",
+      "type": "timeseries"
+    }
+  ],
+  "preload": false,
+  "refresh": "30s",
+  "schemaVersion": 42,
+  "tags": [
+    "Dialogporten",
+    "Overview",
+    "Kiosk",
+    "Azure Monitor"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "Dialogporten-Prod",
+          "value": "c595f787-450d-4c57-84fa-abc5f95d5459"
+        },
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "definition": "",
+        "label": "Subscription",
+        "name": "sub",
+        "options": [],
+        "query": {
+          "azureLogAnalytics": {
+            "query": "",
+            "resources": []
+          },
+          "azureResourceGraph": {
+            "query": "resourcecontainers\n| where type == 'microsoft.resources/subscriptions'\n| where name startswith 'Dialogporten'\n| project text = name, value = subscriptionId"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "8a353de8-d81d-468d-a40d-f3574b6bb3f4",
+            "c595f787-450d-4c57-84fa-abc5f95d5459",
+            "e4926efc-0577-47b3-9c3d-757925630eca"
+          ]
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "prod",
+          "value": "prod"
+        },
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "description": "Extracts environment from RG naming",
+        "label": "Environment",
+        "name": "env",
+        "options": [],
+        "query": {
+          "azureLogAnalytics": {
+            "query": "",
+            "resources": []
+          },
+          "queryType": "Azure Resource Groups",
+          "refId": "A",
+          "subscription": "$sub"
+        },
+        "refresh": 1,
+        "regex": "dp-be-(?<env>test|yt01|staging|prod)-rg",
+        "regexApplyTo": "value",
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "dp-be-prod-rg",
+          "value": "dp-be-prod-rg"
+        },
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "hide": 2,
+        "label": "EnvironmentResourceGroup",
+        "name": "envrg",
+        "options": [],
+        "query": {
+          "azureLogAnalytics": {
+            "query": "",
+            "resources": []
+          },
+          "queryType": "Azure Resource Groups",
+          "refId": "A",
+          "subscription": "$sub"
+        },
+        "refresh": 1,
+        "regex": "dp-be-$env-rg",
+        "regexApplyTo": "value",
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "definition": "",
+        "description": "Suffix used in resource names (postgres/service-bus)",
+        "hide": 2,
+        "label": "Unique environment value",
+        "name": "envval",
+        "options": [],
+        "query": {
+          "azureLogAnalytics": {
+            "query": "",
+            "resources": []
+          },
+          "azureResourceGraph": {
+            "query": "Resources\n| where subscriptionId =~ '$sub'\n| where resourceGroup =~ '$envrg'\n| where type =~ 'microsoft.dbforpostgresql/flexibleservers'\n| project name"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "$sub"
+          ]
+        },
+        "refresh": 1,
+        "regex": "^dp-be-$env-postgres2-(?<text>[a-z0-9]+)$",
+        "regexApplyTo": "value",
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Dialogporten — Health Overview (TV, Azure Monitor)",
+  "uid": "fexgf9j6dydxca",
+  "weekStart": ""
+}

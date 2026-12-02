@@ -1,0 +1,14 @@
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: external-grafana-dialogporten-dialogporten-exceptions-test
+  namespace: grafana
+spec:
+  folderRef: external-grafana-dialogporten-exceptions
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  configMapRef:
+    name: dashboard-dialogporten-dialogporten-exceptions-test
+    key: dialogporten-exceptions-test.json

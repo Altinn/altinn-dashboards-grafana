@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - dashboards
   - products/dialogporten/alerting
+  - products/dialogporten/dashboards
   - products/infoportal/alerting
   - products/infoportal/dashboards
   - products/ki-norge/alerting
