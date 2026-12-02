@@ -109,7 +109,7 @@ spec:
         Product: Studio
         Severity: Critical
       annotations:
-        summary: '{{ $labels.collector }} in {{ $labels.cluster }} dropped {{ $labels.signal }} it could not export through {{ $labels.exporter }}'
+        summary: 'The {{ $labels.collector }} in {{ $labels.cluster }} dropped {{ $labels.signal }} it could not export through {{ $labels.exporter }}'
         description: >-
           In the last 5 minutes the exporter gave up retrying, or its queue was full, and the data
           is lost. The router's load_balancing exporters send to the gateway in the same cluster,
@@ -135,17 +135,20 @@ spec:
             # Match panel 38 with a fixed window. Env, from the collector's environment,
             # names it in the notification's title.
             expr: >-
-              sum by (Env, cluster, service_owner, collector, exporter, signal) (
-                label_move(
-                  label_replace(
-                    increase({__name__=~"otelcol_exporter_(send|enqueue)_failed_(spans|metric_points|log_records)"}[5m]) keep_metric_names,
-                    "signal", "$1", "__name__", "otelcol_exporter_[a-z]+_failed_(.+)"
-                  ),
-                  "deployment.environment.name", "Env",
-                  "k8s.cluster.name", "cluster",
-                  "altinn.service_owner", "service_owner",
-                  "k8s.deployment.name", "collector"
-                )
+              label_replace(
+                sum by (Env, cluster, service_owner, collector, exporter, signal) (
+                  label_move(
+                    label_replace(
+                      increase({__name__=~"otelcol_exporter_(send|enqueue)_failed_(spans|metric_points|log_records)"}[5m]) keep_metric_names,
+                      "signal", "$1", "__name__", "otelcol_exporter_[a-z]+_failed_(.+)"
+                    ),
+                    "deployment.environment.name", "Env",
+                    "k8s.cluster.name", "cluster",
+                    "altinn.service_owner", "service_owner",
+                    "k8s.deployment.name", "collector"
+                  )
+                ),
+                "collector", "$1", "collector", "otel-(.+)-collector"
               )
             instant: true
             range: false
@@ -193,7 +196,7 @@ spec:
         Product: Studio
         Severity: Critical
       annotations:
-        summary: '{{ $labels.collector }} in {{ $labels.cluster }} is refusing {{ $labels.signal }} on {{ $labels.receiver }}'
+        summary: 'The {{ $labels.collector }} in {{ $labels.cluster }} is refusing {{ $labels.signal }} on {{ $labels.receiver }}'
         description: >-
           The collector has been at its memory limit for 5 minutes, and its memory limiter refuses
           what it is sent. Senders retry and then drop the data. Look first at the collector's
@@ -219,17 +222,20 @@ spec:
             # Panel 39 with a fixed window. Env, from the collector's environment, names it
             # in the notification's title.
             expr: >-
-              sum by (Env, cluster, service_owner, collector, receiver, signal) (
-                label_move(
-                  label_replace(
-                    increase({__name__=~"otelcol_receiver_refused_(spans|metric_points|log_records)"}[1m]) keep_metric_names,
-                    "signal", "$1", "__name__", "otelcol_receiver_refused_(.+)"
-                  ),
-                  "deployment.environment.name", "Env",
-                  "k8s.cluster.name", "cluster",
-                  "altinn.service_owner", "service_owner",
-                  "k8s.deployment.name", "collector"
-                )
+              label_replace(
+                sum by (Env, cluster, service_owner, collector, receiver, signal) (
+                  label_move(
+                    label_replace(
+                      increase({__name__=~"otelcol_receiver_refused_(spans|metric_points|log_records)"}[1m]) keep_metric_names,
+                      "signal", "$1", "__name__", "otelcol_receiver_refused_(.+)"
+                    ),
+                    "deployment.environment.name", "Env",
+                    "k8s.cluster.name", "cluster",
+                    "altinn.service_owner", "service_owner",
+                    "k8s.deployment.name", "collector"
+                  )
+                ),
+                "collector", "$1", "collector", "otel-(.+)-collector"
               )
             instant: true
             range: false
@@ -276,7 +282,7 @@ spec:
         Product: Studio
         Severity: Critical
       annotations:
-        summary: '{{ $labels.collector }} in {{ $labels.cluster }} dropped {{ $labels.signal }} it had no route for'
+        summary: 'The {{ $labels.collector }} in {{ $labels.cluster }} dropped {{ $labels.signal }} it had no route for'
         description: >-
           The data reached neither our workspaces nor the service owner's, and is lost. In the
           router, a pod it has no route for sent it, such as one in a namespace it does not know.
@@ -304,17 +310,20 @@ spec:
             # Match panel 40 with a fixed window. Env, from the collector's environment,
             # names it in the notification's title.
             expr: >-
-              sum by (Env, cluster, service_owner, collector, signal) (
-                label_move(
-                  label_replace(
-                    increase({__name__=~"otelcol_processor_filter_(spans|datapoints|logs).filtered", filter="filter/unrouted"}[5m]) keep_metric_names,
-                    "signal", "$1", "__name__", "otelcol_processor_filter_(spans|datapoints|logs).filtered"
-                  ),
-                  "deployment.environment.name", "Env",
-                  "k8s.cluster.name", "cluster",
-                  "altinn.service_owner", "service_owner",
-                  "k8s.deployment.name", "collector"
-                )
+              label_replace(
+                sum by (Env, cluster, service_owner, collector, signal) (
+                  label_move(
+                    label_replace(
+                      increase({__name__=~"otelcol_processor_filter_(spans|datapoints|logs).filtered", filter="filter/unrouted"}[5m]) keep_metric_names,
+                      "signal", "$1", "__name__", "otelcol_processor_filter_(spans|datapoints|logs).filtered"
+                    ),
+                    "deployment.environment.name", "Env",
+                    "k8s.cluster.name", "cluster",
+                    "altinn.service_owner", "service_owner",
+                    "k8s.deployment.name", "collector"
+                  )
+                ),
+                "collector", "$1", "collector", "otel-(.+)-collector"
               )
             instant: true
             range: false

@@ -2643,7 +2643,7 @@
     {
       "type": "timeseries",
       "title": "Data the collectors could not export",
-      "description": "What each OpenTelemetry Collector dropped because an exporter gave up retrying or its queue was full (otelcol_exporter_send_failed_*, otelcol_exporter_enqueue_failed_*). Should be zero: anything here is lost. The router's load_balancing exporters send to the gateway in the same cluster, and the gateway's otlp_http exporters send to this stack. The azure_monitor exporters never count a failure, so data lost on its way to Application Insights does not show here.",
+      "description": "What each OpenTelemetry Collector dropped because an exporter gave up retrying or its queue was full (otelcol_exporter_send_failed_*, otelcol_exporter_enqueue_failed_*). Empty when nothing was dropped: anything here is lost. The router's load_balancing exporters send to the gateway in the same cluster, and the gateway's otlp_http exporters send to this stack. The azure_monitor exporters never count a failure, so data lost on its way to Application Insights does not show here.",
       "id": 38,
       "datasource": {
         "type": "prometheus",
@@ -2662,7 +2662,7 @@
             "uid": "altinn-studio-metrics"
           },
           "refId": "A",
-          "expr": "sum by (Env, cluster, service_owner, collector, exporter, signal) (label_move(label_replace(increase({__name__=~\"otelcol_exporter_(send|enqueue)_failed_(spans|metric_points|log_records)\"}[$__interval]) keep_metric_names, \"signal\", \"$1\", \"__name__\", \"otelcol_exporter_[a-z]+_failed_(.+)\"), \"deployment.environment.name\", \"Env\", \"k8s.cluster.name\", \"cluster\", \"altinn.service_owner\", \"service_owner\", \"k8s.deployment.name\", \"collector\"))",
+          "expr": "label_replace(sum by (Env, cluster, service_owner, collector, exporter, signal) (label_move(label_replace(increase({__name__=~\"otelcol_exporter_(send|enqueue)_failed_(spans|metric_points|log_records)\"}[$__interval]) keep_metric_names, \"signal\", \"$1\", \"__name__\", \"otelcol_exporter_[a-z]+_failed_(.+)\"), \"deployment.environment.name\", \"Env\", \"k8s.cluster.name\", \"cluster\", \"altinn.service_owner\", \"service_owner\", \"k8s.deployment.name\", \"collector\")), \"collector\", \"$1\", \"collector\", \"otel-(.+)-collector\") > 0",
           "legendFormat": "{{Env}} {{cluster}} {{service_owner}} {{collector}} \u2192 {{exporter}} {{signal}}",
           "range": true,
           "editorMode": "code"
@@ -2693,8 +2693,7 @@
                 "value": null
               }
             ]
-          },
-          "decimals": 0
+          }
         },
         "overrides": []
       },
@@ -2706,7 +2705,9 @@
           "showLegend": true,
           "calcs": [
             "sum"
-          ]
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -2718,7 +2719,7 @@
     {
       "type": "timeseries",
       "title": "Data the collectors refused",
-      "description": "What each OpenTelemetry Collector's memory limiter refused because the collector was at its memory limit (otelcol_receiver_refused_*). The sender retries for a while and then drops it. Look first at the exporter queues: a queue that cannot drain fills the collector's memory.",
+      "description": "What each OpenTelemetry Collector's memory limiter refused because the collector was at its memory limit (otelcol_receiver_refused_*). The sender retries for a while and then drops it. Look first at the exporter queues: a queue that cannot drain fills the collector's memory. Empty when nothing was refused.",
       "id": 39,
       "datasource": {
         "type": "prometheus",
@@ -2737,7 +2738,7 @@
             "uid": "altinn-studio-metrics"
           },
           "refId": "A",
-          "expr": "sum by (Env, cluster, service_owner, collector, receiver, signal) (label_move(label_replace(increase({__name__=~\"otelcol_receiver_refused_(spans|metric_points|log_records)\"}[$__interval]) keep_metric_names, \"signal\", \"$1\", \"__name__\", \"otelcol_receiver_refused_(.+)\"), \"deployment.environment.name\", \"Env\", \"k8s.cluster.name\", \"cluster\", \"altinn.service_owner\", \"service_owner\", \"k8s.deployment.name\", \"collector\"))",
+          "expr": "label_replace(sum by (Env, cluster, service_owner, collector, receiver, signal) (label_move(label_replace(increase({__name__=~\"otelcol_receiver_refused_(spans|metric_points|log_records)\"}[$__interval]) keep_metric_names, \"signal\", \"$1\", \"__name__\", \"otelcol_receiver_refused_(.+)\"), \"deployment.environment.name\", \"Env\", \"k8s.cluster.name\", \"cluster\", \"altinn.service_owner\", \"service_owner\", \"k8s.deployment.name\", \"collector\")), \"collector\", \"$1\", \"collector\", \"otel-(.+)-collector\") > 0",
           "legendFormat": "{{Env}} {{cluster}} {{service_owner}} {{collector}} {{receiver}} {{signal}}",
           "range": true,
           "editorMode": "code"
@@ -2768,8 +2769,7 @@
                 "value": null
               }
             ]
-          },
-          "decimals": 0
+          }
         },
         "overrides": []
       },
@@ -2781,7 +2781,9 @@
           "showLegend": true,
           "calcs": [
             "sum"
-          ]
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -2793,7 +2795,7 @@
     {
       "type": "timeseries",
       "title": "Data without a route",
-      "description": "What a Runtime router or gateway dropped for want of a route it knows (filter/unrouted). Should be zero. The router drops telemetry from a pod it has no route for, such as one in a namespace it does not know, and the gateway drops telemetry whose route it does not know rather than send it to the wrong workspace.",
+      "description": "What a Runtime router or gateway dropped for want of a route it knows (filter/unrouted). Empty when nothing was dropped. The router drops telemetry from a pod it has no route for, such as one in a namespace it does not know, and the gateway drops telemetry whose route it does not know rather than send it to the wrong workspace.",
       "id": 40,
       "datasource": {
         "type": "prometheus",
@@ -2812,7 +2814,7 @@
             "uid": "altinn-studio-metrics"
           },
           "refId": "A",
-          "expr": "sum by (Env, cluster, service_owner, collector, signal) (label_move(label_replace(increase({__name__=~\"otelcol_processor_filter_(spans|datapoints|logs).filtered\", filter=\"filter/unrouted\"}[$__interval]) keep_metric_names, \"signal\", \"$1\", \"__name__\", \"otelcol_processor_filter_(spans|datapoints|logs).filtered\"), \"deployment.environment.name\", \"Env\", \"k8s.cluster.name\", \"cluster\", \"altinn.service_owner\", \"service_owner\", \"k8s.deployment.name\", \"collector\"))",
+          "expr": "label_replace(sum by (Env, cluster, service_owner, collector, signal) (label_move(label_replace(increase({__name__=~\"otelcol_processor_filter_(spans|datapoints|logs).filtered\", filter=\"filter/unrouted\"}[$__interval]) keep_metric_names, \"signal\", \"$1\", \"__name__\", \"otelcol_processor_filter_(spans|datapoints|logs).filtered\"), \"deployment.environment.name\", \"Env\", \"k8s.cluster.name\", \"cluster\", \"altinn.service_owner\", \"service_owner\", \"k8s.deployment.name\", \"collector\")), \"collector\", \"$1\", \"collector\", \"otel-(.+)-collector\") > 0",
           "legendFormat": "{{Env}} {{cluster}} {{service_owner}} {{collector}} {{signal}}",
           "range": true,
           "editorMode": "code"
@@ -2843,8 +2845,7 @@
                 "value": null
               }
             ]
-          },
-          "decimals": 0
+          }
         },
         "overrides": []
       },
@@ -2856,7 +2857,9 @@
           "showLegend": true,
           "calcs": [
             "sum"
-          ]
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -2868,7 +2871,7 @@
     {
       "type": "timeseries",
       "title": "Exporter queue use",
-      "description": "How full each OpenTelemetry Collector's exporter queues are, for the replica with the fullest (otelcol_exporter_queue_size over otelcol_exporter_queue_capacity). At 100% the exporter drops what does not fit.",
+      "description": "How full the OpenTelemetry Collectors' exporter queues are: the 10 that were fullest in the time range, each for its fullest replica (otelcol_exporter_queue_size over otelcol_exporter_queue_capacity). At 100% the exporter drops what does not fit.",
       "id": 41,
       "datasource": {
         "type": "prometheus",
@@ -2887,7 +2890,7 @@
             "uid": "altinn-studio-metrics"
           },
           "refId": "A",
-          "expr": "label_move(max by (\"deployment.environment.name\", \"k8s.cluster.name\", \"altinn.service_owner\", \"k8s.deployment.name\", exporter) (otelcol_exporter_queue_size / otelcol_exporter_queue_capacity), \"deployment.environment.name\", \"Env\", \"k8s.cluster.name\", \"cluster\", \"altinn.service_owner\", \"service_owner\", \"k8s.deployment.name\", \"collector\")",
+          "expr": "topk_max(10, label_replace(label_move(max by (\"deployment.environment.name\", \"k8s.cluster.name\", \"altinn.service_owner\", \"k8s.deployment.name\", exporter) (otelcol_exporter_queue_size / otelcol_exporter_queue_capacity), \"deployment.environment.name\", \"Env\", \"k8s.cluster.name\", \"cluster\", \"altinn.service_owner\", \"service_owner\", \"k8s.deployment.name\", \"collector\"), \"collector\", \"$1\", \"collector\", \"otel-(.+)-collector\"))",
           "legendFormat": "{{Env}} {{cluster}} {{service_owner}} {{collector}} \u2192 {{exporter}}",
           "range": true,
           "editorMode": "code"
@@ -2930,7 +2933,9 @@
           "showLegend": true,
           "calcs": [
             "max"
-          ]
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
