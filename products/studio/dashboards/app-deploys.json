@@ -2604,7 +2604,7 @@
       "id": 33,
       "type": "table",
       "title": "Installs Flux keeps retrying",
-      "description": "Failed installs that helm-controller uninstalled to try again, per service owner and environment in the time range (altinn.gateway.deploy_events with altinn.gateway.deploy_event.skipped). An app's first install retries without a limit, so an install that can never succeed, such as one with chart values Kubernetes rejects, keeps counting here until the app is deployed again or undeployed. The gateway does not pass these uninstalls on to Designer, which has the first InstallFailed. flux get hr in the cluster names the app.",
+      "description": "Failed installs that helm-controller uninstalled to try again, per service owner and environment in the time range (altinn.gateway.deploy_events with altinn.gateway.deploy_event.skipped). An app's first install retries without a limit, so an install that can never succeed, such as one with chart values Kubernetes rejects, keeps counting here until the app is deployed again or undeployed. Flux sends an event that is the same as one it sent in the last 5 minutes only once, so a count is at most one per app every 5 minutes, and only shows that the install keeps failing. The gateway does not pass these uninstalls on to Designer, which has the first InstallFailed. flux get hr in the cluster names the app.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
@@ -2702,7 +2702,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Retries"
+                "value": "Uninstalls"
               },
               {
                 "id": "decimals",
@@ -2724,7 +2724,7 @@
         },
         "sortBy": [
           {
-            "displayName": "Retries",
+            "displayName": "Uninstalls",
             "desc": true
           }
         ]
