@@ -91,3 +91,268 @@ spec:
             maxDataPoints: 43200
             refId: C
             type: threshold
+    # The OpenTelemetry Collectors in Studio's, DIS Core's and Runtime's clusters, from the
+    # metrics they send to the stack with their other telemetry. The azure_monitor exporter
+    # hands data to the Application Insights SDK, which sends it in the background and
+    # never reports a failure, so no rule here sees data lost on its way to Application Insights.
+    - uid: studio-obs-collector-export-failures
+      title: Telemetry collector dropping data it could not export
+      condition: C
+      # A drop is already data loss, so do not add a pending period.
+      for: 0s
+      # A missing series is no failure: a counter may appear only once it has counted
+      # something, and the stack's own failure is studio-obs-agent-queue-drops-prod's to report.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Observability
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The {{ $labels.collector }} in {{ $labels.cluster }} dropped {{ $labels.signal }} it could not export through {{ $labels.exporter }}'
+        description: >-
+          In the last 5 minutes the exporter gave up retrying, or its queue was full, and the data
+          is lost. The router's load_balancing exporters send to the gateway in the same cluster,
+          so check the gateway's pods. The gateway's otlp_http exporters send to the Victoria
+          stack in Studio prod, so check the stack on this dashboard.
+        resolution: >-
+          No exports failed in the last 5 minutes. The data already dropped is lost.
+        __dashboardUid__: altinn-studio-observability
+        __panelId__: "38"
+      notificationSettings:
+        receiver: Studio Slack Critical
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # Match panel 38 with a fixed window. Env, from the collector's environment,
+            # names it in the notification's title.
+            expr: >-
+              label_replace(
+                sum by (Env, cluster, service_owner, collector, exporter, signal) (
+                  label_move(
+                    label_replace(
+                      increase({__name__=~"otelcol_exporter_(send|enqueue)_failed_(spans|metric_points|log_records)"}[5m]) keep_metric_names,
+                      "signal", "$1", "__name__", "otelcol_exporter_[a-z]+_failed_(.+)"
+                    ),
+                    "deployment.environment.name", "Env",
+                    "k8s.cluster.name", "cluster",
+                    "altinn.service_owner", "service_owner",
+                    "k8s.deployment.name", "collector"
+                  )
+                ),
+                "collector", "$1", "collector", "otel-(.+)-collector"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-obs-collector-refusals
+      title: Telemetry collector refusing data
+      condition: C
+      # Senders retry a refusal for a while, so a short one loses nothing. A 1-minute window,
+      # so that one burst of refusals does not last the whole pending period.
+      for: 5m
+      # A missing series is no failure: a counter may appear only once it has counted
+      # something, and the stack's own failure is studio-obs-agent-queue-drops-prod's to report.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Observability
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The {{ $labels.collector }} in {{ $labels.cluster }} is refusing {{ $labels.signal }} on {{ $labels.receiver }}'
+        description: >-
+          The collector has been at its memory limit for 5 minutes, and its memory limiter refuses
+          what it is sent. Senders retry and then drop the data. Look first at the collector's
+          exporter queues on this dashboard: a queue that cannot drain fills its memory.
+        resolution: >-
+          The collector has refused nothing in the last minute. Data that senders dropped after
+          their retries is lost.
+        __dashboardUid__: altinn-studio-observability
+        __panelId__: "39"
+      notificationSettings:
+        receiver: Studio Slack Critical
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 60
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # Panel 39 with a fixed window. Env, from the collector's environment, names it
+            # in the notification's title.
+            expr: >-
+              label_replace(
+                sum by (Env, cluster, service_owner, collector, receiver, signal) (
+                  label_move(
+                    label_replace(
+                      increase({__name__=~"otelcol_receiver_refused_(spans|metric_points|log_records)"}[1m]) keep_metric_names,
+                      "signal", "$1", "__name__", "otelcol_receiver_refused_(.+)"
+                    ),
+                    "deployment.environment.name", "Env",
+                    "k8s.cluster.name", "cluster",
+                    "altinn.service_owner", "service_owner",
+                    "k8s.deployment.name", "collector"
+                  )
+                ),
+                "collector", "$1", "collector", "otel-(.+)-collector"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 60
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-obs-collector-unrouted
+      title: Telemetry without a route
+      condition: C
+      # A drop is already data loss, so do not add a pending period.
+      for: 0s
+      # A missing series is no failure: a counter may appear only once it has counted
+      # something, and the stack's own failure is studio-obs-agent-queue-drops-prod's to report.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Observability
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The {{ $labels.collector }} in {{ $labels.cluster }} dropped {{ $labels.signal }} it had no route for'
+        description: >-
+          The data reached neither our workspaces nor the service owner's, and is lost. In the
+          router, a pod it has no route for sent it, such as one in a namespace it does not know.
+          In the gateway, it came with a route the gateway does not know, such as from a router of
+          another version. Look first at recent changes to transform/route in the router and
+          routing/* in the gateway.
+        resolution: >-
+          Nothing was dropped for want of a route in the last 5 minutes. The data already dropped
+          is lost.
+        __dashboardUid__: altinn-studio-observability
+        __panelId__: "40"
+      notificationSettings:
+        receiver: Studio Slack Critical
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # Match panel 40 with a fixed window. Env, from the collector's environment,
+            # names it in the notification's title.
+            expr: >-
+              label_replace(
+                sum by (Env, cluster, service_owner, collector, signal) (
+                  label_move(
+                    label_replace(
+                      increase({__name__=~"otelcol_processor_filter_(spans|datapoints|logs).filtered", filter="filter/unrouted"}[5m]) keep_metric_names,
+                      "signal", "$1", "__name__", "otelcol_processor_filter_(spans|datapoints|logs).filtered"
+                    ),
+                    "deployment.environment.name", "Env",
+                    "k8s.cluster.name", "cluster",
+                    "altinn.service_owner", "service_owner",
+                    "k8s.deployment.name", "collector"
+                  )
+                ),
+                "collector", "$1", "collector", "otel-(.+)-collector"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
