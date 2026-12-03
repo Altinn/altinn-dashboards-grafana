@@ -14,21 +14,14 @@ exclusions:
       - dashboard: Container Apps
       - dashboard: Container Apps Aggregate View
       - dashboard: Deployments
-      - dashboard: Dialogporten - Error Digest - Prod (WIP)
       - dashboard: Dialogporten - Exceptions - Perf
       - dashboard: Dialogporten - Exceptions - Prod
       - dashboard: Dialogporten - Exceptions - Staging
       - dashboard: Dialogporten - Exceptions - Test
       - dashboard: Dialogporten App Insights views (prototype)
       - dashboard: Dialogporten Flux
-      - dashboard: Dialogporten — API Outcomes and Dependencies (Experimental)
       - dashboard: Dialogporten — Health Overview (AT23 / AKS)
       - dashboard: Dialogporten — Health Overview (TV, Azure Monitor)
-      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental
-      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental Simple
-      - dashboard: Dialogporten — Message Delivery (Experimental)
-      - dashboard: Dialogporten — Platform Services (Experimental)
-      - dashboard: Dialogporten — Recovery (Experimental)
       - dashboard: OKR
       - dashboard: Overview
       - dashboard: PostgreSQL Flexible Server
@@ -44,21 +37,14 @@ exclusions:
       - dashboard: Container Apps
       - dashboard: Container Apps Aggregate View
       - dashboard: Deployments
-      - dashboard: Dialogporten - Error Digest - Prod (WIP)
       - dashboard: Dialogporten - Exceptions - Perf
       - dashboard: Dialogporten - Exceptions - Prod
       - dashboard: Dialogporten - Exceptions - Staging
       - dashboard: Dialogporten - Exceptions - Test
       - dashboard: Dialogporten App Insights views (prototype)
       - dashboard: Dialogporten Flux
-      - dashboard: Dialogporten — API Outcomes and Dependencies (Experimental)
       - dashboard: Dialogporten — Health Overview (AT23 / AKS)
       - dashboard: Dialogporten — Health Overview (TV, Azure Monitor)
-      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental
-      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental Simple
-      - dashboard: Dialogporten — Message Delivery (Experimental)
-      - dashboard: Dialogporten — Platform Services (Experimental)
-      - dashboard: Dialogporten — Recovery (Experimental)
       - dashboard: OKR
       - dashboard: Overview
       - dashboard: PostgreSQL Flexible Server
@@ -75,21 +61,14 @@ exclusions:
       - dashboard: Container Apps
       - dashboard: Container Apps Aggregate View
       - dashboard: Deployments
-      - dashboard: Dialogporten - Error Digest - Prod (WIP)
       - dashboard: Dialogporten - Exceptions - Perf
       - dashboard: Dialogporten - Exceptions - Prod
       - dashboard: Dialogporten - Exceptions - Staging
       - dashboard: Dialogporten - Exceptions - Test
       - dashboard: Dialogporten App Insights views (prototype)
       - dashboard: Dialogporten Flux
-      - dashboard: Dialogporten — API Outcomes and Dependencies (Experimental)
       - dashboard: Dialogporten — Health Overview (AT23 / AKS)
       - dashboard: Dialogporten — Health Overview (TV, Azure Monitor)
-      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental
-      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental Simple
-      - dashboard: Dialogporten — Message Delivery (Experimental)
-      - dashboard: Dialogporten — Platform Services (Experimental)
-      - dashboard: Dialogporten — Recovery (Experimental)
       - dashboard: OKR
       - dashboard: Overview
       - dashboard: PostgreSQL Flexible Server
@@ -110,14 +89,8 @@ exclusions:
       - dashboard: Dialogporten - Exceptions - Prod
       - dashboard: Dialogporten - Exceptions - Staging
       - dashboard: Dialogporten - Exceptions - Test
-      - dashboard: Dialogporten — API Outcomes and Dependencies (Experimental)
       - dashboard: Dialogporten — Health Overview (AT23 / AKS)
       - dashboard: Dialogporten — Health Overview (TV, Azure Monitor)
-      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental
-      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental Simple
-      - dashboard: Dialogporten — Message Delivery (Experimental)
-      - dashboard: Dialogporten — Platform Services (Experimental)
-      - dashboard: Dialogporten — Recovery (Experimental)
       - dashboard: Overview
       - dashboard: PostgreSQL Flexible Server
       - dashboard: Redis
@@ -134,9 +107,6 @@ exclusions:
       - dashboard: Container Apps Aggregate View
       - dashboard: Dialogporten — Health Overview (AT23 / AKS)
       - dashboard: Dialogporten — Health Overview (TV, Azure Monitor)
-      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental
-      - dashboard: Dialogporten — Health Overview (TV, Azure Monitor) Experimental Simple
-      - dashboard: Dialogporten — Platform Services (Experimental)
       - dashboard: OKR
       - dashboard: Overview
       - dashboard: PostgreSQL Flexible Server
@@ -144,12 +114,10 @@ exclusions:
       - dashboard: TV Monitor
   panel-units-rule:
     reason: >-
-      Tables of job configuration, failure signals, executions, discovered services and
-      callers; their columns mix text, times and counts, so no single unit applies.
+      Tables of job configuration, failure signals, executions and callers; their columns mix text, times and counts, so no single unit applies.
     entries:
       - dashboard: Container App Jobs
       - dashboard: Dialogporten App Insights views (prototype)
-      - dashboard: Dialogporten — Platform Services (Experimental)
   template-job-rule:
     reason: >-
       Every series on this dashboard comes from kube-state-metrics in the dis-core workspaces, so
