@@ -2464,7 +2464,7 @@
       "gridPos": {
         "x": 0,
         "y": 49,
-        "w": 12,
+        "w": 8,
         "h": 8
       },
       "targets": [
@@ -2601,6 +2601,136 @@
       }
     },
     {
+      "id": 33,
+      "type": "table",
+      "title": "Installs Flux keeps retrying",
+      "description": "Failed installs that helm-controller uninstalled to try again, per service owner and environment in the time range (altinn.gateway.deploy_events with altinn.gateway.deploy_event.skipped). An app's first install retries without a limit, so an install that can never succeed, such as one with chart values Kubernetes rejects, keeps counting here until the app is deployed again or undeployed. The gateway does not pass these uninstalls on to Designer, which has the first InstallFailed. flux get hr in the cluster names the app.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 49,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "sum by (\"altinn.service_owner\", \"deployment.environment.name\") (increase_pure({\"altinn.gateway.deploy_events\", \"service.name\"=\"gateway\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\", \"altinn.gateway.origin_environment\"=~\"$studio_env\", \"altinn.gateway.deploy_event.skipped\"=\"release_not_deleted\"}[$__range])) > 0",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "altinn.service_owner": 0,
+              "deployment.environment.name": 1,
+              "Value": 2
+            },
+            "renameByName": {},
+            "includeByName": {
+              "altinn.service_owner": true,
+              "deployment.environment.name": true,
+              "Value": true
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true,
+            "filterable": true
+          },
+          "displayName": "",
+          "noValue": "",
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "altinn.service_owner"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Service owner"
+              },
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "deployment.environment.name"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Environment"
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Retries"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "sortBy": [
+          {
+            "displayName": "Retries",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
       "id": 20,
       "type": "table",
       "title": "Resource Registry publish failures",
@@ -2610,9 +2740,9 @@
         "uid": "altinn-studio-traces-logsql"
       },
       "gridPos": {
-        "x": 12,
+        "x": 16,
         "y": 49,
-        "w": 12,
+        "w": 8,
         "h": 8
       },
       "targets": [
@@ -2850,7 +2980,7 @@
       "id": 22,
       "type": "timeseries",
       "title": "Flux results not passed on to Designer",
-      "description": "Flux results the runtime gateway could not pass on to the Studio environment that deployed the app, by error.type: helm_release_unresolved when the HelmRelease lacks the labels that name the app and build, otherwise the HTTP status or exception from Designer. Designer then never learns the result, and the deploy shows as waiting.",
+      "description": "Flux results the runtime gateway could not pass on to the Studio environment that deployed the app, by error.type: helm_release_unresolved when the HelmRelease lacks the labels that name the app and build, otherwise the HTTP status or exception from Designer. Designer then never learns the result, and the deploy shows as waiting. An uninstall while the HelmRelease is not being deleted, which Flux does before it tries a failed install again, is not passed on on purpose and does not show here.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
@@ -3132,7 +3262,7 @@
       "id": 28,
       "type": "timeseries",
       "title": "Uninstall results",
-      "description": "Flux's uninstall results for apps, as the runtime gateways count them (altinn.gateway.deploy_events), per interval. The HelmRelease is gone by then, so these are not in the undeploy's trace.",
+      "description": "Flux's uninstall results for apps, as the runtime gateways count them (altinn.gateway.deploy_events), per interval. The HelmRelease is gone by then, so these are not in the undeploy's trace. Uninstalls of a failed install before Flux tries it again are left out: they are not undeploys, and Installs Flux keeps retrying counts them.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
@@ -3150,7 +3280,7 @@
             "uid": "altinn-studio-metrics"
           },
           "refId": "A",
-          "expr": "sum by (\"altinn.gateway.flux.reason\") (increase_pure({\"altinn.gateway.deploy_events\", \"service.name\"=\"gateway\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\", \"altinn.gateway.origin_environment\"=~\"$studio_env\", \"altinn.gateway.flux.reason\"=~\"Uninstall.*\"}[$__interval]))",
+          "expr": "sum by (\"altinn.gateway.flux.reason\") (increase_pure({\"altinn.gateway.deploy_events\", \"service.name\"=\"gateway\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\", \"altinn.gateway.origin_environment\"=~\"$studio_env\", \"altinn.gateway.flux.reason\"=~\"Uninstall.*\", \"altinn.gateway.deploy_event.skipped\"=\"\"}[$__interval]))",
           "legendFormat": "{{altinn.gateway.flux.reason}}"
         }
       ],
