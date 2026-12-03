@@ -1292,7 +1292,7 @@
       "id": 31,
       "type": "timeseries",
       "title": "Deploy events by reason",
-      "description": "Flux's install, upgrade and uninstall events for apps (altinn.gateway.deploy_events), by reason, counted per interval. The gateway passes each on to the Studio environment that deployed the app, except an uninstall while the HelmRelease is not being deleted: helm-controller uninstalls a failed install before it tries again, which is not an undeploy. Those show as skipped. Other Flux events are ignored and not counted.",
+      "description": "Flux's install, upgrade and uninstall events for apps (altinn.gateway.deploy_events), by reason, counted per interval. The gateway passes each on to the Studio environment that deployed the app, except uninstalls that end no undeploy, which show as skipped, with the reason: remediation for helm-controller's uninstall of a failed install before it tries again, release_not_deleted for another uninstall while the HelmRelease is not being deleted. Other Flux events are ignored and not counted.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"

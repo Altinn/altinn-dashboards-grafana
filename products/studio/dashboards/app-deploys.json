@@ -2603,8 +2603,8 @@
     {
       "id": 33,
       "type": "table",
-      "title": "Installs Flux keeps retrying",
-      "description": "Failed installs that helm-controller uninstalled to try again, per service owner and environment in the time range (altinn.gateway.deploy_events with altinn.gateway.deploy_event.skipped). An app's first install retries without a limit, so an install that can never succeed, such as one with chart values Kubernetes rejects, keeps counting here until the app is deployed again or undeployed. Flux sends an event that is the same as one it sent in the last 5 minutes only once, so a count is at most one per app every 5 minutes, and only shows that the install keeps failing. The gateway does not pass these uninstalls on to Designer, which has the first InstallFailed. flux get hr in the cluster names the app.",
+      "title": "Failed installs Flux retried",
+      "description": "Service owners and environments where helm-controller uninstalled a failed install to try it again, in the time range (altinn.gateway.deploy_events with altinn.gateway.deploy_event.skipped=remediation). A single failed attempt that then succeeded counts too. An app's first install retries without a limit, so an install that can never succeed, such as one with chart values Kubernetes rejects, keeps counting here until the app is deployed again or undeployed. Flux sends an event that is the same as one it sent in the last 5 minutes only once, so a count is at most one per app every 5 minutes, and does not say how many attempts there were. The gateway does not pass these uninstalls on to Designer, which has the first InstallFailed. flux get hr in the cluster names the app.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
@@ -2622,7 +2622,7 @@
             "uid": "altinn-studio-metrics"
           },
           "refId": "A",
-          "expr": "sum by (\"altinn.service_owner\", \"deployment.environment.name\") (increase_pure({\"altinn.gateway.deploy_events\", \"service.name\"=\"gateway\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\", \"altinn.gateway.origin_environment\"=~\"$studio_env\", \"altinn.gateway.deploy_event.skipped\"=\"release_not_deleted\"}[$__range])) > 0",
+          "expr": "sum by (\"altinn.service_owner\", \"deployment.environment.name\") (increase_pure({\"altinn.gateway.deploy_events\", \"service.name\"=\"gateway\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\", \"altinn.gateway.origin_environment\"=~\"$studio_env\", \"altinn.gateway.deploy_event.skipped\"=\"remediation\"}[$__range])) > 0",
           "instant": true,
           "range": false,
           "format": "table"
@@ -2980,7 +2980,7 @@
       "id": 22,
       "type": "timeseries",
       "title": "Flux results not passed on to Designer",
-      "description": "Flux results the runtime gateway could not pass on to the Studio environment that deployed the app, by error.type: helm_release_unresolved when the HelmRelease lacks the labels that name the app and build, otherwise the HTTP status or exception from Designer. Designer then never learns the result, and the deploy shows as waiting. An uninstall while the HelmRelease is not being deleted, which Flux does before it tries a failed install again, is not passed on on purpose and does not show here.",
+      "description": "Flux results the runtime gateway could not pass on to the Studio environment that deployed the app, by error.type: helm_release_unresolved when the HelmRelease lacks the labels that name the app and build, otherwise the HTTP status or exception from Designer. Designer then never learns the result, and the deploy shows as waiting. Uninstalls that end no undeploy, such as of a failed install before Flux tries it again, are not passed on on purpose and do not show here.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
@@ -3262,7 +3262,7 @@
       "id": 28,
       "type": "timeseries",
       "title": "Uninstall results",
-      "description": "Flux's uninstall results for apps, as the runtime gateways count them (altinn.gateway.deploy_events), per interval. The HelmRelease is gone by then, so these are not in the undeploy's trace. Uninstalls of a failed install before Flux tries it again are left out: they are not undeploys, and Installs Flux keeps retrying counts them.",
+      "description": "Flux's uninstall results for apps, as the runtime gateways count them (altinn.gateway.deploy_events), per interval. These are not in the undeploy's trace. Uninstalls that end no undeploy, such as of a failed install before Flux tries it again, are left out; Failed installs Flux retried counts those.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
