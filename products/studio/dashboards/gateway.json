@@ -1292,7 +1292,7 @@
       "id": 31,
       "type": "timeseries",
       "title": "Deploy events by reason",
-      "description": "Flux's install, upgrade and uninstall events for apps (altinn.gateway.deploy_events), by reason, counted per interval. The gateway passes each on to the Studio environment that deployed the app. Other Flux events are ignored and not counted.",
+      "description": "Flux's install, upgrade and uninstall events for apps (altinn.gateway.deploy_events), by reason, counted per interval. The gateway passes each on to the Studio environment that deployed the app, except uninstalls that end no undeploy, which show as skipped, with the reason: remediation for helm-controller's uninstall of a failed install before it tries again, release_not_deleted for another uninstall while the HelmRelease is not being deleted. Other Flux events are ignored and not counted.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
@@ -1310,8 +1310,17 @@
             "uid": "altinn-studio-metrics"
           },
           "refId": "A",
-          "expr": "sum by (\"altinn.gateway.flux.reason\") (increase_pure({\"altinn.gateway.deploy_events\", \"service.name\"=\"gateway\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\"}[$__interval]))",
+          "expr": "sum by (\"altinn.gateway.flux.reason\") (increase_pure({\"altinn.gateway.deploy_events\", \"service.name\"=\"gateway\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\", \"altinn.gateway.deploy_event.skipped\"=\"\"}[$__interval]))",
           "legendFormat": "{{altinn.gateway.flux.reason}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "B",
+          "expr": "sum by (\"altinn.gateway.flux.reason\", \"altinn.gateway.deploy_event.skipped\") (increase_pure({\"altinn.gateway.deploy_events\", \"service.name\"=\"gateway\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\", \"altinn.gateway.deploy_event.skipped\"!=\"\"}[$__interval]))",
+          "legendFormat": "{{altinn.gateway.flux.reason}}, skipped: {{altinn.gateway.deploy_event.skipped}}"
         }
       ],
       "fieldConfig": {
@@ -1357,7 +1366,7 @@
       "id": 32,
       "type": "timeseries",
       "title": "Deploy events not passed on",
-      "description": "Deploy events the gateway could not pass on to Designer, by error.type: helm_release_unresolved when the HelmRelease names no app, an HTTP status code when Designer answered with an error, or the exception type, such as a timeout. Designer then never learns the deploy's outcome. Select a series to search the traces.",
+      "description": "Deploy events the gateway could not pass on to Designer, by error.type: helm_release_unresolved when the HelmRelease names no app, an HTTP status code when Designer answered with an error, or the exception type, such as a timeout. Designer then never learns the deploy's outcome. Select a series to search the traces. Events the gateway skips on purpose are not errors and do not show here.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
