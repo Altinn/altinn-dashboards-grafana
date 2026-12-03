@@ -5,7 +5,7 @@ metadata:
   name: external-grafana-dialogporten-deployments
   namespace: grafana
 spec:
-  folderRef: external-grafana-dialogporten
+  folderRef: external-grafana-dialogporten-unverified
   instanceSelector:
     matchLabels:
       dashboards: external-grafana
