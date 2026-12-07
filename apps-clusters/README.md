@@ -1,37 +1,55 @@
 # Apps-cluster dashboards
 
-Dashboards for the Grafana instances that run **in each Altinn apps cluster**. Every apps
-cluster loads the same files, so they look the same in all of them.
-
-These are **not** for the central Grafana. Nothing in this folder belongs to the repo-root
-kustomize aggregate or the `monitoring/grafana` OCI artifact, and there are no
-`GrafanaDashboard` CRs here. The apps clusters fetch each JSON file by URL from `main`:
+Dashboards for the Grafana that runs **in each Altinn apps cluster**. They ship in the same
+Flux OCI artifact as everything else in this repo,
 
 ```
-https://raw.githubusercontent.com/Altinn/altinn-dashboards-grafana/main/apps-clusters/<file>.json
+oci://altinncr.azurecr.io/monitoring/grafana:main
 ```
 
-| File | Dashboard | UID |
-|---|---|---|
-| `blackbox-exporter.json` | Prometheus Blackbox Exporter | `pS6ZuGV7z` |
-| `pod-console-error-logs.json` | Pod Console Error Logs | `ae1906c2hbjeoe` |
-| `publicip.json` | Public IPs | `de1a1z1zluwaod` |
-| `traefik-official.json` | Traefik Dashboard | `traefik-dashboard` |
+pushed by `.github/workflows/publish-grafana-artifact.yml` on every push to `main`. The
+artifact holds the whole repo directory, so each consumer chooses what to apply with its Flux
+Kustomization `path`: the central Grafana applies the repo root, and every apps cluster applies
+**`./apps-clusters`**. All apps clusters therefore have the same dashboards. The CRs go in
+namespace `grafana` and select `dashboards: external-grafana`.
+
+They are **not** for the central Grafana: `apps-clusters/` is not in the repo-root
+`kustomization.yaml`, and `scripts/validate-dashboards.py` fails if it is ever added.
+
+```
+apps-clusters/
+├── kustomization.yaml    # configMapGenerator (one ConfigMap per JSON) + the two files below
+├── folders.yaml          # GrafanaFolder per subdirectory: Altinn, Fluxcd, Linkerd
+├── dashboards.yaml       # GrafanaDashboard per JSON, configMapRef → its ConfigMap
+├── altinn/               # Blackbox Exporter, Pod Console Error Logs, Public IPs, Traefik
+├── fluxcd/               # Flux Cluster Stats, Flux Control Plane, GitOps Flux deployments
+└── linkerd/              # Linkerd DaemonSet, Linkerd Deployment
+```
 
 ## Rules
 
-- **The path is the contract.** Renaming or moving a file breaks it in every apps cluster
-  (they get a 404). These files used to live in `dashboards/altinn/`, and moving them on
-  2026-10-09 (#43) broke the apps clusters. To add a dashboard, add a file here and
-  reference its URL from the apps clusters.
-- **Merging to `main` publishes the change.** Every apps cluster picks it up on its next fetch.
-- **Keep the UIDs.** Links and bookmarks in the apps clusters point to `/d/<uid>`.
-- **Keep the Prometheus datasource templated.** Each apps-cluster Grafana has its own
-  datasources, so the Prometheus dashboards use a `DS_PROMETHEUS` variable. Do not pin the
-  central instance's UIDs (`admin-prod-obs-amw` and so on) here. Pod Console Error Logs
-  uses `azure-monitor-oob`.
-- The dashboards in `dashboards/dis-core/` with the same titles are **different**. They were
-  rebuilt for dis-core and only list dis-core workspaces. Do not copy one over the other.
+- **Keep the CR names and UIDs.** The CRs use the same names the apps clusters ran when they
+  loaded these dashboards by URL (`external-grafana-<folder>-<file>`), so the switch to this
+  artifact path updates the objects in place. Renaming a CR deletes and recreates the dashboard, and
+  changing a `uid`, a `folderRef` or the `instanceSelector` blocks the whole artifact until the
+  live objects are deleted. The `no immutable CR field changed` CI job checks this folder too.
+- **These are independent copies.** `fluxcd/` started as a copy of `dashboards/fluxcd/`, and
+  `altinn/publicip.json` and `altinn/traefik-official.json` are the originals that
+  `dashboards/dis-core/` rebuilt for dis-core. Changing one does not change the other, and
+  dis-core versions do not work here (their datasource dropdowns only list dis-core
+  workspaces).
+- **Keep the datasources as they are.** This folder only carries dashboards. The Prometheus
+  dashboards use a `DS_PROMETHEUS` datasource variable, and the Azure ones use
+  `azure-monitor-oob`, which each apps-cluster Grafana provides itself.
+- **Add a dashboard** by putting the JSON in a subdirectory, adding a `configMapGenerator`
+  entry to `kustomization.yaml` and a `GrafanaDashboard` to `dashboards.yaml`. A new
+  subdirectory needs a `GrafanaFolder` in `folders.yaml`. `scripts/validate-dashboards.py`
+  checks the wiring and that UIDs are unique.
 
-`scripts/validate-dashboards.py` (CI) checks that every file here parses, has a title, and
-has a UID that no other apps-cluster dashboard uses.
+## History
+
+Until December 2026 the apps clusters loaded these dashboards by raw GitHub URL from
+`dashboards/altinn/`, `dashboards/linkerd/` and `dashboards/fluxcd/`. #43 (2026-10-09) moved
+or deleted the Altinn and Linkerd files for the central Grafana, and the apps clusters got
+404s. Shipping them in the artifact as CRs means a file move in this repo can no longer break
+the clusters without CI noticing.

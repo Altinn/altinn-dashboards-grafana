@@ -1,0 +1,40 @@
+# Dashboards for the Grafana in every Altinn apps cluster. They ship in the monitoring/grafana
+# artifact and the apps clusters apply them with Flux path ./apps-clusters. NOT part of the
+# repo-root aggregate: the central Grafana must never get these. Object names match what the
+# apps clusters ran before, so switching their Flux source here updates the CRs in place.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: grafana
+generatorOptions:
+  disableNameSuffixHash: true
+resources:
+  - folders.yaml
+  - dashboards.yaml
+configMapGenerator:
+  - name: dashboard-apps-altinn-blackbox-exporter
+    files:
+      - altinn/blackbox-exporter.json
+  - name: dashboard-apps-altinn-pod-console-error-logs
+    files:
+      - altinn/pod-console-error-logs.json
+  - name: dashboard-apps-altinn-publicip
+    files:
+      - altinn/publicip.json
+  - name: dashboard-apps-altinn-traefik-official
+    files:
+      - altinn/traefik-official.json
+  - name: dashboard-apps-fluxcd-flux-cluster-stats
+    files:
+      - fluxcd/flux-cluster-stats.json
+  - name: dashboard-apps-fluxcd-flux-control-plane
+    files:
+      - fluxcd/flux-control-plane.json
+  - name: dashboard-apps-fluxcd-gitops-flux-application-deployments-dashboard
+    files:
+      - fluxcd/gitops-flux-application-deployments-dashboard.json
+  - name: dashboard-apps-linkerd-daemonset
+    files:
+      - linkerd/daemonset.json
+  - name: dashboard-apps-linkerd-deployment
+    files:
+      - linkerd/deployment.json

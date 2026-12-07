@@ -13,7 +13,12 @@ Enforces a 1:1:1 correspondence (JSON <-> configMapGenerator entry <-> GrafanaDa
 that each CR's folderRef resolves to a GrafanaFolder somewhere in the repo, and that every
 product dashboard overlay is registered in the repo-root kustomization.yaml. Public CRs must
 pin a publicSharing.accessToken, resync every minute and use only public folders, and only
-public/ may target the public-grafana instance. Exits non-zero listing every problem.
+public/ may target the public-grafana instance.
+
+Apps-cluster dashboards (apps-clusters/<folder>/*.json) are wired the same way in
+apps-clusters/kustomization.yaml and apps-clusters/dashboards.yaml, against the folders in
+apps-clusters/folders.yaml. The apps clusters apply that folder by path, so it must stay out of
+the repo-root kustomization, and its UIDs must be unique. Exits non-zero listing every problem.
 """
 import os
 import sys
@@ -222,32 +227,42 @@ def main():
                     f"without a pinned token the public link changes when the pod restarts.")
 
     # ---- apps-cluster dashboards --------------------------------------------
-    # Fetched by URL from main by every apps-cluster Grafana; not part of the OCI artifact.
-    uids = {}
-    for path in sorted(glob.glob(os.path.join(APPS, "*.json"))):
-        try:
-            with open(path) as f:
-                d = json.load(f)
-        except ValueError as e:
-            errors.append(f"apps-clusters: {rel(path)} is not valid JSON: {e}")
-            continue
-        uid, title = d.get("uid"), d.get("title")
-        if not uid or not title:
-            errors.append(f"apps-clusters: {rel(path)} needs both a uid and a title.")
-        elif uid in uids:
+    # Applied by every apps cluster from the same artifact with path ./apps-clusters; must never
+    # reach the central Grafana through the repo-root aggregate.
+    apps_files = sorted(
+        os.path.relpath(p, APPS).replace(os.sep, "/")
+        for p in glob.glob(os.path.join(APPS, "*", "*.json")))
+    apps_count = 0
+    if apps_files:
+        if "apps-clusters" in registered:
             errors.append(
-                f"apps-clusters: {rel(path)} reuses uid '{uid}' from {uids[uid]}.")
-        else:
-            uids[uid] = rel(path)
-        total += 1
-    for path in glob.glob(os.path.join(APPS, "**", "*.y*ml"), recursive=True):
-        errors.append(
-            f"apps-clusters: {rel(path)}: the apps clusters fetch the JSON by URL, so this "
-            f"folder holds no kustomization or CRs.")
-    if "apps-clusters" in registered:
-        errors.append(
-            "apps-clusters: must not be listed in the repo-root kustomization.yaml; these "
-            "dashboards are for the apps-cluster Grafanas, not the central one.")
+                "apps-clusters: must not be listed in the repo-root kustomization.yaml; these "
+                "dashboards are applied by the apps clusters with path ./apps-clusters, not by central.")
+        apps_folders = {
+            d.get("metadata", {}).get("name")
+            for d in load_all(os.path.join(APPS, "folders.yaml"))
+            if d.get("kind") == "GrafanaFolder"}
+        apps_count = check_set(
+            "apps-clusters", apps_files, os.path.join(APPS, "kustomization.yaml"),
+            [os.path.join(APPS, "dashboards.yaml")], apps_folders,
+            lambda jf: "    Add it to apps-clusters/kustomization.yaml and a GrafanaDashboard "
+                       "CR to apps-clusters/dashboards.yaml.",
+            errors)
+        uids = {}
+        for jf in apps_files:
+            path = os.path.join(APPS, jf)
+            try:
+                with open(path) as f:
+                    uid = json.load(f).get("uid")
+            except ValueError as e:
+                errors.append(f"apps-clusters: {rel(path)} is not valid JSON: {e}")
+                continue
+            if not uid:
+                errors.append(f"apps-clusters: {rel(path)} has no uid.")
+            elif uid in uids:
+                errors.append(f"apps-clusters: {rel(path)} reuses uid '{uid}' from {uids[uid]}.")
+            else:
+                uids[uid] = rel(path)
 
     # Only public/ may target the public instance, so a mislabelled CR cannot publish an
     # internal dashboard.
@@ -268,8 +283,8 @@ def main():
         for e in errors:
             print(f"  - {e}")
         sys.exit(1)
-    print(f"OK: {total - len(uids)} dashboard JSON <-> ConfigMap <-> GrafanaDashboard, "
-          f"all folderRefs resolve; {len(uids)} apps-cluster dashboards parse with unique UIDs.")
+    print(f"OK: {total} central and {apps_count} apps-cluster dashboard JSON <-> ConfigMap <-> "
+          f"GrafanaDashboard, all folderRefs resolve.")
 
 
 if __name__ == "__main__":

@@ -77,6 +77,7 @@ jobs:
               \( -name alerting -o -name dashboards -o -name datasources \) | sort
           )
           targets+=("platform/alerting" "platform/datasources" "examples/datasources" "public")
+          targets+=("apps-clusters")   # applied by the apps clusters (Flux path ./apps-clusters)
           targets+=(".")   # root aggregator
           rc=0
           for d in "${targets[@]}"; do
@@ -123,8 +124,19 @@ jobs:
           git worktree add --quiet "$RUNNER_TEMP/base" "origin/${{ github.base_ref }}"
           kustomize build "$RUNNER_TEMP/base" > "$RUNNER_TEMP/base.yaml"
           kustomize build . > "$RUNNER_TEMP/head.yaml"
+          # The apps-cluster artifact ships separately and reuses some object names of the
+          # central one, so compare it on its own (empty on a base without it).
+          : > "$RUNNER_TEMP/apps-base.yaml"
+          if [ -f "$RUNNER_TEMP/base/apps-clusters/kustomization.yaml" ]; then
+            kustomize build "$RUNNER_TEMP/base/apps-clusters" > "$RUNNER_TEMP/apps-base.yaml"
+          fi
+          kustomize build apps-clusters > "$RUNNER_TEMP/apps-head.yaml"
           rc=0
           python3 scripts/check-immutable-fields.py "$RUNNER_TEMP/base.yaml" "$RUNNER_TEMP/head.yaml" || rc=$?
+          apps_rc=0
+          python3 scripts/check-immutable-fields.py "$RUNNER_TEMP/apps-base.yaml" "$RUNNER_TEMP/apps-head.yaml" || apps_rc=$?
+          # Keep the worse result: 2 (script error) over 1 (immutable change) over 0.
+          if [ "$apps_rc" -gt "$rc" ]; then rc=$apps_rc; fi
           if [ "$rc" -eq 0 ]; then
             exit 0
           elif [ "$rc" -eq 1 ] && [ "$ACK" = "true" ]; then
@@ -185,7 +197,7 @@ jobs:
         run: |
           set -euo pipefail
           pipx install yamllint
-          targets=(dashboards products examples public)
+          targets=(dashboards products examples public apps-clusters)
           if [ -d platform ]; then targets+=(platform); fi
           yamllint -d relaxed "${targets[@]}"
 
