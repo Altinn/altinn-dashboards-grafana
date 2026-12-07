@@ -3,6 +3,9 @@ name: Publish grafana artifact
 # Packages the repo-root kustomize aggregate (dashboards + all product alerts) as a Flux
 # OCI artifact and pushes it to ACR on push to main. `main` is the only branch that ships:
 # gitops-manifests' OCIRepository pins `ref.tag: main` and reconciles it every 5m.
+# The artifact holds the whole repo; each consumer picks what to apply with its Flux
+# Kustomization path. The central Grafana applies the repo root, and every Altinn apps
+# cluster applies ./apps-clusters to its own Grafana.
 
 on:
   workflow_dispatch: {}
@@ -14,6 +17,7 @@ on:
       - "products/**"
       - "platform/**"
       - "public/**"
+      - "apps-clusters/**"
       - "schemas/**"
       - "kustomization.yaml"
       - ".github/workflows/publish-grafana-artifact.yml"
@@ -57,6 +61,8 @@ jobs:
           fi
           kustomize build . >/dev/null
           echo "root aggregate builds OK"
+          kustomize build apps-clusters >/dev/null
+          echo "apps-clusters builds OK"
 
       - name: Build and push grafana artifact
         # Also pushes an immutable :<short-commit-sha> tag alongside the branch tag below.
