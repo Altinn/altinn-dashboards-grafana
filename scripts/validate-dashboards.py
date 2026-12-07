@@ -18,12 +18,14 @@ public/ may target the public-grafana instance. Exits non-zero listing every pro
 import os
 import sys
 import glob
+import json
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DASH = os.path.join(ROOT, "dashboards")
 PRODUCTS = os.path.join(ROOT, "products")
 PUBLIC = os.path.join(ROOT, "public")
+APPS = os.path.join(ROOT, "apps-clusters")
 PUBLIC_INSTANCE = "public-grafana"
 PUBLIC_RESYNC = "1m"
 
@@ -219,6 +221,34 @@ def main():
                     f"public: GrafanaDashboard '{name}' has no spec.publicSharing.accessToken; "
                     f"without a pinned token the public link changes when the pod restarts.")
 
+    # ---- apps-cluster dashboards --------------------------------------------
+    # Fetched by URL from main by every apps-cluster Grafana; not part of the OCI artifact.
+    uids = {}
+    for path in sorted(glob.glob(os.path.join(APPS, "*.json"))):
+        try:
+            with open(path) as f:
+                d = json.load(f)
+        except ValueError as e:
+            errors.append(f"apps-clusters: {rel(path)} is not valid JSON: {e}")
+            continue
+        uid, title = d.get("uid"), d.get("title")
+        if not uid or not title:
+            errors.append(f"apps-clusters: {rel(path)} needs both a uid and a title.")
+        elif uid in uids:
+            errors.append(
+                f"apps-clusters: {rel(path)} reuses uid '{uid}' from {uids[uid]}.")
+        else:
+            uids[uid] = rel(path)
+        total += 1
+    for path in glob.glob(os.path.join(APPS, "**", "*.y*ml"), recursive=True):
+        errors.append(
+            f"apps-clusters: {rel(path)}: the apps clusters fetch the JSON by URL, so this "
+            f"folder holds no kustomization or CRs.")
+    if "apps-clusters" in registered:
+        errors.append(
+            "apps-clusters: must not be listed in the repo-root kustomization.yaml; these "
+            "dashboards are for the apps-cluster Grafanas, not the central one.")
+
     # Only public/ may target the public instance, so a mislabelled CR cannot publish an
     # internal dashboard.
     for path in glob.glob(os.path.join(ROOT, "**", "*.yaml"), recursive=True):
@@ -238,8 +268,8 @@ def main():
         for e in errors:
             print(f"  - {e}")
         sys.exit(1)
-    print(f"OK: {total} dashboard JSON <-> ConfigMap <-> GrafanaDashboard, "
-          f"all folderRefs resolve.")
+    print(f"OK: {total - len(uids)} dashboard JSON <-> ConfigMap <-> GrafanaDashboard, "
+          f"all folderRefs resolve; {len(uids)} apps-cluster dashboards parse with unique UIDs.")
 
 
 if __name__ == "__main__":
