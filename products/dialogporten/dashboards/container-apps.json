@@ -119,12 +119,206 @@
       "type": "logs"
     },
     {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "Requests that got no response from the pod (Container Apps Requests metric, status code category 0xx, unsampled), stacked per pod. A spike on a running pod is a stall. Spikes on pods that are shutting down (revision switch, deploy) are cut-off requests, not stalls. The metric lands about a minute late.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisSoftMin": 0,
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          },
+          "decimals": 0,
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 15
+      },
+      "id": 71,
+      "interval": "1m",
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureMonitor": {
+            "aggregation": "Total",
+            "alias": "{{podname}}",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [
+              {
+                "dimension": "statusCodeCategory",
+                "filters": [
+                  "0xx"
+                ],
+                "operator": "eq"
+              },
+              {
+                "dimension": "podName",
+                "filters": [],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "Requests",
+            "metricNamespace": "microsoft.app/containerapps",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.app/containerapps",
+                "region": "norwayeast",
+                "resourceGroup": "$rg",
+                "resourceName": "$containerapp",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "auto",
+            "top": "100"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "A"
+        }
+      ],
+      "title": "No response (0xx) by pod",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "description": "FusionCache '[DC] a synthetic timeout occurred while getting entry from distributed' log lines per pod (sum of ItemCount). Many caches timing out in the same minute on one pod means the pod stalled. A burst in a pod's first minutes is cold start. Log data lands about 3-5 minutes late.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisSoftMin": 0,
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          },
+          "decimals": 0,
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 15
+      },
+      "id": 72,
+      "interval": "1m",
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "query": "AppTraces\n| where $__timeFilter(TimeGenerated)\n| where AppRoleName endswith '.$containerapp'\n| where Message contains \"[DC] a synthetic timeout\"\n| summarize timeouts = sum(ItemCount) by bin(TimeGenerated, $__interval), pod = AppRoleInstance\n| order by TimeGenerated asc",
+            "resources": [
+              "/subscriptions/$sub/resourceGroups/$rg/providers/Microsoft.OperationalInsights/workspaces/$workspace"
+            ],
+            "resultFormat": "time_series",
+            "timeColumn": "TimeGenerated"
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "title": "Distributed cache timeouts by pod",
+      "type": "timeseries"
+    },
+    {
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 15
+        "y": 23
       },
       "id": 23,
       "panels": [],
@@ -159,7 +353,7 @@
         "h": 3,
         "w": 12,
         "x": 0,
-        "y": 16
+        "y": 24
       },
       "id": 31,
       "options": {
@@ -233,7 +427,7 @@
         "h": 3,
         "w": 12,
         "x": 12,
-        "y": 16
+        "y": 24
       },
       "id": 32,
       "options": {
@@ -345,7 +539,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 19
+        "y": 27
       },
       "id": 6,
       "options": {
@@ -476,7 +670,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 19
+        "y": 27
       },
       "id": 33,
       "options": {
@@ -611,7 +805,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 27
+        "y": 35
       },
       "id": 67,
       "options": {
@@ -747,7 +941,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 27
+        "y": 35
       },
       "id": 68,
       "options": {
@@ -842,7 +1036,7 @@
         "h": 3,
         "w": 8,
         "x": 0,
-        "y": 35
+        "y": 43
       },
       "id": 10,
       "options": {
@@ -932,7 +1126,7 @@
         "h": 3,
         "w": 8,
         "x": 8,
-        "y": 35
+        "y": 43
       },
       "id": 8,
       "options": {
@@ -1019,7 +1213,7 @@
         "h": 3,
         "w": 8,
         "x": 16,
-        "y": 35
+        "y": 43
       },
       "id": 9,
       "options": {
@@ -1146,7 +1340,7 @@
         "h": 6,
         "w": 8,
         "x": 0,
-        "y": 38
+        "y": 46
       },
       "id": 12,
       "options": {
@@ -1267,7 +1461,7 @@
         "h": 6,
         "w": 8,
         "x": 8,
-        "y": 38
+        "y": 46
       },
       "id": 13,
       "options": {
@@ -1390,7 +1584,7 @@
         "h": 6,
         "w": 8,
         "x": 16,
-        "y": 38
+        "y": 46
       },
       "id": 14,
       "options": {
@@ -1495,7 +1689,7 @@
         "h": 6,
         "w": 5,
         "x": 0,
-        "y": 44
+        "y": 52
       },
       "id": 16,
       "options": {
@@ -1656,7 +1850,7 @@
         "h": 12,
         "w": 19,
         "x": 5,
-        "y": 44
+        "y": 52
       },
       "id": 2,
       "options": {
@@ -1804,7 +1998,7 @@
         "h": 6,
         "w": 5,
         "x": 0,
-        "y": 50
+        "y": 58
       },
       "id": 17,
       "options": {
@@ -1872,7 +2066,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 56
+        "y": 64
       },
       "id": 29,
       "panels": [],
@@ -1943,7 +2137,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 57
+        "y": 65
       },
       "id": 36,
       "options": {
@@ -2071,7 +2265,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 57
+        "y": 65
       },
       "id": 42,
       "options": {
@@ -2141,7 +2335,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 67
+        "y": 75
       },
       "id": 27,
       "panels": [
@@ -2397,7 +2591,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 68
+        "y": 76
       },
       "id": 25,
       "panels": [
@@ -2915,7 +3109,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 69
+        "y": 77
       },
       "id": 19,
       "panels": [
@@ -3173,7 +3367,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 70
+        "y": 78
       },
       "id": 21,
       "panels": [
