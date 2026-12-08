@@ -1252,7 +1252,7 @@
             "type": "prometheus",
             "uid": "altinn-studio-metrics"
           },
-          "expr": "max by (\"deployment.environment.name\", \"altinn.service_owner\") (max by (\"deployment.environment.name\", \"altinn.service_owner\", \"service.name\") (last_over_time({\"altinn.workflow_engine.slot.inbox.used\", \"deployment.environment.name\"=~\"$env\", \"service.name\"=~\"$service\", \"altinn.service_owner\"=~\"$service_owner\"}[1m])) / (max by (\"deployment.environment.name\", \"altinn.service_owner\", \"service.name\") (last_over_time({\"altinn.workflow_engine.slot.inbox.used\", \"deployment.environment.name\"=~\"$env\", \"service.name\"=~\"$service\", \"altinn.service_owner\"=~\"$service_owner\"}[1m])) + max by (\"deployment.environment.name\", \"altinn.service_owner\", \"service.name\") (last_over_time({\"altinn.workflow_engine.slot.inbox.available\", \"deployment.environment.name\"=~\"$env\", \"service.name\"=~\"$service\", \"altinn.service_owner\"=~\"$service_owner\"}[1m])))) * 100",
+          "expr": "max by (\"deployment.environment.name\", \"altinn.service_owner\") (last_over_time({\"altinn.workflow_engine.slot.inbox.used\", \"deployment.environment.name\"=~\"$env\", \"service.name\"=~\"$service\", \"altinn.service_owner\"=~\"$service_owner\"}[1m]) / (last_over_time({\"altinn.workflow_engine.slot.inbox.used\", \"deployment.environment.name\"=~\"$env\", \"service.name\"=~\"$service\", \"altinn.service_owner\"=~\"$service_owner\"}[1m]) + last_over_time({\"altinn.workflow_engine.slot.inbox.available\", \"deployment.environment.name\"=~\"$env\", \"service.name\"=~\"$service\", \"altinn.service_owner\"=~\"$service_owner\"}[1m]))) * 100",
           "refId": "G",
           "instant": true,
           "range": false,
