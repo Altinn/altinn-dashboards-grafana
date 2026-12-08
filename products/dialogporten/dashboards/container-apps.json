@@ -123,7 +123,7 @@
         "type": "grafana-azure-monitor-datasource",
         "uid": "azure-monitor-oob"
       },
-      "description": "Requests that got no response from the pod (Container Apps Requests metric, status code category 0xx, unsampled), stacked per pod. A spike on a running pod is a stall. Spikes on pods that are shutting down (revision switch, deploy) are cut-off requests, not stalls. The metric lands about a minute late.",
+      "description": "Requests that got no response from the pod (Container Apps Requests metric, status code category 0xx, unsampled), stacked per pod. A spike on a running pod can be a stall, but a client that disconnects before the response counts too, so check the pod's CPU, restarts and logs before calling it a stall. Spikes on pods that are shutting down (revision switch, deploy) are cut-off requests, not stalls. The metric lands about a minute late.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -236,7 +236,7 @@
         "type": "grafana-azure-monitor-datasource",
         "uid": "azure-monitor-oob"
       },
-      "description": "FusionCache '[DC] a synthetic timeout occurred while getting entry from distributed' log lines per pod (sum of ItemCount). Many caches timing out in the same minute on one pod means the pod stalled. A burst in a pod's first minutes is cold start. Log data lands about 3-5 minutes late.",
+      "description": "FusionCache '[DC] a synthetic timeout occurred while getting entry from distributed' log lines per pod (sum of ItemCount). Each bar counts the lines in a minute or more (wider when zoomed out) and does not tell one slow cache from many, so a burst on one pod suggests a stall but does not prove one. A burst in a pod's first minutes is cold start. Log data lands about 3-5 minutes late.",
       "fieldConfig": {
         "defaults": {
           "color": {
