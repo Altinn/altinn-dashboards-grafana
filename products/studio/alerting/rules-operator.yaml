@@ -25,7 +25,7 @@ spec:
         Product: Studio
         Severity: Critical
       annotations:
-        summary: 'The operator for {{ $labels.service_owner }} has not listed its Key Vault in Prod for 30 minutes'
+        summary: 'The operator for {{ index $labels "altinn.service_owner" }} has not listed its Key Vault in Prod for 30 minutes'
         description: >-
           Every refresh of the vault's app secrets failed in the last 30 minutes. v9 apps keep their Secrets, and a
           new app gets one from the last listing, but changes in the vault do not reach the apps, and after a change
@@ -53,15 +53,12 @@ spec:
             editorMode: code
             # The stalled-syncs panel's test for this sync, per service owner.
             expr: >-
-              label_move(
-                (
-                  sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "service.name"="operator", "deployment.environment.name"="prod"}[30m])) > 0
-                )
-                unless on ("altinn.service_owner")
-                (
-                  sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "error.type"="", "service.name"="operator", "deployment.environment.name"="prod"}[30m])) > 0
-                ),
-                "altinn.service_owner", "service_owner"
+              (
+                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "service.name"="operator", "deployment.environment.name"="prod"}[30m])) > 0
+              )
+              unless on ("altinn.service_owner")
+              (
+                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "error.type"="", "service.name"="operator", "deployment.environment.name"="prod"}[30m])) > 0
               )
             instant: true
             range: false
@@ -108,7 +105,7 @@ spec:
         Product: Studio
         Severity: Critical
       annotations:
-        summary: 'The operator for {{ $labels.service_owner }} has not listed its Key Vault in TT02 for 30 minutes'
+        summary: 'The operator for {{ index $labels "altinn.service_owner" }} has not listed its Key Vault in TT02 for 30 minutes'
         description: >-
           Every refresh of the vault's app secrets failed in the last 30 minutes. v9 apps keep their Secrets, and a
           new app gets one from the last listing, but changes in the vault do not reach the apps, and after a change
@@ -136,15 +133,12 @@ spec:
             editorMode: code
             # The stalled-syncs panel's test for this sync, per service owner.
             expr: >-
-              label_move(
-                (
-                  sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "service.name"="operator", "deployment.environment.name"="tt02"}[30m])) > 0
-                )
-                unless on ("altinn.service_owner")
-                (
-                  sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "error.type"="", "service.name"="operator", "deployment.environment.name"="tt02"}[30m])) > 0
-                ),
-                "altinn.service_owner", "service_owner"
+              (
+                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "service.name"="operator", "deployment.environment.name"="tt02"}[30m])) > 0
+              )
+              unless on ("altinn.service_owner")
+              (
+                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "error.type"="", "service.name"="operator", "deployment.environment.name"="tt02"}[30m])) > 0
               )
             instant: true
             range: false
@@ -190,7 +184,7 @@ spec:
         Product: Studio
         Severity: Critical
       annotations:
-        summary: 'The operator for {{ $labels.service_owner }} could not write a v9 app''s secrets in Prod: {{ $labels.error_type }}'
+        summary: 'The operator for {{ index $labels "altinn.service_owner" }} could not write a v9 app''s secrets in Prod: {{ index $labels "error.type" }}'
         description: >-
           A run of the controller appsecretsync failed in the last 15 minutes, so a v9 app's Secret of app secrets
           was not written, and the pods of a new deploy of that app wait for it.
@@ -215,11 +209,7 @@ spec:
               uid: altinn-studio-metrics
             editorMode: code
             expr: >-
-              label_move(
-                sum by ("altinn.service_owner", "error.type") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync", "error.type"!="", "service.name"="operator", "deployment.environment.name"="prod"}[15m])),
-                "altinn.service_owner", "service_owner",
-                "error.type", "error_type"
-              )
+              sum by ("altinn.service_owner", "error.type") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync", "error.type"!="", "service.name"="operator", "deployment.environment.name"="prod"}[15m]))
             instant: true
             range: false
             intervalMs: 1000
@@ -264,7 +254,7 @@ spec:
         Product: Studio
         Severity: Critical
       annotations:
-        summary: 'The operator for {{ $labels.service_owner }} could not write a v9 app''s secrets in TT02: {{ $labels.error_type }}'
+        summary: 'The operator for {{ index $labels "altinn.service_owner" }} could not write a v9 app''s secrets in TT02: {{ index $labels "error.type" }}'
         description: >-
           A run of the controller appsecretsync failed in the last 15 minutes, so a v9 app's Secret of app secrets
           was not written, and the pods of a new deploy of that app wait for it.
@@ -289,11 +279,7 @@ spec:
               uid: altinn-studio-metrics
             editorMode: code
             expr: >-
-              label_move(
-                sum by ("altinn.service_owner", "error.type") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync", "error.type"!="", "service.name"="operator", "deployment.environment.name"="tt02"}[15m])),
-                "altinn.service_owner", "service_owner",
-                "error.type", "error_type"
-              )
+              sum by ("altinn.service_owner", "error.type") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync", "error.type"!="", "service.name"="operator", "deployment.environment.name"="tt02"}[15m]))
             instant: true
             range: false
             intervalMs: 1000

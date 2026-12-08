@@ -25,16 +25,16 @@ spec:
         Product: Studio
         Severity: Critical
       annotations:
-        summary: 'The Workflow Engine for {{ $labels.service_owner }} is degraded: {{ $labels.reason }}'
+        summary: 'The Workflow Engine for {{ index $labels "altinn.service_owner" }} is degraded: {{ index $labels "altinn.workflow_engine.reason" }}'
         description: >-
-          {{ if eq $labels.reason "queue_full" }}The engine's database holds at least as many
+          {{ if eq (index $labels "altinn.workflow_engine.reason") "queue_full" }}The engine's database holds at least as many
           unfinished workflows as the backpressure threshold, and the engine refuses new
-          workflows until some finish.{{ else if eq $labels.reason "database_unavailable" }}At least
+          workflows until some finish.{{ else if eq (index $labels "altinn.workflow_engine.reason") "database_unavailable" }}At least
           one engine process cannot fetch workflows from its database, so its workflows do not
           move.{{ else }}The engine reports itself degraded for this reason.{{ end }}
           Service Owners on the dashboard shows the engine and its processes.
         resolution: >-
-          The engine no longer reports {{ $labels.reason }}.
+          The engine no longer reports {{ index $labels "altinn.workflow_engine.reason" }}.
         __dashboardUid__: altinn-studio-workflow-engine
         __panelId__: "112"
       notificationSettings:
@@ -55,12 +55,8 @@ spec:
             # Any process of the service owner's engine reporting the reason counts. last_over_time
             # over 1m, because an instant query keeps a stopped process's last value for 5 minutes.
             expr: >-
-              label_move(
-                max by ("altinn.service_owner", "altinn.workflow_engine.reason") (
-                  last_over_time({"altinn.workflow_engine.health.reason", "deployment.environment.name"="tt02"}[1m])
-                ),
-                "altinn.service_owner", "service_owner",
-                "altinn.workflow_engine.reason", "reason"
+              max by ("altinn.service_owner", "altinn.workflow_engine.reason") (
+                last_over_time({"altinn.workflow_engine.health.reason", "deployment.environment.name"="tt02"}[1m])
               )
             instant: true
             range: false
@@ -106,7 +102,7 @@ spec:
         Product: Studio
         Severity: Warning
       annotations:
-        summary: 'The Workflow Engine queue for {{ $labels.service_owner }} is {{ humanizePercentage $values.A.Value }} full'
+        summary: 'The Workflow Engine queue for {{ index $labels "altinn.service_owner" }} is {{ humanizePercentage $values.A.Value }} full'
         description: >-
           Unfinished workflows fill more than 80 % of the backpressure threshold. At 100 % the
           engine refuses new workflows. Check whether workflows are failing, waiting or retrying
@@ -134,15 +130,12 @@ spec:
             # count; dividing the maxima would mix them. A process that has not counted yet
             # reports 0 of 0, which gives no value.
             expr: >-
-              label_move(
-                max by ("altinn.service_owner") (
+              max by ("altinn.service_owner") (
+                last_over_time({"altinn.workflow_engine.slot.inbox.used", "deployment.environment.name"="tt02"}[1m])
+                / (
                   last_over_time({"altinn.workflow_engine.slot.inbox.used", "deployment.environment.name"="tt02"}[1m])
-                  / (
-                    last_over_time({"altinn.workflow_engine.slot.inbox.used", "deployment.environment.name"="tt02"}[1m])
-                    + last_over_time({"altinn.workflow_engine.slot.inbox.available", "deployment.environment.name"="tt02"}[1m])
-                  )
-                ),
-                "altinn.service_owner", "service_owner"
+                  + last_over_time({"altinn.workflow_engine.slot.inbox.available", "deployment.environment.name"="tt02"}[1m])
+                )
               )
             instant: true
             range: false
@@ -191,7 +184,7 @@ spec:
         Product: Studio
         Severity: Critical
       annotations:
-        summary: 'No Workflow Engine process for {{ $labels.service_owner }} is reporting'
+        summary: 'No Workflow Engine process for {{ index $labels "altinn.service_owner" }} is reporting'
         description: >-
           {{ if eq $values.A.Value 2.0 }}Neither the engine nor the operator of this service owner
           has sent telemetry for 5 minutes: the cluster is down or its telemetry stopped. If the
@@ -200,7 +193,7 @@ spec:
           telemetry for 5 minutes: the engine is not deployed, its pods are down, or it stopped
           sending telemetry. Workflows for this service owner do not move while it is down.{{ end }}
         resolution: >-
-          An engine process for {{ $labels.service_owner }} reports again.
+          An engine process for {{ index $labels "altinn.service_owner" }} reports again.
         __dashboardUid__: altinn-studio-workflow-engine
         __panelId__: "112"
       notificationSettings:
@@ -222,24 +215,21 @@ spec:
             # neither has reported in the last minute, 1 when only the engine has not, else 0.
             # The 7 days keep an owner whose whole cluster went quiet, and outlast a weekend.
             expr: >-
-              label_move(
+              (
                 (
+                  group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[7d]))
+                  unless group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"="workflow-engine-app", "deployment.environment.name"="tt02"}[1m]))
+                )
+                + (
                   (
                     group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[7d]))
-                    unless group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"="workflow-engine-app", "deployment.environment.name"="tt02"}[1m]))
-                  )
-                  + (
-                    (
-                      group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[7d]))
-                      unless group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"="tt02"}[1m]))
-                    )
-                    or 0 * group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[7d]))
+                    unless group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"="tt02"}[1m]))
                   )
                   or 0 * group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[7d]))
                 )
-                and on () group (present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[1m])),
-                "altinn.service_owner", "service_owner"
+                or 0 * group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[7d]))
               )
+              and on () group (present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[1m]))
             instant: true
             range: false
             intervalMs: 1000
