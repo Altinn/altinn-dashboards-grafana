@@ -1,0 +1,598 @@
+# Do not change a uid: a new uid creates a second rule, and the old one is deleted with the group.
+# 5 of 5 rules are paused. A paused rule is evaluated on the old company Grafana
+# instance and regenerated from it, so it is edited there. Setting isPaused to false moves the rule
+# here, and from then on it is edited in this file.
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaAlertRuleGroup
+metadata:
+  name: dialogporten-availability
+  namespace: grafana
+spec:
+  name: Availability
+  folderRef: external-grafana-dialogporten
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  interval: 1m
+  rules:
+  - uid: cedq1rvzya0owb
+    title: Dialogporten Availability Test
+    condition: C
+    for: 1m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Availability
+      Env: Test
+      Product: Dialogporten
+    annotations:
+      Til beredskapsvakten: https://digdir.atlassian.net/wiki/spaces/BTAOD/pages/3360489508/Beredskapsvakt+Dialogporten
+      __dashboardUid__: beb91wtxa8pa8a
+      __panelId__: '50'
+    notificationSettings:
+      receiver: Dialogporten Slack Availability
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: microsoft.insights/components
+          dimensionFilters:
+          - dimension: availabilityResult/name
+            filters: []
+            operator: eq
+          metricName: availabilityResults/availabilityPercentage
+          metricNamespace: microsoft.insights/components
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Insights/components
+            region: norwayeast
+            resourceGroup: dp-be-test-rg
+            resourceName: dp-be-test-applicationInsights
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 1
+            type: lt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: avg
+          type: query
+        datasource:
+          name: Expression
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        settings:
+          mode: dropNN
+        type: reduce
+  - uid: aedq21as6ibcwb
+    title: Dialogporten Availability YT01
+    condition: C
+    for: 1m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Availability
+      Env: YT01
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: beb91wtxa8pa8a
+      __panelId__: '50'
+    notificationSettings:
+      receiver: Dialogporten Slack Availability
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: microsoft.insights/components
+          dimensionFilters: []
+          metricName: availabilityResults/availabilityPercentage
+          metricNamespace: microsoft.insights/components
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Insights/components
+            region: norwayeast
+            resourceGroup: dp-be-yt01-rg
+            resourceName: dp-be-yt01-applicationInsights
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 1
+            type: lt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: avg
+          type: query
+        datasource:
+          name: Expression
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        settings:
+          mode: dropNN
+        type: reduce
+  - uid: fedq23quwtmo0c
+    title: Dialogporten Availability Staging
+    condition: C
+    for: 1m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Availability
+      Env: Staging
+      Product: Dialogporten
+      share: altinn-alerts-prod
+    annotations:
+      __dashboardUid__: beb91wtxa8pa8a
+      __panelId__: '50'
+      summary: Dialogporten TT02 is failing its health check (platform.tt02.altinn.no/dialogporten/health/deep)
+    notificationSettings:
+      receiver: Dialogporten Availability + Altinn
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: microsoft.insights/components
+          dimensionFilters: []
+          metricName: availabilityResults/availabilityPercentage
+          metricNamespace: microsoft.insights/components
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Insights/components
+            region: norwayeast
+            resourceGroup: dp-be-staging-rg
+            resourceName: dp-be-staging-applicationInsights
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 1
+            type: lt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: avg
+          type: query
+        datasource:
+          name: Expression
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        settings:
+          mode: dropNN
+        type: reduce
+  - uid: eedq26pvd80zka
+    title: Dialogporten Availability Prod
+    condition: C
+    for: 1m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Availability
+      Env: Prod
+      Product: Dialogporten
+      Severity: Critical
+      og_priority: P1
+    annotations:
+      DashboardURL: https://dis-grafana-prod-gbhrc7a3gkgkfvd3.eno.grafana.azure.com/d/fexgf9j6dydxca/1ef99b2?orgId=1&var-sub=c595f787-450d-4c57-84fa-abc5f95d5459&var-env=prod
+      HealthURL: https://platform.altinn.no/dialogporten/health/deep
+      __dashboardUid__: beb91wtxa8pa8a
+      __panelId__: '50'
+      runbook_url: https://digdir.atlassian.net/wiki/spaces/BA3B/pages/3137699909/Dialogporten#Dialogporten-Availability-Prod-(nedetid,-ringer-vakten)
+      summary: 'Dialogporten is failing its health check: no probe has passed in the last 10 minutes'
+    notificationSettings:
+      receiver: Dialogporten Availability Prod + Critical + Altinn Critical + Vakttelefon
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: microsoft.insights/components
+          dimensionFilters:
+          - dimension: availabilityResult/name
+            filters:
+            - dp-be-prod-dialogporten-health-test
+            operator: eq
+          metricName: availabilityResults/availabilityPercentage
+          metricNamespace: microsoft.insights/components
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Insights/components
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-applicationInsights
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 1
+            type: lt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: avg
+          type: query
+        datasource:
+          name: Expression
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: mean
+        refId: B
+        settings:
+          mode: dropNN
+        type: reduce
+  - uid: dp-availability-degraded-prod
+    title: Dialogporten Health Dependency Degraded Prod
+    condition: C
+    for: 5m
+    keepFiringFor: 10m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Availability
+      Env: Prod
+      Product: Dialogporten
+      Severity: Warning
+      share: altinn-alerts-prod
+    annotations:
+      __dashboardUid__: beb91wtxa8pa8a
+      __panelId__: '50'
+      description: 'Pods serving /health/deep probes logged that the {{ $labels.Endpoint }} probe failed: it timed out, threw or returned a non-success status. /health/deep then reports degraded (HTTP 200), which the strict web test dp-be-prod-dialogporten-health-strict records as a failure; for Altinn Access Management API, the one hard dependency, it reports unhealthy (HTTP 503). Dialogporten itself is up; for Maskinporten or Idporten this means clients may be unable to obtain tokens. Current status per dependency: https://platform.altinn.no/dialogporten/health/deep. Posts to the Dialogporten prod channel and, through the share label, to #altinn-alerts-prod; it never pages. No rows means no failures and evaluates OK. The paging rule Dialogporten Availability Prod is separate and fires only when every probe fails outright.'
+      summary: '{{ $labels.Endpoint }} health check is failing on Dialogporten pods: {{ printf "%.0f" $values.A.Value }} of the last ~9 probe minutes (15 min window).'
+    notificationSettings:
+      receiver: Dialogporten Availability Prod + Altinn
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 1020
+        to: 120
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            // One row per external dependency whose /health/deep probe failed, as logged by the pod that served the probe.
+            // /health/deep is called by the two availability web tests (3 locations, every 5 min), so at most ~9 probe
+            // minutes fall in a 15 min window; the threshold (> 2) means about a third of probes hit a failing dependency.
+            // Releases from 1.124.0 log the framework's per-check result, "Health check <name> with status <status>",
+            // with one check per dependency (Degraded, or Unhealthy for a hard dependency; a probe fails on a 10 s timeout,
+            // an exception or a non-success status). Older releases log "Health check timed out for endpoint" instead;
+            // drop that clause once no pod runs a release older than 1.124.0.
+            traces
+            | where timestamp >= $__timeFrom() and timestamp < $__timeTo()
+            | where cloud_RoleName startswith "dp-be-prod-cae.dp-be-prod-"
+            | where message startswith "Health check timed out for endpoint"
+                or (tostring(customDimensions["message_template.text"]) startswith "Health check {HealthCheckName} with status"
+                    and tostring(customDimensions.RequestPath) endswith "/health/deep"
+                    and tostring(customDimensions.HealthStatus) in ("Degraded", "Unhealthy"))
+            | extend Endpoint = iff(message startswith "Health check timed out for endpoint",
+                extract(@"endpoint: ([^(]+) \(", 1, message),
+                tostring(customDimensions.HealthCheckName))
+            // The old aggregated endpoint check and the internal dependencies, which /health/deep also reports
+            | where Endpoint !in ("Endpoints", "postgres", "redis", "servicebus")
+            | summarize AffectedProbeMinutes = dcount(bin(timestamp, 1m)) by Endpoint
+          resources:
+          - /subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.Insights/components/dp-be-prod-applicationInsights
+          resultFormat: table
+          timeColumn: timestamp
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 60000
+        maxDataPoints: 100
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 2
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold

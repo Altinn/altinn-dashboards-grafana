@@ -1,0 +1,1243 @@
+# Do not change a uid: a new uid creates a second rule, and the old one is deleted with the group.
+# 14 of 14 rules are paused. A paused rule is evaluated on the old company Grafana
+# instance and regenerated from it, so it is edited there. Setting isPaused to false moves the rule
+# here, and from then on it is edited in this file.
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaAlertRuleGroup
+metadata:
+  name: dialogporten-latency
+  namespace: grafana
+spec:
+  name: Latency
+  folderRef: external-grafana-dialogporten
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  interval: 5m
+  rules:
+  - uid: afsz37z23198ge
+    title: Dialogporten P95 Test
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Test
+      Product: Dialogporten
+    annotations:
+      summary: '{{ $op := $labels.normalizedOperationName }}{{ $t := reReplaceAll "^GQL:.*" "GQL" $op }}{{ $t = reReplaceAll "^.*/serviceowner/.*" "SO" $t }}{{ $t = reReplaceAll "^.*/enduser/.*" "EU" $t }}{{ if and (ne $t "SO") (ne $t "EU") (ne $t "GQL") }}{{ $t = "?" }}{{ end }}[{{ $t }}] p95 {{ $values.A.Value }} ms — {{ $op }}{{ with $labels.cloud_RoleInstance }} (replica {{ printf "%.8s" . }}){{ end }}'
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            union isfuzzy=true requests
+            | where name != "GET /healthz"
+            | where name != "ForwardAlertToSlack"
+            | where not(name startswith "GET /dialogporten/swagger")
+            | where name != "GET /dialogporten/health/deep"
+            // subscriptions are long-lived connections: their duration is connection
+            // lifetime, not processing latency, so their P95 is meaningless here
+            | where not(name startswith "GQL: subscription")
+            | where cloud_RoleName startswith "dp-be-test-cae"
+            | extend normalizedOperationName = replace(@"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b", "{ID}", name)
+            | where normalizedOperationName != "POST /dialogporten/graphql"
+            | where normalizedOperationName != "POST /graphql/{**slug}"
+            | where normalizedOperationName != "POST /dialogporten/graphql/stream"
+            | summarize arg_max(duration, *) by operation_Id
+            // per-replica: catches a replica that is slow across its whole operation mix.
+            | summarize Count = count(), P95 = percentile(duration, 95) by normalizedOperationName, cloud_RoleInstance
+            | where Count >= 25 // noise floor: fewer samples per op+replica give unstable P95
+            | project normalizedOperationName, cloud_RoleInstance, P95 = round(P95)
+          resources:
+          - /subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-be-test-rg/providers/Microsoft.Insights/components/dp-be-test-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 10000
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: afv2yuhdlih34e
+    title: Dialogporten Replica Hanging Requests Test
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Test
+      Product: Dialogporten
+    annotations:
+      description: 'Replica {{ $labels.cloud_RoleInstance }} is hanging requests (avg > 5s across all operations). Covers single-replica apps too. Capture a memory dump before restarting if feasible, then restart the replica/revision. Ref: dialogporten#4252.'
+      summary: A {{ $labels.cloud_RoleName }} replica is averaging {{ $values.A.Value }} ms per request (10m window), likely hanging requests.
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            // per-replica avg across ALL operations, with no per-operation split
+            union isfuzzy=true requests
+            | where timestamp > ago(10m)
+            | where cloud_RoleName startswith "dp-be-test-cae"
+            | where name != "GET /healthz" and name != "ForwardAlertToSlack"
+            | where not(name startswith "GET /dialogporten/swagger")
+            | where name != "GET /dialogporten/health/deep"
+            // subscriptions are long-lived connections: their duration is connection
+            // lifetime, not processing latency, and one completion skews thin bins
+            | where not(name startswith "GQL: subscription")
+            | summarize Samples = count(), AvgMs = round(avg(duration)) by cloud_RoleName, cloud_RoleInstance
+            | where Samples >= 25
+            | project cloud_RoleName, cloud_RoleInstance, AvgMs
+          resources:
+          - /subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-be-test-rg/providers/Microsoft.Insights/components/dp-be-test-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 5000
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: ffv2yq44l5bswe
+    title: Dialogporten Replica Latency Outlier Test
+    condition: C
+    for: 15m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Test
+      Product: Dialogporten
+    annotations:
+      description: 'Replica {{ $labels.cloud_RoleInstance }} is significantly slower than its peer replicas. First check whether the whole app is elevated (traffic burst or scale-out): that is load, do not restart. If only this replica diverges while peers stay healthy, it may be about to hang: capture a memory dump if feasible, then restart the revision. Ref: dialogporten#4252.'
+      summary: One {{ $labels.cloud_RoleName }} replica is {{ $values.A.Value }}x slower than its peers (1h avg vs peer median).
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 28800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            let MinimumSamples = 30;
+            let MinimumExtraLatencyMs = 100.0;
+            let MinimumOutlierAvgMs = 1500.0;
+            let Raw = union isfuzzy=true requests
+            | where timestamp > ago(8h)
+            | where cloud_RoleName startswith "dp-be-test-cae"
+            | where name != "GET /healthz" and name != "ForwardAlertToSlack"
+            | where not(name startswith "GET /dialogporten/swagger")
+            | where name != "GET /dialogporten/health/deep"
+            // subscriptions are long-lived connections: their duration is connection
+            // lifetime, not processing latency, and one completion skews thin bins
+            | where not(name startswith "GQL: subscription")
+            | project timestamp, cloud_RoleName, cloud_RoleInstance, duration;
+            // replicas younger than 2h are excluded: freshly scaled-out replicas run cold
+            // caches and skew high
+            let AgedReplicas = Raw
+            | summarize FirstSeen = min(timestamp) by cloud_RoleName, cloud_RoleInstance
+            | where FirstSeen < ago(2h)
+            | project cloud_RoleName, cloud_RoleInstance;
+            // a replica with no recent traffic is gone (restarted or scaled in); its stale
+            // 1h average must not keep the alert firing after the replica has been replaced
+            let LiveReplicas = Raw
+            | where timestamp > ago(15m)
+            | summarize by cloud_RoleName, cloud_RoleInstance;
+            let ReplicaStats = Raw
+            | where timestamp > ago(1h)
+            | summarize Samples = count(), AvgMs = avg(duration) by cloud_RoleName, cloud_RoleInstance
+            | where Samples >= MinimumSamples
+            | join kind=inner AgedReplicas on cloud_RoleName, cloud_RoleInstance
+            | join kind=inner LiveReplicas on cloud_RoleName, cloud_RoleInstance;
+            ReplicaStats
+            | join kind=inner (ReplicaStats | project cloud_RoleName, PeerInstance = cloud_RoleInstance, PeerAvgMs = AvgMs) on cloud_RoleName
+            | where cloud_RoleInstance != PeerInstance
+            | summarize AvgMs = take_any(AvgMs), PeerMedianAvgMs = percentile(PeerAvgMs, 50) by cloud_RoleName, cloud_RoleInstance
+            | where PeerMedianAvgMs > 0
+            // healthy replicas emit 1.0 so series stay present and recovery is explicit.
+            // the absolute floor keeps relative divergence from firing alone: one slow request
+            // in a thin night hour moves a mean by hundreds of ms; a hanging replica averages seconds
+            | extend SlowdownRatio = iff(AvgMs - PeerMedianAvgMs >= MinimumExtraLatencyMs and AvgMs >= MinimumOutlierAvgMs, AvgMs / PeerMedianAvgMs, 1.0)
+            | project cloud_RoleName, cloud_RoleInstance, SlowdownRatio = round(SlowdownRatio, 2)
+          resources:
+          - /subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-be-test-rg/providers/Microsoft.Insights/components/dp-be-test-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 2.5
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: efv2yxhnk2a68c
+    title: Dialogporten Replica Persistently Unready Test
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Test
+      Product: Dialogporten
+    annotations:
+      description: 'The replica is running but never ready: it serves no traffic while still counting toward minReplicas, so the app is silently below capacity. Check AppTraces for ''Readiness warmup failed'' among the replica''s first log lines, then restart the revision.'
+      summary: Replica {{ $labels.ReplicaName_s }} of {{ $labels.ContainerAppName_s }} has been failing its readiness probe continuously for 40+ minutes.
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 3600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            ContainerAppSystemLogs_CL
+            | where TimeGenerated > ago(45m)
+            | where Reason_s == "ReplicaUnhealthy" and Log_s has "Readiness"
+            | where isnotempty(ReplicaName_s)
+            // events arrive ~every 5 minutes while a replica keeps failing readiness, so
+            // the number of distinct 5m windows measures CONTINUOUS unreadiness
+            | summarize FailingBins = dcount(bin(TimeGenerated, 5m)) by ContainerAppName_s, ReplicaName_s
+          resources:
+          - /subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-be-test-rg/providers/Microsoft.OperationalInsights/workspaces/dp-be-test-insightsWorkspace
+          resultFormat: logs
+          timeColumn: TimeGenerated
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 7
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: del2mgqt9tou8d
+    title: Dialogporten P95 Staging
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Dialogporten
+    annotations:
+      summary: '{{ $op := $labels.normalizedOperationName }}{{ $t := reReplaceAll "^GQL:.*" "GQL" $op }}{{ $t = reReplaceAll "^.*/serviceowner/.*" "SO" $t }}{{ $t = reReplaceAll "^.*/enduser/.*" "EU" $t }}{{ if and (ne $t "SO") (ne $t "EU") (ne $t "GQL") }}{{ $t = "?" }}{{ end }}[{{ $t }}] p95 {{ $values.A.Value }} ms — {{ $op }}{{ with $labels.cloud_RoleInstance }} (replica {{ printf "%.8s" . }}){{ end }}'
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            union isfuzzy=true requests
+            // exclude health checks and other irrelevant data
+            | where name != "GET /healthz"
+            | where name != "ForwardAlertToSlack"
+            | where not(name startswith "GET /dialogporten/swagger")
+            | where name != "GET /dialogporten/health/deep" // health checks
+            // subscriptions are long-lived connections: their duration is connection
+            // lifetime, not processing latency, so their P95 is meaningless here
+            | where not(name startswith "GQL: subscription")
+            | where cloud_RoleName startswith "dp-be-staging-cae"
+            | extend normalizedOperationName = replace(@"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b", "{ID}", name)
+            | where normalizedOperationName != "POST /dialogporten/graphql" // subscriptions
+            | where normalizedOperationName != "POST /graphql/{**slug}" // subscriptions
+            | where normalizedOperationName != "POST /dialogporten/graphql/stream"
+            | summarize arg_max(duration, *) by operation_Id
+            | summarize Count = count(), P95 = percentile(duration, 95) by normalizedOperationName
+            | where Count >= 50 // traffic floor so P95 is statistically meaningful
+            // IMPORTANT: project exactly ONE string column (the series label) and ONE numeric column (the value).
+            // Extra string columns become series labels; a value-derived label churns series identity
+            // every evaluation and permanently resets the "for" pending timer.
+            | project normalizedOperationName, P95 = round(P95)
+          resources:
+          - /subscriptions/e4926efc-0577-47b3-9c3d-757925630eca/resourceGroups/dp-be-staging-rg/providers/Microsoft.Insights/components/dp-be-staging-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 20000
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: ffv2y23ls94owc
+    title: Dialogporten Replica Hanging Requests Staging
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Dialogporten
+      Severity: Critical
+      autorestart: 'true'
+    annotations:
+      description: 'Replica {{ $labels.cloud_RoleInstance }} is hanging requests (avg > 5s across all operations). Covers single-replica apps too. Capture a memory dump before restarting if feasible, then restart the replica/revision. Ref: dialogporten#4252.'
+      summary: A {{ $labels.cloud_RoleName }} replica is averaging {{ $values.A.Value }} ms per request (10m window), likely hanging requests.
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod Critical
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            // per-replica avg across ALL operations, with no per-operation split
+            union isfuzzy=true requests
+            | where timestamp > ago(10m)
+            | where cloud_RoleName startswith "dp-be-staging-cae"
+            | where name != "GET /healthz" and name != "ForwardAlertToSlack"
+            | where not(name startswith "GET /dialogporten/swagger")
+            | where name != "GET /dialogporten/health/deep"
+            // subscriptions are long-lived connections: their duration is connection
+            // lifetime, not processing latency, and one completion skews thin bins
+            | where not(name startswith "GQL: subscription")
+            | summarize Samples = count(), AvgMs = round(avg(duration)) by cloud_RoleName, cloud_RoleInstance
+            | where Samples >= 25
+            | project cloud_RoleName, cloud_RoleInstance, AvgMs
+          resources:
+          - /subscriptions/e4926efc-0577-47b3-9c3d-757925630eca/resourceGroups/dp-be-staging-rg/providers/Microsoft.Insights/components/dp-be-staging-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 5000
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: dfv2xs8wdtloga
+    title: Dialogporten Replica Latency Outlier Staging
+    condition: C
+    for: 15m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Dialogporten
+      Severity: Critical
+    annotations:
+      description: 'Replica {{ $labels.cloud_RoleInstance }} is significantly slower than its peer replicas. First check whether the whole app is elevated (traffic burst or scale-out): that is load, do not restart. If only this replica diverges while peers stay healthy, it may be about to hang: capture a memory dump if feasible, then restart the revision. Ref: dialogporten#4252.'
+      summary: One {{ $labels.cloud_RoleName }} replica is {{ $values.A.Value }}x slower than its peers (1h avg vs peer median).
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod Critical
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 28800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            let MinimumSamples = 30;
+            let MinimumExtraLatencyMs = 100.0;
+            let MinimumOutlierAvgMs = 1500.0;
+            let Raw = union isfuzzy=true requests
+            | where timestamp > ago(8h)
+            | where cloud_RoleName startswith "dp-be-staging-cae"
+            | where name != "GET /healthz" and name != "ForwardAlertToSlack"
+            | where not(name startswith "GET /dialogporten/swagger")
+            | where name != "GET /dialogporten/health/deep"
+            // subscriptions are long-lived connections: their duration is connection
+            // lifetime, not processing latency, and one completion skews thin bins
+            | where not(name startswith "GQL: subscription")
+            | project timestamp, cloud_RoleName, cloud_RoleInstance, duration;
+            // replicas younger than 2h are excluded: freshly scaled-out replicas run cold
+            // caches and skew high
+            let AgedReplicas = Raw
+            | summarize FirstSeen = min(timestamp) by cloud_RoleName, cloud_RoleInstance
+            | where FirstSeen < ago(2h)
+            | project cloud_RoleName, cloud_RoleInstance;
+            // a replica with no recent traffic is gone (restarted or scaled in); its stale
+            // 1h average must not keep the alert firing after the replica has been replaced
+            let LiveReplicas = Raw
+            | where timestamp > ago(15m)
+            | summarize by cloud_RoleName, cloud_RoleInstance;
+            let ReplicaStats = Raw
+            | where timestamp > ago(1h)
+            | summarize Samples = count(), AvgMs = avg(duration) by cloud_RoleName, cloud_RoleInstance
+            | where Samples >= MinimumSamples
+            | join kind=inner AgedReplicas on cloud_RoleName, cloud_RoleInstance
+            | join kind=inner LiveReplicas on cloud_RoleName, cloud_RoleInstance;
+            ReplicaStats
+            | join kind=inner (ReplicaStats | project cloud_RoleName, PeerInstance = cloud_RoleInstance, PeerAvgMs = AvgMs) on cloud_RoleName
+            | where cloud_RoleInstance != PeerInstance
+            | summarize AvgMs = take_any(AvgMs), PeerMedianAvgMs = percentile(PeerAvgMs, 50) by cloud_RoleName, cloud_RoleInstance
+            | where PeerMedianAvgMs > 0
+            // healthy replicas emit 1.0 so series stay present and recovery is explicit.
+            // the absolute floor keeps relative divergence from firing alone: one slow request
+            // in a thin night hour moves a mean by hundreds of ms; a hanging replica averages seconds
+            | extend SlowdownRatio = iff(AvgMs - PeerMedianAvgMs >= MinimumExtraLatencyMs and AvgMs >= MinimumOutlierAvgMs, AvgMs / PeerMedianAvgMs, 1.0)
+            | project cloud_RoleName, cloud_RoleInstance, SlowdownRatio = round(SlowdownRatio, 2)
+          resources:
+          - /subscriptions/e4926efc-0577-47b3-9c3d-757925630eca/resourceGroups/dp-be-staging-rg/providers/Microsoft.Insights/components/dp-be-staging-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 2.5
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: ffv2y509zlgxsf
+    title: Dialogporten Replica Persistently Unready Staging
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Dialogporten
+      Severity: Critical
+    annotations:
+      description: 'The replica is running but never ready: it serves no traffic while still counting toward minReplicas, so the app is silently below capacity. Check AppTraces for ''Readiness warmup failed'' among the replica''s first log lines, then restart the revision.'
+      summary: Replica {{ $labels.ReplicaName_s }} of {{ $labels.ContainerAppName_s }} has been failing its readiness probe continuously for 40+ minutes.
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod Critical
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 3600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            ContainerAppSystemLogs_CL
+            | where TimeGenerated > ago(45m)
+            | where Reason_s == "ReplicaUnhealthy" and Log_s has "Readiness"
+            | where isnotempty(ReplicaName_s)
+            // events arrive ~every 5 minutes while a replica keeps failing readiness, so
+            // the number of distinct 5m windows measures CONTINUOUS unreadiness
+            | summarize FailingBins = dcount(bin(TimeGenerated, 5m)) by ContainerAppName_s, ReplicaName_s
+          resources:
+          - /subscriptions/e4926efc-0577-47b3-9c3d-757925630eca/resourceGroups/dp-be-staging-rg/providers/Microsoft.OperationalInsights/workspaces/dp-be-staging-insightsWorkspace
+          resultFormat: logs
+          timeColumn: TimeGenerated
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 7
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: dfw5fg82fhipsc
+    title: Dialogporten Outbox Drain Stalled Prod
+    condition: C
+    for: 15m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+      Severity: Warning
+      share: altinn-alerts-prod
+    annotations:
+      description: 'The outbox queue minimum stayed above the threshold, meaning service replicas are not draining work. Normal operation drains to near zero within minutes even under heavy load. Check service replica health; restarting the service app is the likely remedy. The queue metric comes from the custom-metrics job reading the database directly, so it keeps reporting even if service is completely down. Ref: dialogporten#4252.'
+      summary: The Dialogporten outbox has not drained below {{ $values.A.Value }} messages for a sustained period.
+    notificationSettings:
+      receiver: Dialogporten Generic Prod + Altinn
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            // Drain-stall detector: the MINIMUM queue depth over the window. A healthy outbox always
+            // touches near-zero within the window even during spikes, so a minimum that stays high means
+            // work is arriving and not being drained.
+            customMetrics
+            | where timestamp > ago(30m)
+            | where name == "dialogporten.outbox.queue_size"
+            | summarize MinQueueSize = min(value)
+          resources:
+          - /subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.Insights/components/dp-be-prod-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 250
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: bemd0i8p2n56oc
+    title: Dialogporten P95 Prod
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: P95
+      Env: Prod
+      Product: Dialogporten
+      Severity: Critical
+      share: altinn-alerts-prod
+    annotations:
+      summary: '{{ $labels.normalizedOperationName }} on replica {{ $labels.cloud_RoleInstance }} has a P95 of {{ printf "%.0f" $values.A.Value }} ms over the last 10 minutes (threshold 20000 ms).'
+    notificationSettings:
+      receiver: Dialogporten Generic Prod + Critical + Altinn
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            union isfuzzy=true requests
+            | where name != "GET /healthz"
+            | where name != "ForwardAlertToSlack"
+            | where not(name startswith "GET /dialogporten/swagger")
+            | where name != "GET /dialogporten/health/deep"
+            // subscriptions are long-lived connections: their duration is connection
+            // lifetime, not processing latency, so their P95 is meaningless here
+            | where not(name startswith "GQL: subscription")
+            | where cloud_RoleName startswith "dp-be-prod-cae"
+            | extend normalizedOperationName = replace(@"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b", "{ID}", name)
+            | where normalizedOperationName != "POST /dialogporten/graphql"
+            | where normalizedOperationName != "POST /graphql/{**slug}"
+            | where normalizedOperationName != "POST /dialogporten/graphql/stream"
+            | summarize arg_max(duration, *) by operation_Id
+            // per-replica: catches a replica that is slow across its whole operation mix.
+            | summarize Count = count(), P95 = percentile(duration, 95) by normalizedOperationName, cloud_RoleInstance
+            | where Count >= 25 // noise floor: fewer samples per op+replica give unstable P95
+            | project normalizedOperationName, cloud_RoleInstance, P95 = round(P95)
+          resources:
+          - /subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.Insights/components/dp-be-prod-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 20000
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: efss04lnw0glce
+    title: Dialogporten P95 Prod Warning
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      summary: '{{ $op := $labels.normalizedOperationName }}{{ $t := reReplaceAll "^GQL:.*" "GQL" $op }}{{ $t = reReplaceAll "^.*/serviceowner/.*" "SO" $t }}{{ $t = reReplaceAll "^.*/enduser/.*" "EU" $t }}{{ if and (ne $t "SO") (ne $t "EU") (ne $t "GQL") }}{{ $t = "?" }}{{ end }}[{{ $t }}] p95 {{ $values.A.Value }} ms — {{ $op }}{{ with $labels.cloud_RoleInstance }} (replica {{ printf "%.8s" . }}){{ end }}'
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            union isfuzzy=true requests
+            | where name != "GET /healthz"
+            | where name != "ForwardAlertToSlack"
+            | where not(name startswith "GET /dialogporten/swagger")
+            | where name != "GET /dialogporten/health/deep"
+            // subscriptions are long-lived connections: their duration is connection
+            // lifetime, not processing latency, so their P95 is meaningless here
+            | where not(name startswith "GQL: subscription")
+            | where cloud_RoleName startswith "dp-be-prod-cae"
+            | extend normalizedOperationName = replace(@"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b", "{ID}", name)
+            | where normalizedOperationName != "POST /dialogporten/graphql"
+            | where normalizedOperationName != "POST /graphql/{**slug}"
+            | where normalizedOperationName != "POST /dialogporten/graphql/stream"
+            | summarize arg_max(duration, *) by operation_Id
+            // per-replica: catches a replica that is slow across its whole operation mix.
+            | summarize Count = count(), P95 = percentile(duration, 95) by normalizedOperationName, cloud_RoleInstance
+            | where Count >= 25 // noise floor: fewer samples per op+replica give unstable P95
+            | project normalizedOperationName, cloud_RoleInstance, P95 = round(P95)
+          resources:
+          - /subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.Insights/components/dp-be-prod-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 10000
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: ffuy36nnoxou8e
+    title: Dialogporten Replica Hanging Requests Prod
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+      Severity: Critical
+      autorestart: 'true'
+      share: altinn-alerts-prod
+    annotations:
+      description: 'Replica {{ $labels.cloud_RoleInstance }} is hanging requests (avg > 5s across all operations). Covers single-replica apps too. Capture a memory dump before restarting if feasible, then restart the replica/revision. Ref: dialogporten#4252.'
+      summary: A {{ $labels.cloud_RoleName }} replica is averaging {{ $values.A.Value }} ms per request (10m window), likely hanging requests.
+    notificationSettings:
+      receiver: Dialogporten Generic Prod + Critical + Altinn
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            // per-replica avg across ALL operations, with no per-operation split
+            union isfuzzy=true requests
+            | where timestamp > ago(10m)
+            | where cloud_RoleName startswith "dp-be-prod-cae"
+            | where name != "GET /healthz" and name != "ForwardAlertToSlack"
+            | where not(name startswith "GET /dialogporten/swagger")
+            | where name != "GET /dialogporten/health/deep"
+            // subscriptions are long-lived connections: their duration is connection
+            // lifetime, not processing latency, and one completion skews thin bins
+            | where not(name startswith "GQL: subscription")
+            | summarize Samples = count(), AvgMs = round(avg(duration)) by cloud_RoleName, cloud_RoleInstance
+            | where Samples >= 25
+            | project cloud_RoleName, cloud_RoleInstance, AvgMs
+          resources:
+          - /subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.Insights/components/dp-be-prod-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 5000
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: ffuy2ruffq0hsb
+    title: Dialogporten Replica Latency Outlier Prod
+    condition: C
+    for: 15m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+      Severity: Critical
+    annotations:
+      description: 'Replica {{ $labels.cloud_RoleInstance }} is significantly slower than its peer replicas. First check whether the whole app is elevated (traffic burst or scale-out): that is load, do not restart. If only this replica diverges while peers stay healthy, it may be about to hang: capture a memory dump if feasible, then restart the revision. Ref: dialogporten#4252.'
+      summary: One {{ $labels.cloud_RoleName }} replica is {{ $values.A.Value }}x slower than its peers (1h avg vs peer median).
+    notificationSettings:
+      receiver: Dialogporten Generic Prod + Critical
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 28800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            let MinimumSamples = 30;
+            let MinimumExtraLatencyMs = 100.0;
+            let MinimumOutlierAvgMs = 1500.0;
+            let Raw = union isfuzzy=true requests
+            | where timestamp > ago(8h)
+            | where cloud_RoleName startswith "dp-be-prod-cae"
+            | where name != "GET /healthz" and name != "ForwardAlertToSlack"
+            | where not(name startswith "GET /dialogporten/swagger")
+            | where name != "GET /dialogporten/health/deep"
+            // subscriptions are long-lived connections: their duration is connection
+            // lifetime, not processing latency, and one completion skews thin bins
+            | where not(name startswith "GQL: subscription")
+            | project timestamp, cloud_RoleName, cloud_RoleInstance, duration;
+            // replicas younger than 2h are excluded: freshly scaled-out replicas run cold
+            // caches and skew high
+            let AgedReplicas = Raw
+            | summarize FirstSeen = min(timestamp) by cloud_RoleName, cloud_RoleInstance
+            | where FirstSeen < ago(2h)
+            | project cloud_RoleName, cloud_RoleInstance;
+            // a replica with no recent traffic is gone (restarted or scaled in); its stale
+            // 1h average must not keep the alert firing after the replica has been replaced
+            let LiveReplicas = Raw
+            | where timestamp > ago(15m)
+            | summarize by cloud_RoleName, cloud_RoleInstance;
+            let ReplicaStats = Raw
+            | where timestamp > ago(1h)
+            | summarize Samples = count(), AvgMs = avg(duration) by cloud_RoleName, cloud_RoleInstance
+            | where Samples >= MinimumSamples
+            | join kind=inner AgedReplicas on cloud_RoleName, cloud_RoleInstance
+            | join kind=inner LiveReplicas on cloud_RoleName, cloud_RoleInstance;
+            ReplicaStats
+            | join kind=inner (ReplicaStats | project cloud_RoleName, PeerInstance = cloud_RoleInstance, PeerAvgMs = AvgMs) on cloud_RoleName
+            | where cloud_RoleInstance != PeerInstance
+            | summarize AvgMs = take_any(AvgMs), PeerMedianAvgMs = percentile(PeerAvgMs, 50) by cloud_RoleName, cloud_RoleInstance
+            | where PeerMedianAvgMs > 0
+            // healthy replicas emit 1.0 so series stay present and recovery is explicit.
+            // the absolute floor keeps relative divergence from firing alone: one slow request
+            // in a thin night hour moves a mean by hundreds of ms; a hanging replica averages seconds
+            | extend SlowdownRatio = iff(AvgMs - PeerMedianAvgMs >= MinimumExtraLatencyMs and AvgMs >= MinimumOutlierAvgMs, AvgMs / PeerMedianAvgMs, 1.0)
+            | project cloud_RoleName, cloud_RoleInstance, SlowdownRatio = round(SlowdownRatio, 2)
+          resources:
+          - /subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.Insights/components/dp-be-prod-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 2.5
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: efuz0d4z1oruoa
+    title: Dialogporten Replica Persistently Unready Prod
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+      Severity: Critical
+    annotations:
+      description: 'The replica is running but never ready: it serves no traffic while still counting toward minReplicas, so the app is silently below capacity. Check AppTraces for ''Readiness warmup failed'' among the replica''s first log lines, then restart the revision.'
+      summary: Replica {{ $labels.ReplicaName_s }} of {{ $labels.ContainerAppName_s }} has been failing its readiness probe continuously for 40+ minutes.
+    notificationSettings:
+      receiver: Dialogporten Generic Prod + Critical
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 3600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            ContainerAppSystemLogs_CL
+            | where TimeGenerated > ago(45m)
+            | where Reason_s == "ReplicaUnhealthy" and Log_s has "Readiness"
+            | where isnotempty(ReplicaName_s)
+            // events arrive ~every 5 minutes while a replica keeps failing readiness, so
+            // the number of distinct 5m windows measures CONTINUOUS unreadiness
+            | summarize FailingBins = dcount(bin(TimeGenerated, 5m)) by ContainerAppName_s, ReplicaName_s
+          resources:
+          - /subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.OperationalInsights/workspaces/dp-be-prod-insightsWorkspace
+          resultFormat: logs
+          timeColumn: TimeGenerated
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 7
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold

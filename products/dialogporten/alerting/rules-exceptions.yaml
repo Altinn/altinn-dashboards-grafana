@@ -1,6 +1,7 @@
-# Rules ported verbatim from the Grafana alerting export — edit in the Grafana UI, re-export, and re-port; do not hand-edit data[].model or regenerate uids.
-# Every rule is paused: Dialogporten's exception alerts are served by the team's existing Grafana
-# instance, and this port is not kept in sync with those rules. Re-port the current rules before unpausing.
+# Do not change a uid: a new uid creates a second rule, and the old one is deleted with the group.
+# 5 of 5 rules are paused. A paused rule is evaluated on the old company Grafana
+# instance and regenerated from it, so it is edited there. Setting isPaused to false moves the rule
+# here, and from then on it is edited in this file.
 ---
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaAlertRuleGroup
@@ -19,6 +20,7 @@ spec:
     title: Exceptions Test
     condition: C
     for: 0s
+    keepFiringFor: 30m
     noDataState: OK
     execErrState: KeepLast
     isPaused: true
@@ -27,10 +29,10 @@ spec:
       Env: Test
       Product: Dialogporten
     annotations:
+      AppInsightsURL: https://portal.azure.com#@cd0026d8-283b-4a55-9bfa-d0ef4a8ba21c/blade/Microsoft_OperationsManagementSuite_Workspace/Logs.ReactView/resourceId/%2Fsubscriptions%2F8a353de8-d81d-468d-a40d-f3574b6bb3f4%2FresourceGroups%2Fdp-be-test-rg%2Fproviders%2Fmicrosoft.insights%2Fcomponents%2Fdp-be-test-applicationInsights/source/LogsBlade.AnalyticsShareLinkToQuery/q/H4sIAAAAAAAC%252F5VUYW%252FTMBD9zq%252B45Us7lAXY%252BBrQ1AypEkPTWoHENFWec0uMHDucL9uK%252BPFcShvWJoWSL5Xtd8%252Fv3j23cca7F7D7jfFJY81yFvqHP%252BGxREJwnse6CeyrzFToQotObkYzpAejEebLGke3kKYwOr%252BawqVyqkDB8Qg8wUBhd2dSYQgCXlcrrWV9UnUEQMgNOcxFAqiGS0%252Fmh6xqRWwwxFCZEIwr4NyycQ5q8vfG4vvR8f5mWNTCUQrRV1MUywmhkiswJBOlS6FKPjStzGS2dFwiGz0X5b7hi43maIganxhdDh2otQTS1V0xZBg0mdW%252B7AkX0uXvvo%252FjgYkwKbFhfwMBH5AMLz%252FKr4V3KZy1No9726egRFLP%252FplvSOPEOxbREFisDI%252BGS4gyU%252BSGor941yO7xu8NBr5SUn%252F0nOtVicpyGQ1r2F%252BWG2V9UXsSPzcc%252F2O4D0wyxV5cb6I%252FoWunEt0e7w5mncWd9rurZlv%252BpqBVwHFf2vYYJNWvY4g%252BI935gFF8AP6N4Kfu3lOlVnE7pOZUar4octL5QfgzwV8QeToI%252FVbQE9kxWtmhgs70rcqBGA1%252B%252B%252FzOkJWxoXXaKyuTwrE87zuL1TSPoT%252Ff9fhksP8kJKytvLHFWvb6IN68gCTzlTIuyZ5lMYnkOOpRi6JvqPmE0FOOBCyCJM9VHW%252FnJQbDWM13%252Fw7i7QBLW9Y3%252BeLaW%252FykKln7GmkVg0XbdCf05S8UGv0azgUAAA%253D%253D
+      Count: '{{ $values.A.Value }}'
       __dashboardUid__: Azure-AppInsights-Failures-Exceptions
       __panelId__: '91'
-      AppInsightsURL: https://portal.azure.com#@cd0026d8-283b-4a55-9bfa-d0ef4a8ba21c/blade/Microsoft_OperationsManagementSuite_Workspace/Logs.ReactView/resourceId/%2Fsubscriptions%2F8a353de8-d81d-468d-a40d-f3574b6bb3f4%2FresourceGroups%2Fdp-be-test-rg%2Fproviders%2Fmicrosoft.insights%2Fcomponents%2Fdp-be-test-applicationInsights/source/LogsBlade.AnalyticsShareLinkToQuery/q/H4sIAAAAAAAAA5VUUW%252FTMBB%252B51fc8tIOZQE2XgOamiFVYmhaK5CopspzbomRY4fzZVvRfjyX0gXapFD8Evn83fm77z6ncca7F7C7xviosWY5C%252F3DJ3gokRCc57FuAvsqMxW60KKTxWiGdG80wnxV4%252BgG0hRG51dTuFROFSg4HoEnGEjs7kwqDEHAm2yltexPqq4AEHJDDnOhAKrh0pP5IbtaERsMMVQmBOMKOLdsnIOa%252FJ2x%252BH50vL8ZFrZwlEL01RTFakKo5AoMyUTpUkolH5qWZjJbOS6RjZ4Lc9%252FwxTPnaKg0PjK6HDpQKwmk67tiyDBoMuu4xKQW0uWvvo%252FjgYkwKZFhfwMB75EMrz7K18K7FM5amce98CkoodSTf%252BYb0jjxjoU0BBYpw4PhEqLMFLmh6C%252Fa9Ypd4%252FcGA18pyT%252F6s9arEpXl8r%252FE8oFJJtCz2iL6bZhW0ejmeFfUjY92qHdXzba0SUGrgOM%252BtW0JxZGvY4g%252BI936gNHAqHr4N4KfujtPlVpb5ZCcU8n5oshJ5wfhzwR%252FQeTpIPRbQU8kYrSyQwmd6FuZAxYYXPv0zpCVsaFV2isrk8KxPM1bi9U0j3suWkSb8clg%252F1mQsLbyPpYb2puD%252BNm9SeYrZVySGWV9UXuS9CSS411bP7U%252Fi2%252Bo%252BYTQU44ELITEwlUdb%252FslBsNYzXefcrxtYGnL%252BiZfXnuLn1Qle18jrW2wbJvuiL78CTKiwlGKBQAA
-      Count: '{{ $values.A.Value }}'
     notificationSettings:
       receiver: Dialogporten Slack Exceptions
     data:
@@ -69,7 +71,7 @@ spec:
                 | extend fp_raw = iff(isnotempty(ExType), strcat(ExType, ": ", MsgFp), MsgFp);
             let combined =
                 union exc, trc
-                | where customDimensions.RequestPath !startswith "/health"
+                | where customDimensions.RequestPath !startswith "/health" and customDimensions.RequestPath !startswith "/dialogporten/health"
                 // exclude actor id duplicate-key issue
                 | where not(cloud_RoleName == "dp-be-test-cae.dp-be-test-webapi-so-ca"
                     and type == "Npgsql.PostgresException"
@@ -117,6 +119,7 @@ spec:
         queryType: Azure Log Analytics
         refId: A
     - refId: C
+      queryType: ''
       relativeTimeRange:
         from: 300
         to: 0
@@ -148,6 +151,7 @@ spec:
     title: Exceptions YT01
     condition: C
     for: 0s
+    keepFiringFor: 30m
     noDataState: OK
     execErrState: KeepLast
     isPaused: true
@@ -156,10 +160,10 @@ spec:
       Env: YT01
       Product: Dialogporten
     annotations:
+      AppInsightsURL: https://portal.azure.com#@cd0026d8-283b-4a55-9bfa-d0ef4a8ba21c/blade/Microsoft_OperationsManagementSuite_Workspace/Logs.ReactView/resourceId/%2Fsubscriptions%2F8a353de8-d81d-468d-a40d-f3574b6bb3f4%2FresourceGroups%2Fdp-be-yt01-rg%2Fproviders%2Fmicrosoft.insights%2Fcomponents%2Fdp-be-yt01-applicationInsights/source/LogsBlade.AnalyticsShareLinkToQuery/q/H4sIAAAAAAAC%252F5VUYW%252FTMBD9zq%252B45Us7lAXY%252BBrQ1AypEkPTWoHENFWec0uMHDucL9uK%252BPFcShvWJoWSL5Xtd8%252Fv3j23cca7F7D7jfFJY81yFvqHP%252BGxREJwnse6CeyrzFToQotObkYzpAejEebLGke3kKYwOr%252BawqVyqkDB8Qg8wUBhd2dSYQgCXlcrrWV9UnUEQMgNOcxFAqiGS0%252Fmh6xqRWwwxFCZEIwr4NyycQ5q8vfG4vvR8f5mWNTCUQrRV1MUywmhkiswJBOlS6FKPjStzGS2dFwiGz0X5b7hi43maIganxhdDh2otQTS1V0xZBg0mdW%252B7AkX0uXvvo%252FjgYkwKbFhfwMBH5AMLz%252FKr4V3KZy1No9726egRFLP%252FplvSOPEOxbREFisDI%252BGS4gyU%252BSGor941yO7xu8NBr5SUn%252F0nOtVicpyGQ1r2F%252BWG2V9UXsSPzcc%252F2O4D0wyxV5cb6I%252FoWunEt0e7w5mncWd9rurZlv%252BpqBVwHFf2vYYJNWvY4g%252BI935gFF8AP6N4Kfu3lOlVnE7pOZUar4octL5QfgzwV8QeToI%252FVbQE9kxWtmhgs70rcqBGA1%252B%252B%252FzOkJWxoXXaKyuTwrE87zuL1TSPoT%252Ff9fhksP8kJKytvLHFWvb6IN68gCTzlTIuyZ5lMYnkOOpRi6JvqPmE0FOOBCyCJM9VHW%252FnJQbDWM13%252Fw7i7QBLW9Y3%252BeLaW%252FykKln7GmkVg0XbdCf05S8UGv0azgUAAA%253D%253D
+      Count: '{{ $values.A.Value }}'
       __dashboardUid__: eeflo3ghwlkowf
       __panelId__: '91'
-      AppInsightsURL: https://portal.azure.com#@cd0026d8-283b-4a55-9bfa-d0ef4a8ba21c/blade/Microsoft_OperationsManagementSuite_Workspace/Logs.ReactView/resourceId/%2Fsubscriptions%2F8a353de8-d81d-468d-a40d-f3574b6bb3f4%2FresourceGroups%2Fdp-be-yt01-rg%2Fproviders%2Fmicrosoft.insights%2Fcomponents%2Fdp-be-yt01-applicationInsights/source/LogsBlade.AnalyticsShareLinkToQuery/q/H4sIAAAAAAAAA5VUUW%252FTMBB%252B51fc8tIOZQE2XgOamiFVYmhaK5CopspzbomRY4fzZVvRfjyX0gXapFD8Evn83fm77z6ncca7F7C7xviosWY5C%252F3DJ3gokRCc57FuAvsqMxW60KKTxWiGdG80wnxV4%252BgG0hRG51dTuFROFSg4HoEnGEjs7kwqDEHAm2yltexPqq4AEHJDDnOhAKrh0pP5IbtaERsMMVQmBOMKOLdsnIOa%252FJ2x%252BH50vL8ZFrZwlEL01RTFakKo5AoMyUTpUkolH5qWZjJbOS6RjZ4Lc9%252FwxTPnaKg0PjK6HDpQKwmk67tiyDBoMuu4xKQW0uWvvo%252FjgYkwKZFhfwMB75EMrz7K18K7FM5amce98CkoodSTf%252BYb0jjxjoU0BBYpw4PhEqLMFLmh6C%252Fa9Ypd4%252FcGA18pyT%252F6s9arEpXl8r%252FE8oFJJtCz2iL6bZhW0ejmeFfUjY92qHdXzba0SUGrgOM%252BtW0JxZGvY4g%252BI936gNHAqHr4N4KfujtPlVpb5ZCcU8n5oshJ5wfhzwR%252FQeTpIPRbQU8kYrSyQwmd6FuZAxYYXPv0zpCVsaFV2isrk8KxPM1bi9U0j3suWkSb8clg%252F1mQsLbyPpYb2puD%252BNm9SeYrZVySGWV9UXuS9CSS411bP7U%252Fi2%252Bo%252BYTQU44ELITEwlUdb%252FslBsNYzXefcrxtYGnL%252BiZfXnuLn1Qle18jrW2wbJvuiL78CTKiwlGKBQAA
-      Count: '{{ $values.A.Value }}'
     notificationSettings:
       receiver: Dialogporten Slack Exceptions
     data:
@@ -198,7 +202,7 @@ spec:
                 | extend fp_raw = iff(isnotempty(ExType), strcat(ExType, ": ", MsgFp), MsgFp);
             let combined =
                 union exc, trc
-                | where customDimensions.RequestPath !startswith "/health"
+                | where customDimensions.RequestPath !startswith "/health" and customDimensions.RequestPath !startswith "/dialogporten/health"
                 // exclude actor id duplicate-key issue
                 | where not(cloud_RoleName == "dp-be-yt01-cae.dp-be-yt01-webapi-so-ca"
                     and type == "Npgsql.PostgresException"
@@ -246,6 +250,7 @@ spec:
         queryType: Azure Log Analytics
         refId: A
     - refId: C
+      queryType: ''
       relativeTimeRange:
         from: 300
         to: 0
@@ -277,6 +282,7 @@ spec:
     title: Exceptions Staging
     condition: C
     for: 0s
+    keepFiringFor: 30m
     noDataState: OK
     execErrState: KeepLast
     isPaused: true
@@ -285,10 +291,10 @@ spec:
       Env: Staging
       Product: Dialogporten
     annotations:
+      AppInsightsURL: https://portal.azure.com#@cd0026d8-283b-4a55-9bfa-d0ef4a8ba21c/blade/Microsoft_OperationsManagementSuite_Workspace/Logs.ReactView/resourceId/%2Fsubscriptions%2Fe4926efc-0577-47b3-9c3d-757925630eca%2FresourceGroups%2Fdp-be-staging-rg%2Fproviders%2Fmicrosoft.insights%2Fcomponents%2Fdp-be-staging-applicationInsights/source/LogsBlade.AnalyticsShareLinkToQuery/q/H4sIAAAAAAAC%252F5VUYW%252FTMBD9zq%252B45Us7lAXY%252BBrQ1AypEkPTWoHENFWec0uMHDucL9uK%252BPFcShvWJoWSL5Xtd8%252Fv3j23cca7F7D7jfFJY81yFvqHP%252BGxREJwnse6CeyrzFToQotObkYzpAejEebLGke3kKYwOr%252BawqVyqkDB8Qg8wUBhd2dSYQgCXlcrrWV9UnUEQMgNOcxFAqiGS0%252Fmh6xqRWwwxFCZEIwr4NyycQ5q8vfG4vvR8f5mWNTCUQrRV1MUywmhkiswJBOlS6FKPjStzGS2dFwiGz0X5b7hi43maIganxhdDh2otQTS1V0xZBg0mdW%252B7AkX0uXvvo%252FjgYkwKbFhfwMBH5AMLz%252FKr4V3KZy1No9726egRFLP%252FplvSOPEOxbREFisDI%252BGS4gyU%252BSGor941yO7xu8NBr5SUn%252F0nOtVicpyGQ1r2F%252BWG2V9UXsSPzcc%252F2O4D0wyxV5cb6I%252FoWunEt0e7w5mncWd9rurZlv%252BpqBVwHFf2vYYJNWvY4g%252BI935gFF8AP6N4Kfu3lOlVnE7pOZUar4octL5QfgzwV8QeToI%252FVbQE9kxWtmhgs70rcqBGA1%252B%252B%252FzOkJWxoXXaKyuTwrE87zuL1TSPoT%252Ff9fhksP8kJKytvLHFWvb6IN68gCTzlTIuyZ5lMYnkOOpRi6JvqPmE0FOOBCyCJM9VHW%252FnJQbDWM13%252Fw7i7QBLW9Y3%252BeLaW%252FykKln7GmkVg0XbdCf05S8UGv0azgUAAA%253D%253D
+      Count: '{{ $values.A.Value }}'
       __dashboardUid__: deflodkx7wf7kf
       __panelId__: '91'
-      AppInsightsURL: https://portal.azure.com#@cd0026d8-283b-4a55-9bfa-d0ef4a8ba21c/blade/Microsoft_OperationsManagementSuite_Workspace/Logs.ReactView/resourceId/%2Fsubscriptions%2Fe4926efc-0577-47b3-9c3d-757925630eca%2FresourceGroups%2Fdp-be-staging-rg%2Fproviders%2Fmicrosoft.insights%2Fcomponents%2Fdp-be-staging-applicationInsights/source/LogsBlade.AnalyticsShareLinkToQuery/q/H4sIAAAAAAAAA5VUUW%252FTMBB%252B51fc8tIOZQE2XgOamiFVYmhaK5CopspzbomRY4fzZVvRfjyX0gXapFD8Evn83fm77z6ncca7F7C7xviosWY5C%252F3DJ3gokRCc57FuAvsqMxW60KKTxWiGdG80wnxV4%252BgG0hRG51dTuFROFSg4HoEnGEjs7kwqDEHAm2yltexPqq4AEHJDDnOhAKrh0pP5IbtaERsMMVQmBOMKOLdsnIOa%252FJ2x%252BH50vL8ZFrZwlEL01RTFakKo5AoMyUTpUkolH5qWZjJbOS6RjZ4Lc9%252FwxTPnaKg0PjK6HDpQKwmk67tiyDBoMuu4xKQW0uWvvo%252FjgYkwKZFhfwMB75EMrz7K18K7FM5amce98CkoodSTf%252BYb0jjxjoU0BBYpw4PhEqLMFLmh6C%252Fa9Ypd4%252FcGA18pyT%252F6s9arEpXl8r%252FE8oFJJtCz2iL6bZhW0ejmeFfUjY92qHdXzba0SUGrgOM%252BtW0JxZGvY4g%252BI936gNHAqHr4N4KfujtPlVpb5ZCcU8n5oshJ5wfhzwR%252FQeTpIPRbQU8kYrSyQwmd6FuZAxYYXPv0zpCVsaFV2isrk8KxPM1bi9U0j3suWkSb8clg%252F1mQsLbyPpYb2puD%252BNm9SeYrZVySGWV9UXuS9CSS411bP7U%252Fi2%252Bo%252BYTQU44ELITEwlUdb%252FslBsNYzXefcrxtYGnL%252BiZfXnuLn1Qle18jrW2wbJvuiL78CTKiwlGKBQAA
-      Count: '{{ $values.A.Value }}'
     notificationSettings:
       receiver: Dialogporten Slack Exceptions
     data:
@@ -327,7 +333,7 @@ spec:
                 | extend fp_raw = iff(isnotempty(ExType), strcat(ExType, ": ", MsgFp), MsgFp);
             let combined =
                 union exc, trc
-                | where customDimensions.RequestPath !startswith "/health"
+                | where customDimensions.RequestPath !startswith "/health" and customDimensions.RequestPath !startswith "/dialogporten/health"
                 // exclude actor id duplicate-key issue
                 | where not(cloud_RoleName == "dp-be-staging-cae.dp-be-staging-webapi-so-ca"
                     and type == "Npgsql.PostgresException"
@@ -378,6 +384,7 @@ spec:
         queryType: Azure Log Analytics
         refId: A
     - refId: C
+      queryType: ''
       relativeTimeRange:
         from: 300
         to: 0
@@ -405,22 +412,22 @@ spec:
         maxDataPoints: 43200
         refId: C
         type: threshold
-  - uid: beauoo57ua7swb
-    title: Exceptions Prod
+  - uid: ffgfdd8ydm3ggf
+    title: Connection Pool Exhaustion
     condition: C
     for: 0s
     noDataState: OK
-    execErrState: KeepLast
+    execErrState: Error
     isPaused: true
     labels:
       AlertType: Exception
       Env: Prod
       Product: Dialogporten
+      Severity: Critical
+      Tier: Critical
     annotations:
-      __dashboardUid__: ceflolcp1hj40f
-      __panelId__: '91'
-      AppInsightsURL: https://portal.azure.com#@cd0026d8-283b-4a55-9bfa-d0ef4a8ba21c/blade/Microsoft_OperationsManagementSuite_Workspace/Logs.ReactView/resourceId/%2Fsubscriptions%2Fc595f787-450d-4c57-84fa-abc5f95d5459%2FresourceGroups%2Fdp-be-prod-rg%2Fproviders%2FMicrosoft.Insights%2Fcomponents%2Fdp-be-prod-applicationInsights/source/LogsBlade.AnalyticsShareLinkToQuery/q/H4sIAAAAAAAAA5VUUW%252FTMBB%252B51fc8tIOZQE2XgOamiFVYmhaK5CopspzbomRY4fzZVvRfjyX0gXapFD8Evn83fm77z6ncca7F7C7xviosWY5C%252F3DJ3gokRCc57FuAvsqMxW60KKTxWiGdG80wnxV4%252BgG0hRG51dTuFROFSg4HoEnGEjs7kwqDEHAm2yltexPqq4AEHJDDnOhAKrh0pP5IbtaERsMMVQmBOMKOLdsnIOa%252FJ2x%252BH50vL8ZFrZwlEL01RTFakKo5AoMyUTpUkolH5qWZjJbOS6RjZ4Lc9%252FwxTPnaKg0PjK6HDpQKwmk67tiyDBoMuu4xKQW0uWvvo%252FjgYkwKZFhfwMB75EMrz7K18K7FM5amce98CkoodSTf%252BYb0jjxjoU0BBYpw4PhEqLMFLmh6C%252Fa9Ypd4%252FcGA18pyT%252F6s9arEpXl8r%252FE8oFJJtCz2iL6bZhW0ejmeFfUjY92qHdXzba0SUGrgOM%252BtW0JxZGvY4g%252BI936gNHAqHr4N4KfujtPlVpb5ZCcU8n5oshJ5wfhzwR%252FQeTpIPRbQU8kYrSyQwmd6FuZAxYYXPv0zpCVsaFV2isrk8KxPM1bi9U0j3suWkSb8clg%252F1mQsLbyPpYb2puD%252BNm9SeYrZVySGWV9UXuS9CSS411bP7U%252Fi2%252Bo%252BYTQU44ELITEwlUdb%252FslBsNYzXefcrxtYGnL%252BiZfXnuLn1Qle18jrW2wbJvuiL78CTKiwlGKBQAA
-      Count: '{{ $values.A.Value }}'
+      description: Queries are holding connections too long, likely due to slow queries or downstream dependency issues. Check for UpsertDialogSearchOne timeouts and external service health (e.g., Correspondence).
+      summary: Database connection pool exhausted — all 100 connections in use
     notificationSettings:
       receiver: Dialogporten Slack Exceptions
     data:
@@ -432,15 +439,124 @@ spec:
       datasourceUid: azure-monitor-oob
       model:
         azureLogAnalytics:
+          dashboardTime: false
+          query: |-
+            union exceptions, traces
+            | where timestamp > ago(15m)
+            | where customDimensions.RequestPath !startswith "/health" and customDimensions.RequestPath !startswith "/dialogporten/health"
+            | where message contains "connection pool has been exhausted"
+                or customDimensions.["exception.message"] contains "connection pool has been exhausted"
+            | summarize Count = count() by RoleName = cloud_RoleName
+          resources:
+          - /subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.Insights/components/dp-be-prod-applicationInsights
+          resultFormat: logs
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 5
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: beauoo57ua7swb
+    title: Exceptions Prod
+    condition: C
+    for: 0s
+    keepFiringFor: 30m
+    noDataState: OK
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Exception
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      AppInsightsURL: https://portal.azure.com#@cd0026d8-283b-4a55-9bfa-d0ef4a8ba21c/blade/Microsoft_OperationsManagementSuite_Workspace/Logs.ReactView/resourceId/%2Fsubscriptions%2Fc595f787-450d-4c57-84fa-abc5f95d5459%2FresourceGroups%2Fdp-be-prod-rg%2Fproviders%2FMicrosoft.Insights%2Fcomponents%2Fdp-be-prod-applicationInsights/source/LogsBlade.AnalyticsShareLinkToQuery/q/H4sIAAAAAAAC%252F5VUYW%252FTMBD9zq%252B45Us7lAXY%252BBrQ1AypEkPTWoHENFWec0uMHDucL9uK%252BPFcShvWJoWSL5Xtd8%252Fv3j23cca7F7D7jfFJY81yFvqHP%252BGxREJwnse6CeyrzFToQotObkYzpAejEebLGke3kKYwOr%252BawqVyqkDB8Qg8wUBhd2dSYQgCXlcrrWV9UnUEQMgNOcxFAqiGS0%252Fmh6xqRWwwxFCZEIwr4NyycQ5q8vfG4vvR8f5mWNTCUQrRV1MUywmhkiswJBOlS6FKPjStzGS2dFwiGz0X5b7hi43maIganxhdDh2otQTS1V0xZBg0mdW%252B7AkX0uXvvo%252FjgYkwKbFhfwMBH5AMLz%252FKr4V3KZy1No9726egRFLP%252FplvSOPEOxbREFisDI%252BGS4gyU%252BSGor941yO7xu8NBr5SUn%252F0nOtVicpyGQ1r2F%252BWG2V9UXsSPzcc%252F2O4D0wyxV5cb6I%252FoWunEt0e7w5mncWd9rurZlv%252BpqBVwHFf2vYYJNWvY4g%252BI935gFF8AP6N4Kfu3lOlVnE7pOZUar4octL5QfgzwV8QeToI%252FVbQE9kxWtmhgs70rcqBGA1%252B%252B%252FzOkJWxoXXaKyuTwrE87zuL1TSPoT%252Ff9fhksP8kJKytvLHFWvb6IN68gCTzlTIuyZ5lMYnkOOpRi6JvqPmE0FOOBCyCJM9VHW%252FnJQbDWM13%252Fw7i7QBLW9Y3%252BeLaW%252FykKln7GmkVg0XbdCf05S8UGv0azgUAAA%253D%253D
+      Count: '{{ $values.A.Value }}'
+      __dashboardUid__: ceflolcp1hj40f
+      __panelId__: '91'
+    notificationSettings:
+      receiver: Dialogporten Slack Exceptions prod
+      group_interval: 15m
+      repeat_interval: 12h
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
           dashboardTime: true
+          mode: raw
           query: |-
             let make_fp_trace = (raw: string) {
                 let s1 = replace_regex(raw, @'\b(Request|RequestJson|Payload|Body)\s*[:=]\s*\{.*$', '<stripped>');
                 let s2 = replace_regex(s1, @'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', '<guid>');
                 let s3 = replace_regex(s2, @'\b[0-9a-f]{16,}\b', '<token>');
-                let s4 = replace_regex(s3, @'\((\d+)ms\)', '(<ms>ms)');
-                let s5 = replace_regex(s4, @'\b\d{4,}\b', '<num>');
-                substring(s5, 0, 200)
+                let s4 = replace_regex(s3, @'\(([\d,]+)ms\)', '(<ms>ms)');
+                let s5 = replace_regex(s4, @'\(pos: \d+, len: \d+\)', '(pos: <n>, len: <n>)');
+                let s6 = replace_regex(s5, @'bytes \[\d+\] at index', 'bytes [<n>] at index');
+                let s7 = replace_regex(s6, @'\b\d{4,}\b', '<num>');
+                substring(s7, 0, 200)
             };
             // Unfiltered universe used to detect a GRAPHQL_ERROR's companion.
             // Intentionally skips the noise-exclusion filters so suppressed types
@@ -456,8 +572,11 @@ spec:
                 traces
                 | where severityLevel >= 2
                 | extend ExType = tostring(customDimensions.['exception.type'])
-                | extend MsgFp = make_fp_trace(message)
-                | extend fp_raw = iff(isnotempty(ExType), strcat(ExType, ": ", MsgFp), MsgFp);
+                | extend ExMsg = tostring(customDimensions.['exception.message'])
+                | extend fp_raw = case(
+                    isnotempty(ExType) and isnotempty(ExMsg), strcat(ExType, ": ", make_fp_trace(ExMsg)),
+                    isnotempty(ExType), strcat(ExType, ": ", make_fp_trace(message)),
+                    make_fp_trace(message));
             let ops_with_companion =
                 union exc_all, trc_all
                 | extend fp = substring(replace_string(fp_raw, "Digdir.Domain.Dialogporten.", ""), 0, 200)
@@ -478,23 +597,50 @@ spec:
                 traces
                 | where severityLevel >= 3 or (severityLevel >= 2 and customDimensions.SourceContext startswith "Digdir")
                 | extend ExType = tostring(customDimensions.['exception.type'])
-                | extend MsgFp = make_fp_trace(message)
-                | extend fp_raw = iff(isnotempty(ExType), strcat(ExType, ": ", MsgFp), MsgFp);
+                | extend ExMsg = tostring(customDimensions.['exception.message'])
+                | extend fp_raw = case(
+                    isnotempty(ExType) and isnotempty(ExMsg), strcat(ExType, ": ", make_fp_trace(ExMsg)),
+                    isnotempty(ExType), strcat(ExType, ": ", make_fp_trace(message)),
+                    make_fp_trace(message));
+            // interim gate for https://github.com/Altinn/dialogporten/issues/4290: graphql client-abort
+            // cancellations. Role-scoped so the webapi-so and service pool-wait cancellations keep
+            // alerting at first occurrence. Remove when #4290 is resolved.
+            let gql_cancel_count = toscalar(
+                exceptions
+                | where cloud_RoleName == "dp-be-prod-cae.dp-be-prod-graphql-ca"
+                | where type in ("System.Threading.Tasks.TaskCanceledException", "System.OperationCanceledException")
+                | count);
+            // storm-visibility counters for otherwise-excluded expected families:
+            // https://github.com/Altinn/dialogporten/issues/4257 and /issues/4258
+            let search_timeout_count = toscalar(
+                traces
+                | where message matches regex @'^Failed executing DbCommand \(\d{2},\d{3}ms\)' and message contains "-- Strategy:"
+                | count);
+            let indeterminate_count = toscalar(
+                traces
+                | where message startswith "Authorization request to authorization/api/v1/authorize returned decision Indeterminate"
+                | count);
             union exc, trc
-            | where customDimensions.RequestPath !startswith "/health"
+            | where customDimensions.RequestPath !startswith "/health" and customDimensions.RequestPath !startswith "/dialogporten/health"
             // exclude actor id duplicate-key issue
             | where not(cloud_RoleName == "dp-be-prod-cae.dp-be-prod-webapi-so-ca"
                 and type == "Npgsql.PostgresException"
                 and customDimensions.["exception.message"] contains "23505: duplicate key value violates unique constraint \"IX_ActorName_ActorId_Name\"")
-            // exclude transient concurrency errors https://github.com/Altinn/dialogporten/issues/1763
-            | where not(cloud_RoleName == "dp-be-prod-cae.dp-be-prod-service"
-                and customDimensions.["exception.stacktrace"] contains "could not serialize access due to concurrent update"
-                and customDimensions.["exception.stacktrace"] contains "BusOutboxDeliveryService")
-            | where not(cloud_RoleName == "dp-be-prod-cae.dp-be-prod-service"
-                and type == "Npgsql.PostgresException"
-                and customDimensions.["exception.message"] == "40001: could not serialize access due to concurrent update")
-            | where not(cloud_RoleName == "dp-be-prod-cae.dp-be-prod-service"
-                and customDimensions.commandText == "SELECT *, xmin FROM \"MassTransitOutboxState\" ORDER BY \"Created\" LIMIT 1 FOR UPDATE SKIP LOCKED")
+            // PDP indeterminate: https://github.com/Altinn/dialogporten/issues/4258
+            | where not(message startswith "Authorization request to authorization/api/v1/authorize returned decision Indeterminate"
+                and indeterminate_count < 25)
+            // expected dialog search timeouts (20s DbCommand cancellations):
+            // https://github.com/Altinn/dialogporten/issues/4257
+            | where not(message matches regex @'^Failed executing DbCommand \(\d{2},\d{3}ms\)' and message contains "-- Strategy:"
+                and search_timeout_count < 25)
+            // same search timeouts surfacing via EF iteration traces and top-level exceptions
+            | where not(customDimensions.["exception.message"] startswith "57014: canceling statement due to statement timeout"
+                and search_timeout_count < 25)
+            | where not(outerMessage startswith "57014: canceling statement due to statement timeout"
+                and search_timeout_count < 25)
+            | where not(cloud_RoleName == "dp-be-prod-cae.dp-be-prod-graphql-ca"
+                and type in ("System.Threading.Tasks.TaskCanceledException", "System.OperationCanceledException")
+                and gql_cancel_count < 5)
             | extend fp = substring(replace_string(fp_raw, "Digdir.Domain.Dialogporten.", ""), 0, 200)
             | where not(fp == "GRAPHQL_ERROR: Unexpected Execution Error" and operation_Id in (ops_with_companion))
             | summarize Count = count(), Sample = take_any(message)
@@ -502,6 +648,16 @@ spec:
                    Type = itemType,
                    severityLevel,
                    fp
+            // storm-gate for known chronic drip families. Remove a family's arms when its issue closes.
+            // https://github.com/Altinn/dialogporten/issues/4286 (transient DB connection failures)
+            | where Count >= case(
+                fp startswith "Npgsql.NpgsqlException: Exception while reading from stream", 5,
+                fp startswith "System.InvalidOperationException: An exception has been raised that is likely due to a transient failure", 5,
+                // https://github.com/Altinn/dialogporten/issues/4287: fp is the parameter-list prefix of the label-update batch
+                fp startswith "Failed executing DbCommand (<ms>ms) [Parameters=[@p2='?' (DbType = Guid), @p0='?' (DbType = Guid), @p3='?' (DbType = Guid), @p1='?' (DbType = DateTime)", 5,
+                // Kestrel request-body timeouts on webapi-so writes: https://github.com/Altinn/dialogporten/issues/4666
+                fp startswith "Microsoft.AspNetCore.Server.Kestrel.Core.BadHttpRequestException: Reading the request body timed out", 10,
+                1)
             | extend SeverityLevel = case(
                 severityLevel == 0, "Verbose",
                 severityLevel == 1, "Information",
@@ -523,6 +679,7 @@ spec:
         queryType: Azure Log Analytics
         refId: A
     - refId: C
+      queryType: ''
       relativeTimeRange:
         from: 300
         to: 0
