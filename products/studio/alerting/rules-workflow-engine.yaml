@@ -29,8 +29,9 @@ spec:
         description: >-
           {{ if eq $labels.reason "queue_full" }}The engine's database holds at least as many
           unfinished workflows as the backpressure threshold, and the engine refuses new
-          workflows until some finish.{{ else }}At least one engine process cannot fetch
-          workflows from its database, so its workflows do not move.{{ end }}
+          workflows until some finish.{{ else if eq $labels.reason "database_unavailable" }}At least
+          one engine process cannot fetch workflows from its database, so its workflows do not
+          move.{{ else }}The engine reports itself degraded for this reason.{{ end }}
           Service Owners on the dashboard shows the engine and its processes.
         resolution: >-
           The engine no longer reports {{ $labels.reason }}.
@@ -38,6 +39,8 @@ spec:
         __panelId__: "112"
       notificationSettings:
         receiver: Studio Slack Critical
+        # The engine refuses or stalls work while this fires, so keep the default reminder.
+        repeat_interval: 4h
       data:
         - refId: A
           relativeTimeRange:
@@ -114,6 +117,7 @@ spec:
         __panelId__: "112"
       notificationSettings:
         receiver: Studio Slack Critical
+        repeat_interval: 4h
       data:
         - refId: A
           relativeTimeRange:
@@ -125,20 +129,16 @@ spec:
               type: prometheus
               uid: altinn-studio-metrics
             editorMode: code
-            # The inbox slots are the unfinished workflows in the engine's database and what is left
-            # of the backpressure threshold, so processes agree once each has counted; a process
-            # that has not counted yet reports 0 and 0, which max passes over.
+            # The fill per process, then the fullest. A process whose count fails keeps exporting
+            # its last count, so the processes can disagree; dividing the maxima would mix them.
+            # A process that has not counted yet reports 0 of 0, which gives no value.
             expr: >-
               label_move(
                 max by ("altinn.service_owner") (
                   last_over_time({"altinn.workflow_engine.slot.inbox.used", "deployment.environment.name"="tt02"}[1m])
-                )
-                / (
-                  max by ("altinn.service_owner") (
+                  / (
                     last_over_time({"altinn.workflow_engine.slot.inbox.used", "deployment.environment.name"="tt02"}[1m])
-                  )
-                  + max by ("altinn.service_owner") (
-                    last_over_time({"altinn.workflow_engine.slot.inbox.available", "deployment.environment.name"="tt02"}[1m])
+                    + last_over_time({"altinn.workflow_engine.slot.inbox.available", "deployment.environment.name"="tt02"}[1m])
                   )
                 ),
                 "altinn.service_owner", "service_owner"
@@ -179,8 +179,8 @@ spec:
       condition: C
       # Long enough for a restart of both processes, short of a real outage.
       for: 5m
-      # The query answers 0 for every service owner whose operator reports, so no data means that
-      # no operator in tt02 reports either, and nothing here can tell whether the engines run.
+      # The query answers for every service owner seen in tt02 in the last 7 days, so no data means
+      # nothing in tt02 has reported for that long.
       noDataState: NoData
       execErrState: Error
       labels:
@@ -191,9 +191,10 @@ spec:
       annotations:
         summary: 'No Workflow Engine process for {{ $labels.service_owner }} is reporting'
         description: >-
-          The service owner's operator reports, but no process of its Workflow Engine has sent
-          telemetry for 5 minutes: the engine is not deployed, its pods are down, or it stopped
-          sending telemetry. Workflows for this service owner do not move while it is down.
+          No process of the service owner's Workflow Engine has sent telemetry for 5 minutes: the
+          engine is not deployed, its pods are down, or the cluster's telemetry stopped. If the
+          operator is missing from the dashboard too, suspect the telemetry or the whole cluster.
+          Workflows for this service owner do not move while the engine is down.
         resolution: >-
           An engine process for {{ $labels.service_owner }} reports again.
         __dashboardUid__: altinn-studio-workflow-engine
@@ -213,13 +214,14 @@ spec:
               type: prometheus
               uid: altinn-studio-metrics
             editorMode: code
-            # Panel 116 per service owner: 1 for an owner whose operator reports and whose engine
-            # does not, 0 for the other owners with an operator.
+            # 1 for a service owner whose operator or engine reported in the last 7 days but whose
+            # engine has not in the last minute, 0 for the others. The 7 days keep an owner whose
+            # whole cluster went quiet in the result, and outlast a weekend.
             expr: >-
               label_move(
                 (
                   group by ("altinn.service_owner") (
-                    present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"="tt02"}[1m])
+                    present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[7d])
                   )
                   unless
                   group by ("altinn.service_owner") (
@@ -228,7 +230,7 @@ spec:
                 )
                 or
                 0 * group by ("altinn.service_owner") (
-                  present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"="tt02"}[1m])
+                  present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[7d])
                 ),
                 "altinn.service_owner", "service_owner"
               )
