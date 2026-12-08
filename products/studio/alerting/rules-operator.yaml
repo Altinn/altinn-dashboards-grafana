@@ -1,0 +1,327 @@
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaAlertRuleGroup
+metadata:
+  name: studio-operator
+  namespace: grafana
+spec:
+  name: Operator
+  folderRef: external-grafana-studio
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  interval: 1m
+  rules:
+    - uid: studio-operator-app-secrets-vault-prod
+      title: App secrets vault not listed Prod
+      condition: C
+      # Six refreshes in a row at the 5-minute poll interval failed, so the window is the pending period.
+      for: 0s
+      # No refresh at all is the operator not running, which the operator dashboard shows.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Env: Prod
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The operator for {{ $labels.service_owner }} has not listed its Key Vault in Prod for 30 minutes'
+        description: >-
+          Every refresh of the vault's app secrets failed in the last 30 minutes. v9 apps keep their Secrets, and a
+          new app gets one from the last listing, but changes in the vault do not reach the apps, and after a change
+          of the vault credential a new app's pods wait. The operator dashboard's failed runs give the refresh's
+          error.type (controller appsecretsync_vault), which docs/maintenance.md in the runtime operator explains:
+          credential_* is the cluster's altinn-appsettings-secret, the others the service owner's vault or Azure.
+        resolution: >-
+          A refresh listed the vault in the last 30 minutes.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "14"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 1800
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # The stalled-syncs panel's test for this sync, per service owner.
+            expr: >-
+              label_move(
+                (
+                  sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "service.name"="operator", "deployment.environment.name"="prod"}[30m])) > 0
+                )
+                unless on ("altinn.service_owner")
+                (
+                  sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "error.type"="", "service.name"="operator", "deployment.environment.name"="prod"}[30m])) > 0
+                ),
+                "altinn.service_owner", "service_owner"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 1800
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-operator-app-secrets-vault-tt02
+      title: App secrets vault not listed TT02
+      condition: C
+      # Six refreshes in a row at the 5-minute poll interval failed, so the window is the pending period.
+      for: 0s
+      # No refresh at all is the operator not running, which the operator dashboard shows.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Env: TT02
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The operator for {{ $labels.service_owner }} has not listed its Key Vault in TT02 for 30 minutes'
+        description: >-
+          Every refresh of the vault's app secrets failed in the last 30 minutes. v9 apps keep their Secrets, and a
+          new app gets one from the last listing, but changes in the vault do not reach the apps, and after a change
+          of the vault credential a new app's pods wait. The operator dashboard's failed runs give the refresh's
+          error.type (controller appsecretsync_vault), which docs/maintenance.md in the runtime operator explains:
+          credential_* is the cluster's altinn-appsettings-secret, the others the service owner's vault or Azure.
+        resolution: >-
+          A refresh listed the vault in the last 30 minutes.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "14"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 1800
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # The stalled-syncs panel's test for this sync, per service owner.
+            expr: >-
+              label_move(
+                (
+                  sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "service.name"="operator", "deployment.environment.name"="tt02"}[30m])) > 0
+                )
+                unless on ("altinn.service_owner")
+                (
+                  sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "error.type"="", "service.name"="operator", "deployment.environment.name"="tt02"}[30m])) > 0
+                ),
+                "altinn.service_owner", "service_owner"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 1800
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-operator-app-secrets-write-prod
+      title: App secrets not written Prod
+      condition: C
+      # A release the operator cannot read fails once, so do not add a pending period.
+      for: 0s
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Env: Prod
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The operator for {{ $labels.service_owner }} could not write a v9 app''s secrets in Prod: {{ $labels.error_type }}'
+        description: >-
+          A run of the controller appsecretsync failed in the last 15 minutes, so a v9 app's Secret of app secrets
+          was not written, and the pods of a new deploy of that app wait for it.
+          app_release_deployment_unreadable and no_app_secrets_file come from the app's HelmRelease, often an
+          operator older than the deploy; write_secret is the API server refusing the Secret, such as one over
+          1 MiB. The operator dashboard's failures by controller, error type and object name the app.
+        resolution: >-
+          No run of the controller appsecretsync failed in the last 15 minutes.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "27"
+      notificationSettings:
+        receiver: Studio Slack Critical
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 900
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            expr: >-
+              label_move(
+                sum by ("altinn.service_owner", "error.type") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync", "error.type"!="", "service.name"="operator", "deployment.environment.name"="prod"}[15m])),
+                "altinn.service_owner", "service_owner",
+                "error.type", "error_type"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 900
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-operator-app-secrets-write-tt02
+      title: App secrets not written TT02
+      condition: C
+      # A release the operator cannot read fails once, so do not add a pending period.
+      for: 0s
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Env: TT02
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The operator for {{ $labels.service_owner }} could not write a v9 app''s secrets in TT02: {{ $labels.error_type }}'
+        description: >-
+          A run of the controller appsecretsync failed in the last 15 minutes, so a v9 app's Secret of app secrets
+          was not written, and the pods of a new deploy of that app wait for it.
+          app_release_deployment_unreadable and no_app_secrets_file come from the app's HelmRelease, often an
+          operator older than the deploy; write_secret is the API server refusing the Secret, such as one over
+          1 MiB. The operator dashboard's failures by controller, error type and object name the app.
+        resolution: >-
+          No run of the controller appsecretsync failed in the last 15 minutes.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "27"
+      notificationSettings:
+        receiver: Studio Slack Critical
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 900
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            expr: >-
+              label_move(
+                sum by ("altinn.service_owner", "error.type") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync", "error.type"!="", "service.name"="operator", "deployment.environment.name"="tt02"}[15m])),
+                "altinn.service_owner", "service_owner",
+                "error.type", "error_type"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 900
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
