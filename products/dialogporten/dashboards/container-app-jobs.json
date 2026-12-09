@@ -36,20 +36,6 @@
       "title": "Jobs",
       "type": "link",
       "url": "/d/Wh6Si5g4t?var-env=$env&var-sub=$sub"
-    },
-    {
-      "includeVars": false,
-      "keepTime": true,
-      "title": "Recovery · Experimental",
-      "type": "link",
-      "url": "/d/dp-recovery-exp?var-env=$env&var-sub=$sub"
-    },
-    {
-      "includeVars": false,
-      "keepTime": true,
-      "title": "Platform services · Experimental",
-      "type": "link",
-      "url": "/d/dp-platform-exp?var-env=$env&var-sub=$sub"
     }
   ],
   "panels": [
