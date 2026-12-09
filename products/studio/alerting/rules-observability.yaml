@@ -347,3 +347,154 @@ spec:
             maxDataPoints: 43200
             refId: C
             type: threshold
+    - uid: studio-obs-heartbeat
+      title: Observability self-monitoring stopped
+      condition: C
+      for: 5m
+      # This is the rule that reports missing data: no data or a failed query means Grafana cannot
+      # read Studio's metrics, and every other Studio rule is blind.
+      noDataState: Alerting
+      execErrState: Alerting
+      labels:
+        AlertType: Observability
+        Env: Prod
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'Grafana cannot read the observability stack''s own metrics'
+        description: >-
+          The metrics storage, the agent that scrapes the stack, or the proxy Grafana reads through is down. Until
+          this clears, no other Studio alert can fire. Look first at the observability namespace in Studio prod.
+        resolution: >-
+          Grafana reads the stack's own metrics again.
+        __dashboardUid__: altinn-studio-observability
+        __panelId__: "2"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # vmagent-self scrapes the stack's own targets, itself included.
+            expr: >-
+              count(up{job="vmagent-self"} == 1)
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [1]
+                  type: lt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-workload-not-reporting
+      title: Workload not reporting
+      condition: C
+      # Long enough for a rollout or a restart.
+      for: 10m
+      # No data means nothing is missing.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Observability
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'No {{ index $labels "service.name" }} process in {{ index $labels "k8s.cluster.name" }} has reported in {{ $labels.Env }} for 10 minutes'
+        description: >-
+          The workload or its cluster is down, or its telemetry stopped. If many workloads in a cluster stopped at
+          once, look first at the cluster and its collectors. A workload removed on purpose stops this alert after a
+          day.
+        resolution: >-
+          The workload reports again.
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # Every long-running process of ours reports when it started, every 15 or 30 seconds: workloads that
+            # reported in the last day, but not in the last 2 minutes. Jobs are left out, since they stop by design.
+            expr: >-
+              label_map(
+                label_move(
+                  group by ("deployment.environment.name", "k8s.cluster.name", "altinn.service_owner", "service.name") (present_over_time({"altinn.workload.start_time", "k8s.job.name"="", "deployment.environment.name"=~"prod|tt02"}[24h]))
+                  unless
+                  group by ("deployment.environment.name", "k8s.cluster.name", "altinn.service_owner", "service.name") (present_over_time({"altinn.workload.start_time", "k8s.job.name"="", "deployment.environment.name"=~"prod|tt02"}[2m])),
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
