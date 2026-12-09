@@ -16,7 +16,7 @@ spec:
       condition: C
       # Six refreshes in a row at the 5-minute poll interval failed, so the window is the pending period.
       for: 0s
-      # No refresh at all is the operator not running, which the operator dashboard shows.
+      # No refresh at all is the operator not running, which studio-operator-not-running reports.
       noDataState: OK
       execErrState: Error
       labels:
@@ -96,7 +96,7 @@ spec:
       condition: C
       # Six refreshes in a row at the 5-minute poll interval failed, so the window is the pending period.
       for: 0s
-      # No refresh at all is the operator not running, which the operator dashboard shows.
+      # No refresh at all is the operator not running, which studio-operator-not-running reports.
       noDataState: OK
       execErrState: Error
       labels:
@@ -288,6 +288,824 @@ spec:
         - refId: C
           relativeTimeRange:
             from: 900
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-operator-not-running-prod
+      title: Operator not running Prod
+      condition: C
+      # Long enough for a rollout or a restart, which elects a new leader within a minute.
+      for: 10m
+      # The query answers while any operator in the environment reports, so no data means the whole
+      # environment went quiet: one monitoring failure, not one alert per service owner.
+      noDataState: NoData
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Env: Prod
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The operator for {{ index $labels "altinn.service_owner" }} is not running in Prod'
+        description: >-
+          {{ if eq $values.A.Value 2.0 }}No operator process of this service owner has sent telemetry for over 10 minutes:
+          the cluster is down, the operator's pods are down, or its telemetry stopped. A removed cluster stops this
+          alert after 24 hours.{{ else }}The operator's processes report, but none of them is the elected leader, so no
+          controller runs.{{ end }} Until it runs again, no Maskinporten client is created, rotated or deleted, no app
+          secret or Key Vault secret is synced, and the operator's other alerts stay quiet.
+        resolution: >-
+          The operator reports again and has a leader.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "2"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # For each service owner whose operator reported in the last day: 2 when no process has reported
+            # in the last 2 minutes, 1 when processes report but none leads, else 0.
+            expr: >-
+              (
+                2 * (
+                  group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"="prod"}[24h]))
+                  unless group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"="prod"}[2m]))
+                )
+                or (max by ("altinn.service_owner") (last_over_time({"altinn.operator.leader", "service.name"="operator", "deployment.environment.name"="prod"}[2m])) == bool 0)
+              )
+              and on () group (present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"="prod"}[2m]))
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-operator-not-running-tt02
+      title: Operator not running TT02
+      condition: C
+      # Long enough for a rollout or a restart, which elects a new leader within a minute.
+      for: 10m
+      # The query answers while any operator in the environment reports, so no data means the whole
+      # environment went quiet: one monitoring failure, not one alert per service owner.
+      noDataState: NoData
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Env: TT02
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The operator for {{ index $labels "altinn.service_owner" }} is not running in TT02'
+        description: >-
+          {{ if eq $values.A.Value 2.0 }}No operator process of this service owner has sent telemetry for over 10 minutes:
+          the cluster is down, the operator's pods are down, or its telemetry stopped. A removed cluster stops this
+          alert after 24 hours.{{ else }}The operator's processes report, but none of them is the elected leader, so no
+          controller runs.{{ end }} Until it runs again, no Maskinporten client is created, rotated or deleted, no app
+          secret or Key Vault secret is synced, and the operator's other alerts stay quiet.
+        resolution: >-
+          The operator reports again and has a leader.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "2"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # For each service owner whose operator reported in the last day: 2 when no process has reported
+            # in the last 2 minutes, 1 when processes report but none leads, else 0.
+            expr: >-
+              (
+                2 * (
+                  group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"="tt02"}[24h]))
+                  unless group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"="tt02"}[2m]))
+                )
+                or (max by ("altinn.service_owner") (last_over_time({"altinn.operator.leader", "service.name"="operator", "deployment.environment.name"="tt02"}[2m])) == bool 0)
+              )
+              and on () group (present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"="tt02"}[2m]))
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-maskinporten-not-ready-prod
+      title: Maskinporten clients not ready Prod
+      condition: C
+      # A failed reconcile is retried within about 20 minutes, so a passing error clears before this fires.
+      for: 30m
+      # No gauge at all is the operator not running, which studio-operator-not-running reports.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Env: Prod
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'Maskinporten clients not ready for {{ index $labels "altinn.service_owner" }} in Prod: {{ $values.A.Value }}'
+        description: >-
+          The last reconcile of these MaskinportenClients failed, and the retries have failed for 30 minutes. A client
+          deleted in Maskinporten's self-service portal leaves its app without tokens now. Other failures stop the
+          client's key rotation: keys rotate after 23 days and expire after 30, so the app loses its tokens when its key
+          expires. The operator dashboard's failures by controller, error type and object name the apps (controller
+          maskinporten), and each client's Ready condition has the error. docs/maintenance.md in the runtime operator
+          says how to recover a deleted client.
+        resolution: >-
+          Every MaskinportenClient of this service owner is ready or has not been reconciled yet.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "27"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # The leader's count of clients whose Ready condition is false.
+            expr: >-
+              max by ("altinn.service_owner") (
+                last_over_time({"altinn.operator.maskinporten.clients", "altinn.operator.maskinporten.client.state"="not_ready", "service.name"="operator", "deployment.environment.name"="prod"}[5m])
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-maskinporten-not-ready-tt02
+      title: Maskinporten clients not ready TT02
+      condition: C
+      # A failed reconcile is retried within about 20 minutes, so a passing error clears before this fires.
+      for: 30m
+      # No gauge at all is the operator not running, which studio-operator-not-running reports.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Env: TT02
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'Maskinporten clients not ready for {{ index $labels "altinn.service_owner" }} in TT02: {{ $values.A.Value }}'
+        description: >-
+          The last reconcile of these MaskinportenClients failed, and the retries have failed for 30 minutes. A client
+          deleted in Maskinporten's self-service portal leaves its app without tokens now. Other failures stop the
+          client's key rotation: keys rotate after 23 days and expire after 30, so the app loses its tokens when its key
+          expires. The operator dashboard's failures by controller, error type and object name the apps (controller
+          maskinporten), and each client's Ready condition has the error. docs/maintenance.md in the runtime operator
+          says how to recover a deleted client.
+        resolution: >-
+          Every MaskinportenClient of this service owner is ready or has not been reconciled yet.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "27"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # The leader's count of clients whose Ready condition is false.
+            expr: >-
+              max by ("altinn.service_owner") (
+                last_over_time({"altinn.operator.maskinporten.clients", "altinn.operator.maskinporten.client.state"="not_ready", "service.name"="operator", "deployment.environment.name"="tt02"}[5m])
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-maskinporten-token-prod
+      title: Operator cannot get Maskinporten tokens Prod
+      condition: C
+      # The 30-minute window with no success is the pending period.
+      for: 0s
+      # No calls to Maskinporten is no failure: operators call it only when they reconcile a client.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Env: Prod
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'Service owners whose operator cannot get a Maskinporten token in Prod: {{ $values.A.Value }}'
+        description: >-
+          For 30 minutes these operators made at least 5 failed requests to maskinporten.no and none that succeeded.
+          Without a token the operator cannot create, rotate or delete any Maskinporten client, so new apps get no
+          client and apps lose their tokens when their keys expire, 7 days after rotation was due. Every cluster in the
+          environment signs in with the same client, altinn_apps_supplier_client, from the Key Vault mpo-prod-kv. Many
+          service owners at once point to that credential, expired or changed, or to a Maskinporten outage.
+          docs/maintenance.md in the runtime operator says how to renew the credential. One service owner alone points
+          to its cluster's network. The operator dashboard's failed external calls show the status codes per service
+          owner.
+        resolution: >-
+          Every operator that called maskinporten.no in the last 30 minutes got a token.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "21"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 1800
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # Service owners whose operator's requests to the token endpoint all failed: 4xx or 5xx, or no
+            # response. A failed reconcile retries with backoff, so a lasting failure makes many requests.
+            expr: >-
+              count(
+                (
+                  sum by ("altinn.service_owner") (
+                    increase_pure({"http.client.request.duration_count", "service.name"="operator", "deployment.environment.name"="prod", "server.address"="maskinporten.no", "http.response.status_code"=~"[45].."}[30m])
+                    or increase_pure({"http.client.request.duration_count", "service.name"="operator", "deployment.environment.name"="prod", "server.address"="maskinporten.no", "error.type"!="", "http.response.status_code"=""}[30m])
+                  ) >= 5
+                )
+                unless on ("altinn.service_owner")
+                (
+                  sum by ("altinn.service_owner") (increase_pure({"http.client.request.duration_count", "service.name"="operator", "deployment.environment.name"="prod", "server.address"="maskinporten.no", "http.response.status_code"=~"2.."}[30m])) > 0
+                )
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 1800
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-maskinporten-token-tt02
+      title: Operator cannot get Maskinporten tokens TT02
+      condition: C
+      # The 30-minute window with no success is the pending period.
+      for: 0s
+      # No calls to Maskinporten is no failure: operators call it only when they reconcile a client.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Env: TT02
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'Service owners whose operator cannot get a Maskinporten token in TT02: {{ $values.A.Value }}'
+        description: >-
+          For 30 minutes these operators made at least 5 failed requests to test.maskinporten.no and none that
+          succeeded. Without a token the operator cannot create, rotate or delete any Maskinporten client, so new apps
+          get no client and apps lose their tokens when their keys expire, 7 days after rotation was due. Every cluster
+          in the environment signs in with the same client, altinn_apps_supplier_client, from the Key Vault mpo-tt02-kv.
+          Many service owners at once point to that credential, expired or changed, or to a Maskinporten outage.
+          docs/maintenance.md in the runtime operator says how to renew the credential. One service owner alone points
+          to its cluster's network. The operator dashboard's failed external calls show the status codes per service
+          owner.
+        resolution: >-
+          Every operator that called test.maskinporten.no in the last 30 minutes got a token.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "21"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 1800
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # Service owners whose operator's requests to the token endpoint all failed: 4xx or 5xx, or no
+            # response. A failed reconcile retries with backoff, so a lasting failure makes many requests.
+            expr: >-
+              count(
+                (
+                  sum by ("altinn.service_owner") (
+                    increase_pure({"http.client.request.duration_count", "service.name"="operator", "deployment.environment.name"="tt02", "server.address"="test.maskinporten.no", "http.response.status_code"=~"[45].."}[30m])
+                    or increase_pure({"http.client.request.duration_count", "service.name"="operator", "deployment.environment.name"="tt02", "server.address"="test.maskinporten.no", "error.type"!="", "http.response.status_code"=""}[30m])
+                  ) >= 5
+                )
+                unless on ("altinn.service_owner")
+                (
+                  sum by ("altinn.service_owner") (increase_pure({"http.client.request.duration_count", "service.name"="operator", "deployment.environment.name"="tt02", "server.address"="test.maskinporten.no", "http.response.status_code"=~"2.."}[30m])) > 0
+                )
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 1800
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-maskinporten-rollout-prod
+      title: Maskinporten key restarts not done Prod
+      condition: C
+      # The run is nightly, so the 25-hour window is the pending period.
+      for: 0s
+      # No run in 7 days is the operator not running, which studio-operator-not-running reports.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Env: Prod
+        Product: Studio
+        Severity: Warning
+      annotations:
+        summary: 'The nightly restarts after Maskinporten key rotation have not succeeded for {{ index $labels "altinn.service_owner" }} in Prod for a day'
+        description: >-
+          The run at 02:00 UTC that restarts apps after their Maskinporten key rotated failed, or did not run, in the
+          last 25 hours. Apps on app-lib before v8.12.5 read the key only at startup, so they keep signing with the old
+          key, which expires 7 days after the rotation. Newer apps reload the key themselves. The operator dashboard's
+          failures by controller, error type and object give the error (controller maskinporten_rotation_rollout), and
+          the run's ERROR logs name the apps.
+        resolution: >-
+          A nightly run succeeded in the last 25 hours.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "14"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # The stalled-syncs panel's test for this run, per service owner.
+            expr: >-
+              (
+                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="maskinporten_rotation_rollout", "service.name"="operator", "deployment.environment.name"="prod"}[7d])) > 0
+              )
+              unless on ("altinn.service_owner")
+              (
+                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="maskinporten_rotation_rollout", "error.type"="", "service.name"="operator", "deployment.environment.name"="prod"}[25h])) > 0
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-maskinporten-rollout-tt02
+      title: Maskinporten key restarts not done TT02
+      condition: C
+      # The run is nightly, so the 25-hour window is the pending period.
+      for: 0s
+      # No run in 7 days is the operator not running, which studio-operator-not-running reports.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Env: TT02
+        Product: Studio
+        Severity: Warning
+      annotations:
+        summary: 'The nightly restarts after Maskinporten key rotation have not succeeded for {{ index $labels "altinn.service_owner" }} in TT02 for a day'
+        description: >-
+          The run at 02:00 UTC that restarts apps after their Maskinporten key rotated failed, or did not run, in the
+          last 25 hours. Apps on app-lib before v8.12.5 read the key only at startup, so they keep signing with the old
+          key, which expires 7 days after the rotation. Newer apps reload the key themselves. The operator dashboard's
+          failures by controller, error type and object give the error (controller maskinporten_rotation_rollout), and
+          the run's ERROR logs name the apps.
+        resolution: >-
+          A nightly run succeeded in the last 25 hours.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "14"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # The stalled-syncs panel's test for this run, per service owner.
+            expr: >-
+              (
+                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="maskinporten_rotation_rollout", "service.name"="operator", "deployment.environment.name"="tt02"}[7d])) > 0
+              )
+              unless on ("altinn.service_owner")
+              (
+                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="maskinporten_rotation_rollout", "error.type"="", "service.name"="operator", "deployment.environment.name"="tt02"}[25h])) > 0
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-operator-keyvault-sync-prod
+      title: Operator Key Vault sync stalled Prod
+      condition: C
+      # Six syncs in a row at the 5-minute poll interval failed, so the window is the pending period.
+      for: 0s
+      # No sync at all is the operator not running, which studio-operator-not-running reports.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Env: Prod
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The operator for {{ index $labels "altinn.service_owner" }} has not synced its Key Vault secrets in Prod for 30 minutes'
+        description: >-
+          Every sync of the cluster's secrets from Key Vault failed in the last 30 minutes. The Secrets in the cluster
+          keep their last values, so nothing breaks until a secret changes in Key Vault. Then the pdf3 relay keeps the
+          old API key and its PDFs fail, the runtime gateway keeps the old Maskinporten client for Designer, and the
+          telemetry collectors keep the old ingest token and Azure Monitor connection string. The operator's failed runs
+          (controller azurekeyvaultsync) link to traces that name the secret.
+        resolution: >-
+          A sync succeeded in the last 30 minutes.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "14"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 1800
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # The stalled-syncs panel's test for this sync, per service owner.
+            expr: >-
+              (
+                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="azurekeyvaultsync", "service.name"="operator", "deployment.environment.name"="prod"}[30m])) > 0
+              )
+              unless on ("altinn.service_owner")
+              (
+                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="azurekeyvaultsync", "error.type"="", "service.name"="operator", "deployment.environment.name"="prod"}[30m])) > 0
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 1800
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-operator-keyvault-sync-tt02
+      title: Operator Key Vault sync stalled TT02
+      condition: C
+      # Six syncs in a row at the 5-minute poll interval failed, so the window is the pending period.
+      for: 0s
+      # No sync at all is the operator not running, which studio-operator-not-running reports.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Env: TT02
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The operator for {{ index $labels "altinn.service_owner" }} has not synced its Key Vault secrets in TT02 for 30 minutes'
+        description: >-
+          Every sync of the cluster's secrets from Key Vault failed in the last 30 minutes. The Secrets in the cluster
+          keep their last values, so nothing breaks until a secret changes in Key Vault. Then the pdf3 relay keeps the
+          old API key and its PDFs fail, the runtime gateway keeps the old Maskinporten client for Designer, and the
+          telemetry collectors keep the old ingest token and Azure Monitor connection string. The operator's failed runs
+          (controller azurekeyvaultsync) link to traces that name the secret.
+        resolution: >-
+          A sync succeeded in the last 30 minutes.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "14"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 1800
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # The stalled-syncs panel's test for this sync, per service owner.
+            expr: >-
+              (
+                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="azurekeyvaultsync", "service.name"="operator", "deployment.environment.name"="tt02"}[30m])) > 0
+              )
+              unless on ("altinn.service_owner")
+              (
+                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="azurekeyvaultsync", "error.type"="", "service.name"="operator", "deployment.environment.name"="tt02"}[30m])) > 0
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 1800
             to: 0
           datasourceUid: __expr__
           model:
