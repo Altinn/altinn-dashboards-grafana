@@ -199,9 +199,6 @@ traces
   `rules-*.yaml` — new stable `uid`, `Env: Staging` label, the staging App Insights resource ID,
   and (if it's a separate webhook) wire a new secret key + contact point. If one webhook serves
   all envs, reuse the existing contact point.
-  **Exception: Studio's rules on `altinn-studio-metrics`** cover several environments in one rule:
-  the query keeps `deployment.environment.name` and turns it into `Env` with `label_map`, so an
-  environment is added to the rule's selector and to its `label_map`, not as another rule.
 - **Add another alert type** (e.g. latency, a specific exception): add a new rule to the group, or
   a new `rules-<topic>.yaml` file listed in the product's `kustomization.yaml`. Give it
   `Severity`/`AlertType` labels so routing/grouping stays meaningful.
