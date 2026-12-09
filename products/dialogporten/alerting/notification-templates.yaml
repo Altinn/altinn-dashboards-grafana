@@ -1,0 +1,231 @@
+# Slack message templates for the Dialogporten contact points.
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaNotificationTemplate
+metadata:
+  name: dialogporten-template-dispatch
+  namespace: grafana
+spec:
+  name: Dialogporten dispatch
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  template: |-
+    {{ define "dialogporten.slack.dispatch.title" -}}
+    {{ if eq .CommonLabels.MetricType "ServiceBusDeadletter" -}}
+    {{ template "dialogporten.slack.servicebus.title" . }}
+    {{- else -}}
+    {{ template "dialogporten.slack.generic.lead" . }}
+    {{- end -}}
+    {{- end }}
+
+    {{ define "dialogporten.slack.dataerror.lead" -}}
+    {{ $an := or .CommonLabels.alertname .GroupLabels.alertname -}}
+    ⚠️ {{ with .CommonLabels.Env }}[{{ toUpper . }}] {{ end }}{{ if eq $an "DatasourceNoData" }}No data{{ else }}Query failed{{ end }} for {{ with .CommonLabels.rulename }}{{ reReplaceAll "^Dialogporten " "" . }}{{ else }}{{ len .Alerts }} rules{{ end }}{{ if eq (len .Alerts.Firing) 0 }} (resolved){{ end }}
+    {{- end }}
+
+    {{ define "dialogporten.slack.dataerror.body" -}}
+    {{ $an := or .CommonLabels.alertname .GroupLabels.alertname -}}
+    {{ template "dialogporten.slack.dataerror.lead" . }}
+    {{ if gt (len .Alerts.Firing) 0 -}}
+    {{ if eq $an "DatasourceNoData" }}The rule's query returned no data, so it cannot tell whether the service is healthy.{{ else }}The rule's query failed, so it cannot tell whether the service is healthy until the query works again.{{ end }}
+    {{ range $i, $a := .Alerts.Firing -}}
+    {{ if lt $i 10 }}• {{ reReplaceAll "^Dialogporten " "" $a.Labels.rulename }}{{ with $a.Annotations.Error }}: {{ printf "%.300s" (reReplaceAll "(?s), body: .*" "" .) }}{{ end }}
+    {{ end -}}
+    {{ end -}}
+    {{ end -}}
+    {{ template "dialogporten.slack.generic.link" . }}
+    {{- end }}
+
+    {{ define "dialogporten.slack.dispatch.body" -}}
+    {{ $an := or .CommonLabels.alertname .GroupLabels.alertname -}}
+    {{ if or (eq $an "DatasourceError") (eq $an "DatasourceNoData") -}}
+    {{ template "dialogporten.slack.dataerror.body" . }}
+    {{- else if eq .CommonLabels.MetricType "ServiceBusDeadletter" -}}
+    {{ template "dialogporten.slack.servicebus.body" . }}
+    {{- else -}}
+    {{ template "dialogporten.slack.generic.body" . }}
+    {{- end -}}
+    {{- end }}
+
+    {{ define "dialogporten.slack.generic.lead" -}}
+    {{ if gt (len .Alerts.Firing) 0 -}}
+    {{ $a := index .Alerts.Firing 0 -}}
+    {{ if eq .CommonLabels.Severity "Critical" }}💥🔴 {{ end }}{{ with .CommonLabels.Env }}[{{ toUpper . }}] {{ end }}{{ if ne .CommonLabels.Product "Dialogporten" }}{{ with .CommonLabels.Product }}{{ . }} · {{ end }}{{ end }}{{ if gt (len .Alerts.Firing) 1 }}{{ len .Alerts.Firing }} alerts | {{ end }}{{ with $a.Annotations.summary }}{{ . }}{{ else }}{{ with $.CommonLabels.alertname }}{{ . }}{{ else }}{{ $.GroupLabels.alertname }}{{ end }}{{ if $a.Values }} —{{ range $k, $v := $a.Values }} {{ $k }}={{ $v }}{{ end }}{{ end }}{{ end }}
+    {{- else -}}
+    {{ with .CommonLabels.Env }}[{{ toUpper . }}] {{ end }}{{ with .CommonLabels.alertname }}{{ . }}{{ else }}{{ .GroupLabels.alertname }}{{ end }} resolved
+    {{- end -}}
+    {{- end }}
+
+    {{ define "dialogporten.slack.generic.link" -}}
+    {{ if gt (len .Alerts) 0 -}}
+    {{ with (index .Alerts 0).GeneratorURL }}*<{{ . }}|Open in Grafana>*{{ end -}}
+    {{ end -}}
+    {{- end }}
+
+    {{ define "dialogporten.slack.generic.links" -}}
+    {{ $sep := "" -}}
+    {{ with .CommonAnnotations.runbook_url }}*<{{ . }}|Runbook>*{{ $sep = " · " }}{{ end -}}
+    {{ with .CommonAnnotations.HealthURL }}{{ $sep }}*<{{ . }}|Health status>*{{ $sep = " · " }}{{ end -}}
+    {{ with .CommonAnnotations.DashboardURL }}{{ $sep }}*<{{ . }}|Dashboard>*{{ end -}}
+    {{- end }}
+
+    {{ define "dialogporten.slack.generic.body" -}}
+    {{ template "dialogporten.slack.generic.lead" . }}
+    {{ if and (gt (len .Alerts.Firing) 0) (or .CommonAnnotations.runbook_url .CommonAnnotations.HealthURL .CommonAnnotations.DashboardURL) -}}
+    {{ template "dialogporten.slack.generic.links" . }}
+    {{ end -}}
+    {{ if gt (len .Alerts.Firing) 1 -}}
+    {{ range $i, $a := .Alerts.Firing -}}
+    {{ if lt $i 10 }}• {{ with $a.Annotations.summary }}{{ . }}{{ else }}{{ range $k, $v := $a.Values }}{{ $k }}={{ $v }} {{ end }}{{ end }}
+    {{ end -}}
+    {{ end -}}
+    {{ if gt (len .Alerts.Firing) 10 }}_…and more — see Grafana._
+    {{ end -}}
+    {{ end -}}
+    {{ if and (gt (len .Alerts.Resolved) 0) (gt (len .Alerts.Firing) 0) }}_Also resolved: {{ len .Alerts.Resolved }} alert(s)._
+    {{ end -}}
+    {{- end }}
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaNotificationTemplate
+metadata:
+  name: dialogporten-template-exceptions
+  namespace: grafana
+spec:
+  name: Dialogporten exceptions
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  template: |-
+    {{ define "dialogporten.slack.footer" -}}
+    {{ $an := or .CommonLabels.alertname .GroupLabels.alertname -}}
+    {{ reReplaceAll "^Dialogporten " "" $an }}{{ if gt (len .Alerts) 0 }}{{ with (index .Alerts 0).GeneratorURL }} · <{{ . }}|Open in Grafana>{{ end }}{{ end }}
+    {{- end }}
+    {{ define "dialogporten.slack.notitle" }}{{ end }}
+    {{ define "dialogporten.slack.exceptions.title" -}}
+    {{ if gt (len .Alerts.Firing) 0 -}}
+    {{ $a := index .Alerts.Firing 0 -}}
+    {{ $c := $a.Annotations.Count -}}
+    {{ with .CommonLabels.Env }}[{{ toUpper . }}] {{ end }}{{ if gt (len .Alerts.Firing) 1 }}{{ len .Alerts.Firing }} types | {{ end }}{{ with $c }}count {{ . }}: {{ end }}{{ with $a.Labels.Details }}{{ $d := reReplaceAll "\\s+" " " . }}{{ printf "%.70s" $d }}{{ if gt (len $d) 70 }}…{{ end }}{{ else }}(no details){{ end }}
+    {{- else -}}
+    {{ with .CommonLabels.Env }}[{{ toUpper . }}] {{ end }}exceptions resolved
+    {{- end -}}
+    {{- end }}
+    {{ define "dialogporten.slack.exceptions.lead" -}}
+    {{ if gt (len .Alerts.Firing) 0 -}}
+    {{ $a := index .Alerts.Firing 0 -}}
+    {{ $c := $a.Annotations.Count -}}
+    {{ with .CommonLabels.Env }}[{{ toUpper . }}] {{ end }}{{ if gt (len .Alerts.Firing) 1 }}{{ len .Alerts.Firing }} types | {{ end }}{{ with $c }}count {{ . }}: {{ end }}{{ with $a.Labels.Details }}{{ $d := reReplaceAll "\\s+" " " . }}{{ printf "%.110s" $d }}{{ if gt (len $d) 110 }}…{{ end }}{{ else }}(no details){{ end }}
+    {{- else -}}
+    {{ with .CommonLabels.Env }}[{{ toUpper . }}] {{ end }}exceptions resolved
+    {{- end -}}
+    {{- end }}
+    {{ define "dialogporten.slack.exceptions.link.appinsights" -}}
+    {{ $url := .CommonAnnotations.AppInsightsURL -}}
+    {{ if and $url (gt (len .Alerts) 0) -}}
+    {{ $latestStart := (index .Alerts 0).StartsAt -}}
+    {{ range .Alerts -}}
+    {{ if .StartsAt.After $latestStart -}}
+    {{ $latestStart = .StartsAt -}}
+    {{ end -}}
+    {{ end -}}
+    {{ if not $latestStart.IsZero -}}
+    {{ $end := $latestStart.UTC.Format "2006-01-02T15:04:05Z" -}}
+    *<{{ $url }}/timespan/PT1H%2F{{ $end }}|Open in Application Insights>*
+    {{- else -}}
+    *<{{ $url }}|Open in Application Insights>*
+    {{- end -}}
+    {{ else if $url -}}
+    *<{{ $url }}|Open in Application Insights>*
+    {{- end -}}
+    {{- end }}
+    {{ define "dialogporten.slack.exceptions.link.grafana" -}}
+    {{ if gt (len .Alerts) 0 -}}
+    {{ with (index .Alerts 0).GeneratorURL }}*<{{ . }}|Open Grafana>*{{ end -}}
+    {{ end -}}
+    {{- end }}
+    {{ define "dialogporten.slack.exceptions.body" -}}
+    {{ template "dialogporten.slack.exceptions.lead" . }}
+    {{ template "dialogporten.slack.exceptions.link.appinsights" . }}
+    {{ range $i, $a := .Alerts -}}
+    {{ if lt $i 7 -}}
+    {{ template "dialogporten.slack.exceptions.alert.row" $a }}
+    {{ end -}}
+    {{ end -}}
+    {{ if gt (len .Alerts) 7 -}}
+    _…and more type(s) firing — see the Application Insights link above._
+    {{ end -}}
+    {{- end }}
+    {{ define "dialogporten.slack.exceptions.alert.row" -}}
+    ──────────────
+    `{{ if .Labels.Type }}{{ .Labels.Type }}{{ else }}alert{{ end }}` — count *{{ if .Annotations.Count }}{{ .Annotations.Count }}{{ else }}?{{ end }}*
+    ```
+    {{ if .Labels.Details }}{{ .Labels.Details }}{{ else }}(no details){{ end }}
+    ```
+    {{- end }}
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaNotificationTemplate
+metadata:
+  name: dialogporten-template-servicebus
+  namespace: grafana
+spec:
+  name: Dialogporten servicebus
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  template: |-
+    {{ define "dialogporten.slack.servicebus.head" -}}
+    {{ with .CommonLabels.Env }}[{{ toUpper . }}] {{ end }}{{ if ne .CommonLabels.Product "Dialogporten" }}{{ with .CommonLabels.Product }}{{ . }} · {{ end }}{{ end }}
+    {{- end }}
+
+    {{ define "dialogporten.slack.servicebus.lead" -}}
+    {{ template "dialogporten.slack.servicebus.head" . -}}
+    {{ if gt (len .Alerts.Firing) 0 -}}
+    {{ $n := len .Alerts.Firing -}}
+    {{ if eq $n 1 -}}
+    {{ $a := index .Alerts.Firing 0 -}}
+    Service Bus DLQ: {{ with $a.Annotations.Count }}{{ reReplaceAll "^Count:\\s*" "" . }}{{ else }}?{{ end }} dead-lettered on {{ with $a.Labels.EntityName }}{{ . }}{{ else }}(unknown entity){{ end }}
+    {{- else -}}
+    {{ if .CommonAnnotations.Total -}}
+    Service Bus DLQ: {{ reReplaceAll "^Total:\\s*" "" .CommonAnnotations.Total }} dead-lettered across {{ $n }} entities
+    {{- else -}}
+    Service Bus DLQ: {{ $n }} entities dead-lettering, per-entity counts below
+    {{- end -}}
+    {{- end -}}
+    {{- else -}}
+    Service Bus DLQ resolved
+    {{- end -}}
+    {{- end }}
+
+    {{ define "dialogporten.slack.servicebus.title" -}}
+    {{ template "dialogporten.slack.servicebus.lead" . -}}
+    {{- end }}
+
+    {{ define "dialogporten.slack.servicebus.link.portal" -}}
+    {{ with .CommonAnnotations.SBNamespaceURL }}*<{{ . }}|Open Service Bus namespace in Azure Portal>*{{ end -}}
+    {{- end }}
+
+    {{ define "dialogporten.slack.servicebus.link.grafana" -}}
+    {{ if gt (len .Alerts) 0 -}}
+    {{ with (index .Alerts 0).GeneratorURL }}*<{{ . }}|Open Grafana>*{{ end -}}
+    {{ end -}}
+    {{- end }}
+
+    {{ define "dialogporten.slack.servicebus.body" -}}
+    {{ template "dialogporten.slack.servicebus.lead" . }}
+    {{ template "dialogporten.slack.servicebus.link.portal" . }}
+    {{ range $i, $a := .Alerts.Firing -}}
+    {{ if lt $i 12 }}{{ template "dialogporten.slack.servicebus.row" $a }}
+    {{ end -}}
+    {{ end -}}
+    {{ if gt (len .Alerts.Firing) 12 }}_…and more entities firing — see the Azure Portal link above._
+    {{ end -}}
+    {{ if gt (len .Alerts.Resolved) 0 }}Cleared: {{ range $i, $a := .Alerts.Resolved }}{{ if $i }}, {{ end }}`{{ $a.Labels.EntityName }}`{{ end }}
+    {{ end -}}
+    {{- end }}
+
+    {{ define "dialogporten.slack.servicebus.row" -}}
+    *{{ if .Annotations.Count }}{{ reReplaceAll "^Count:\\s*" "" .Annotations.Count }}{{ else }}?{{ end }}* — `{{ if .Labels.EntityName }}{{ .Labels.EntityName }}{{ else }}(unknown entity){{ end }}`
+    {{- end }}

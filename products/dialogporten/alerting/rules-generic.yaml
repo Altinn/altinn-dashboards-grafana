@@ -1,0 +1,4517 @@
+# Do not change a uid: a new uid creates a second rule, and the old one is deleted with the group.
+# 40 of 40 rules are paused. A paused rule is evaluated on the old company Grafana
+# instance and regenerated from it, so it is edited there. Setting isPaused to false moves the rule
+# here, and from then on it is edited in this file.
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaAlertRuleGroup
+metadata:
+  name: dialogporten-generic
+  namespace: grafana
+spec:
+  name: Generic
+  folderRef: external-grafana-dialogporten
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  interval: 5m
+  rules:
+  - uid: eejzlp5z03pj4e
+    title: Dialogporten Jobs Test
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Test
+      Product: Dialogporten
+    annotations:
+      summary: Container App Job(s) failing
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          query: |-
+            ContainerAppSystemLogs_CL
+            | where JobName_s != ""
+            | where Reason_s == "Error" or Log_s contains "exit code: 1"
+            | summarize count() by JobName_s
+          resources:
+          - /subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-be-test-rg/providers/Microsoft.OperationalInsights/workspaces/dp-be-test-insightsWorkspace
+          resultFormat: logs
+          timeColumn: TimeGenerated
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: eedqrjmnml8g0b
+    title: Dialogporten Postgres CPU Usage Test
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Test
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: dec85ioehih34b
+      __panelId__: '2'
+      summary: Postgres CPU {{ printf "%.0f" $values.B.Value }}% (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: cpu_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: ''
+          resources:
+          - metricNamespace: microsoft.dbforpostgresql/flexibleservers
+            region: ''
+            resourceGroup: dp-be-test-rg
+            resourceName: dp-be-test-postgres2-i7se3jtjey3lo
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: bedqs7ktmpkw0b
+    title: Dialogporten Postgres Memory Usage Test
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Test
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: dec85ioehih34b
+      __panelId__: '2'
+      summary: Postgres memory {{ printf "%.0f" $values.B.Value }}% (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: memory_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: microsoft.dbforpostgresql/flexibleservers
+            region: norwayeast
+            resourceGroup: dp-be-test-rg
+            resourceName: dp-be-test-postgres2-i7se3jtjey3lo
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: devnlzqekbfnkb
+    title: Dialogporten Redis CPU Usage Test
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Test
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: xDLNRKUWz
+      __panelId__: '9'
+      summary: Redis CPU {{ printf "%.0f" $values.B.Value }}% (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: percentProcessorTime
+          metricNamespace: microsoft.cache/redis
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Cache/Redis
+            region: norwayeast
+            resourceGroup: dp-be-test-rg
+            resourceName: dp-be-test-redis-i7se3jtjey3lo
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: aedqp8doj3htsc
+    title: Dialogporten Servicebus Dead Letter Test
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Test
+      MetricType: ServiceBusDeadletter
+      Product: Dialogporten
+    annotations:
+      Count: 'Count: {{ $values.B.Value }}'
+      SBNamespaceURL: https://portal.azure.com/#@ai-dev.no/resource/subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-be-test-rg/providers/Microsoft.ServiceBus/namespaces/dp-be-test-service-bus-i7se3jtjey3lo/overview
+      Total: 'Total: {{ $values.E.Value }}'
+      __dashboardUid__: azure-service-bus
+      __panelId__: '19'
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: DeadletteredMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-test-rg
+            resourceName: dp-be-test-service-bus-i7se3jtjey3lo
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: PT1M
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: max
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    - refId: D
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          metricName: DeadletteredMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-test-rg
+            resourceName: dp-be-test-service-bus-i7se3jtjey3lo
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: PT1M
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: D
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: E
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - E
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: D
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: max
+        refId: E
+        type: reduce
+  - uid: cejzlx5r6guf4c
+    title: Dialogporten Jobs YT01
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: YT01
+      Product: Dialogporten
+    annotations:
+      summary: Container App Job(s) failing
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          query: |-
+            ContainerAppSystemLogs_CL
+            | where JobName_s != ""
+            | where Reason_s == "Error" or Log_s contains "exit code: 1"
+            | summarize count() by JobName_s
+          resources:
+          - /subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-be-yt01-rg/providers/Microsoft.OperationalInsights/workspaces/dp-be-yt01-insightsWorkspace
+          resultFormat: logs
+          timeColumn: TimeGenerated
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: fedqrq425j5kwf
+    title: Dialogporten Postgres CPU Usage YT01
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: YT01
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: dec85ioehih34b
+      __panelId__: '2'
+      summary: Postgres CPU {{ printf "%.0f" $values.B.Value }}% (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: cpu_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: microsoft.dbforpostgresql/flexibleservers
+            region: norwayeast
+            resourceGroup: dp-be-yt01-rg
+            resourceName: dp-be-yt01-postgres2-kqvtgk2puprvm
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: eedqs9xmsay9sd
+    title: Dialogporten Postgres Memory Usage YT01
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: YT01
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: dec85ioehih34b
+      __panelId__: '6'
+      summary: Postgres memory {{ printf "%.0f" $values.B.Value }}% (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: memory_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: microsoft.dbforpostgresql/flexibleservers
+            region: norwayeast
+            resourceGroup: dp-be-yt01-rg
+            resourceName: dp-be-yt01-postgres2-kqvtgk2puprvm
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: cevnpof1tpptsa
+    title: Dialogporten Redis CPU Usage YT01
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: YT01
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: xDLNRKUWz
+      __panelId__: '9'
+      summary: Redis CPU {{ printf "%.0f" $values.B.Value }}% (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: percentProcessorTime
+          metricNamespace: microsoft.cache/redis
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Cache/Redis
+            region: norwayeast
+            resourceGroup: dp-be-yt01-rg
+            resourceName: dp-be-yt01-redis-kqvtgk2puprvm
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: fedqpcgdpx43kf
+    title: Dialogporten Servicebus Dead Letter YT01
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: YT01
+      MetricType: ServiceBusDeadletter
+      Product: Dialogporten
+    annotations:
+      Count: 'Count: {{ $values.B.Value }}'
+      SBNamespaceURL: https://portal.azure.com/#@ai-dev.no/resource/subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-be-yt01-rg/providers/Microsoft.ServiceBus/namespaces/dp-be-yt01-service-bus-kqvtgk2puprvm/overview
+      Total: 'Total: {{ $values.E.Value }}'
+      __dashboardUid__: beb91wtxa8pa8a
+      __panelId__: '33'
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: DeadletteredMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-yt01-rg
+            resourceName: dp-be-yt01-service-bus-kqvtgk2puprvm
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: PT1M
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: max
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    - refId: D
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          metricName: DeadletteredMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-yt01-rg
+            resourceName: dp-be-yt01-service-bus-kqvtgk2puprvm
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: PT1M
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: D
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: E
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - E
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: D
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: max
+        refId: E
+        type: reduce
+  - uid: eejzm2bdace0we
+    title: Dialogporten Jobs Staging
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Dialogporten
+    annotations:
+      summary: Container App Job(s) failing
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          query: |-
+            ContainerAppSystemLogs_CL
+            | where JobName_s != ""
+            | where Reason_s == "Error" or Log_s contains "exit code: 1"
+            | summarize count() by JobName_s
+          resources:
+          - /subscriptions/e4926efc-0577-47b3-9c3d-757925630eca/resourceGroups/dp-be-staging-rg/providers/Microsoft.OperationalInsights/workspaces/dp-be-staging-insightsWorkspace
+          resultFormat: logs
+          timeColumn: TimeGenerated
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: fedqrs9ftsnpcf
+    title: Dialogporten Postgres CPU Usage Staging
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: dec85ioehih34b
+      __panelId__: '2'
+      summary: Postgres CPU {{ printf "%.0f" $values.B.Value }}% (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: cpu_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: microsoft.dbforpostgresql/flexibleservers
+            region: norwayeast
+            resourceGroup: dp-be-staging-rg
+            resourceName: dp-be-staging-postgres2-ryymdlozopam2
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: fedqsd6juphq8a
+    title: Dialogporten Postgres Memory Usage Staging
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: dec85ioehih34b
+      __panelId__: '6'
+      summary: Postgres memory {{ printf "%.0f" $values.B.Value }}% (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: memory_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: microsoft.dbforpostgresql/flexibleservers
+            region: norwayeast
+            resourceGroup: dp-be-staging-rg
+            resourceName: dp-be-staging-postgres2-ryymdlozopam2
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: cevnpkp5pnda8e
+    title: Dialogporten Redis CPU Usage Staging
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: xDLNRKUWz
+      __panelId__: '9'
+      summary: Redis CPU {{ printf "%.0f" $values.B.Value }}% (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: percentProcessorTime
+          metricNamespace: microsoft.cache/redis
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Cache/Redis
+            region: norwayeast
+            resourceGroup: dp-be-staging-rg
+            resourceName: dp-be-staging-redis-ryymdlozopam2
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: aedqpgq7s04qoc
+    title: Dialogporten Servicebus Dead Letter Staging
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      MetricType: ServiceBusDeadletter
+      Product: Dialogporten
+    annotations:
+      Count: 'Count: {{ $values.B.Value }}'
+      SBNamespaceURL: https://portal.azure.com/#@ai-dev.no/resource/subscriptions/e4926efc-0577-47b3-9c3d-757925630eca/resourceGroups/dp-be-staging-rg/providers/Microsoft.ServiceBus/namespaces/dp-be-staging-service-bus-ryymdlozopam2/overview
+      Total: 'Total: {{ $values.E.Value }}'
+      __dashboardUid__: beb91wtxa8pa8a
+      __panelId__: '33'
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: DeadletteredMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-staging-rg
+            resourceName: dp-be-staging-service-bus-ryymdlozopam2
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: PT1M
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: max
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    - refId: D
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          metricName: DeadletteredMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-staging-rg
+            resourceName: dp-be-staging-service-bus-ryymdlozopam2
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: PT1M
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: D
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: E
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - E
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: D
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: max
+        refId: E
+        type: reduce
+  - uid: dp-webapi-eu-ingress-noresponse-staging
+    title: Dialogporten WebApi EU Ingress No Response Staging
+    condition: C
+    for: 10m
+    keepFiringFor: 15m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Dialogporten
+      Severity: Critical
+      autorestart: 'true'
+      cloud_RoleName: dp-be-staging-cae.dp-be-staging-webapi-eu-ca
+    annotations:
+      description: 'Container Apps ingress counted requests to dp-be-staging-webapi-eu-ca (tt02) that never received a response (statusCodeCategory 0xx): the pod held them until the caller or the DIS edge gave up. It usually means a pod is running but cannot serve traffic. Remedy: restart the revision (dispatch-restart-apps, environment staging, app webapi-eu); scaling down does not pick the dead pod. Azure Monitor returns no series when there are no 0xx, which Grafana treats as OK. To find the pod: same metric split by podName.'
+      summary: '{{ printf "%.0f" $values.B.Value }} requests to tt02 webapi-eu got no response from a pod in the last 15 min (Container Apps ingress status 0xx).'
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod Critical
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 900
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Total
+          dimensionFilters:
+          - dimension: statusCodeCategory
+            filters:
+            - 0xx
+            operator: eq
+          metricName: Requests
+          metricNamespace: Microsoft.App/containerApps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-be-staging-rg
+            resourceName: dp-be-staging-webapi-eu-ca
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: PT1M
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 60000
+        maxDataPoints: 1200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: sum
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 150
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: dp-webapi-so-ingress-noresponse-staging
+    title: Dialogporten WebApi SO Ingress No Response Staging
+    condition: C
+    for: 10m
+    keepFiringFor: 15m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Dialogporten
+      Severity: Critical
+      cloud_RoleName: dp-be-staging-cae.dp-be-staging-webapi-so-ca
+    annotations:
+      description: 'Container Apps ingress counted requests to dp-be-staging-webapi-so-ca (tt02) that never received a response (statusCodeCategory 0xx): the pod held them until the caller or the DIS edge gave up. It usually means a pod is running but cannot serve traffic. Remedy: restart the revision (dispatch-restart-apps, environment staging, app webapi-so); scaling down does not pick the dead pod. Azure Monitor returns no series when there are no 0xx, which Grafana treats as OK. To find the pod: same metric split by podName.'
+      summary: '{{ printf "%.0f" $values.B.Value }} requests to tt02 webapi-so got no response from a pod in the last 15 min (Container Apps ingress status 0xx).'
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod Critical
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 900
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Total
+          dimensionFilters:
+          - dimension: statusCodeCategory
+            filters:
+            - 0xx
+            operator: eq
+          metricName: Requests
+          metricNamespace: Microsoft.App/containerApps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-be-staging-rg
+            resourceName: dp-be-staging-webapi-so-ca
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: PT1M
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 60000
+        maxDataPoints: 1200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: sum
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 150
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: dp-adapter-queue-backlog-prod
+    title: Dialogporten Adapter Queue Backlog Prod
+    condition: C
+    for: 10m
+    keepFiringFor: 10m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      description: Mean of one-minute ActiveMessages maxima over 15 min (ending 2 min ago) for altinn.dialogportenadapter.webapi on altinn-notifications-prod-service-bus. The adapter consumes this queue and calls the SO API, so the queue grows when SO pods stop answering. It rises late, so treat it as a confirmation signal, not the first alarm. Check the Ingress No Response rules and webapi-so first. Dead-letters on this queue have a separate cause.
+      summary: Adapter queue altinn.dialogportenadapter.webapi averaged {{ printf "%.0f" $values.B.Value }} active messages over 15 min (threshold 50).
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1020
+        to: 120
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          dimensionFilters:
+          - dimension: EntityName
+            filters:
+            - altinn.dialogportenadapter.webapi
+            operator: eq
+          metricName: ActiveMessages
+          metricNamespace: Microsoft.ServiceBus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: altinnplatform-prod-rg
+            resourceName: altinn-notifications-prod-service-bus
+            subscription: 1ab2d164-1861-4ff8-be8c-069c3ee3b70a
+          timeGrain: PT1M
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 60000
+        maxDataPoints: 1200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 1ab2d164-1861-4ff8-be8c-069c3ee3b70a
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: mean
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 50
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: dp-adapter-dlq-prod
+    title: Dialogporten Adapter Servicebus Dead Letter Prod
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      MetricType: ServiceBusDeadletter
+      Product: Dialogporten
+    annotations:
+      Count: 'Count: {{ $values.B.Value }}'
+      SBNamespaceURL: https://portal.azure.com/#@ai-dev.no/resource/subscriptions/1ab2d164-1861-4ff8-be8c-069c3ee3b70a/resourceGroups/altinnplatform-prod-rg/providers/Microsoft.ServiceBus/namespaces/altinn-notifications-prod-service-bus/overview
+      __dashboardUid__: beb91wtxa8pa8a
+      __panelId__: '33'
+      description: Dead letters on the Dialogporten adapter's own entities in the shared altinn-notifications-prod-service-bus namespace. The EntityName filter 'sw altinn.dialogportenadapter' is unanchored, so it also matches the adapter's wolverine.retries and wolverine.response queues. Other entities in this namespace belong to Team Core. Messages on the webapi and history queues are SyncInstanceCommand re-sync instructions (the handler re-reads Storage and Dialogporten by instance id), so resending them once the cause is fixed is safe.
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters:
+            - altinn.dialogportenadapter
+            operator: sw
+          metricName: DeadletteredMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: altinnplatform-prod-rg
+            resourceName: altinn-notifications-prod-service-bus
+            subscription: 1ab2d164-1861-4ff8-be8c-069c3ee3b70a
+          timeGrain: PT1M
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 1ab2d164-1861-4ff8-be8c-069c3ee3b70a
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: max
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: dp-auth-metadata-fetch-failures-prod
+    title: Dialogporten Auth Metadata Fetch Failures Prod
+    condition: C
+    for: 10m
+    keepFiringFor: 15m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      description: Pods of {{ $labels.Service }} cannot fetch the OpenID well-known configuration from Maskinporten or ID-porten, and an affected pod can stop answering requests. Check the Ingress No Response rules for impact, then restart the revision. A short burst that stops on its own is exposure without impact. Window 10 min ending 2 min ago for ingestion lag; no rows means no failures and evaluates OK.
+      summary: '{{ $labels.Service }} logged {{ printf "%.0f" $values.A.Value }} Maskinporten/ID-porten metadata fetch failures (IDX20803/IDX20804) in 10 min.'
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 720
+        to: 120
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            traces
+            | where timestamp >= $__timeFrom() and timestamp < $__timeTo()
+            | where cloud_RoleName startswith "dp-be-prod-cae.dp-be-prod-"
+            | where message == "Exception occurred while processing message."
+            | where tostring(customDimensions["exception.message"]) has_any ("IDX20803", "IDX20804")
+            | summarize Failures=count() by Service=extract("dp-be-prod-(.+)-ca$", 1, cloud_RoleName)
+          resources:
+          - /subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.Insights/components/dp-be-prod-applicationInsights
+          resultFormat: table
+          timeColumn: timestamp
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 60000
+        maxDataPoints: 100
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 2
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: cee1e0n6mt2ioc
+    title: Dialogporten GraphQL CPU Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: Wh6Si5g4z
+      __panelId__: '67'
+      summary: GraphQL CPU {{ printf "%.0f" $values.B.Value }}% on pod {{ reReplaceAll "^.*-" "" $labels.podname }} (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: CpuPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-graphql-ca
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: ${ds}
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: eee1dohopj6dcd
+    title: Dialogporten GraphQL Memory Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: Wh6Si5g4z
+      __panelId__: '68'
+      summary: GraphQL memory {{ printf "%.0f" $values.B.Value }}% on pod {{ reReplaceAll "^.*-" "" $labels.podname }} (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: MemoryPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-graphql-ca
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: ${ds}
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: eejzm4unpr3lsf
+    title: Dialogporten Jobs Prod
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+      Severity: Critical
+    annotations:
+      summary: Container App Job(s) failing
+    notificationSettings:
+      receiver: Dialogporten Generic Prod + Critical
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          query: |-
+            ContainerAppSystemLogs_CL
+            | where JobName_s != ""
+            | where Reason_s == "Error" or Log_s contains "exit code: 1"
+            | summarize count() by JobName_s
+          resources:
+          - /subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.OperationalInsights/workspaces/dp-be-prod-insightsWorkspace
+          resultFormat: logs
+          timeColumn: TimeGenerated
+        azureMonitor:
+          allowedTimeGrainsMs: []
+          timeGrain: auto
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: efccigv1naqkga
+    title: Dialogporten Outbox Queue Size (MT) Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+      Severity: Critical
+    annotations:
+      __dashboardUid__: beb91wtxa8pa8a
+      __panelId__: '52'
+      summary: Outbox queue at {{ printf "%.0f" $values.B.Value }} messages (threshold 100000)
+    notificationSettings:
+      receiver: Dialogporten Generic Prod + Critical
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: Azure.ApplicationInsights
+          dimensionFilters: []
+          metricName: dialogporten.outbox.queue_size
+          metricNamespace: microsoft.insights/components
+          region: norwayeast
+          resources:
+          - metricNamespace: microsoft.insights/components
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-applicationInsights
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        instant: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        range: true
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 100000
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: aedqs1fnxjuv4f
+    title: Dialogporten Postgres CPU Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: dec85ioehih34b
+      __panelId__: '2'
+      summary: Postgres CPU {{ printf "%.0f" $values.B.Value }}% (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: cpu_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: microsoft.dbforpostgresql/flexibleservers
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-postgres2-adeqyizi6r4eu
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: cfwk2tkats5j4d
+    title: Dialogporten Postgres IOPS Saturation Prod
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+      pushover: 'true'
+      share: altinn-alerts-prod
+    annotations:
+      description: 'Both signals must breach: disk_iops_consumed_percentage >= 90% AND disk_queue_depth >= 100, averaged over 10 minutes. IOPS at 100% alone is NORMAL during autovacuum and deliberately does not alert; disk_queue_depth alone can spike spuriously on an idle disk. Runbook: portal -> Compute + storage -> IOPS (max 4 changes per 24h, online, no restart). Do NOT restart replicas for this - it does not help and adds cold caches. Ref: dialogporten#4334.'
+      summary: Postgres prod disk is saturated AND queueing (queue depth {{ $values.A.Value }}, IOPS >= 90%). Arbeidsflate/GraphQL latency is likely degrading. Consider scaling provisioned IOPS up in the portal (online, no restart).
+    notificationSettings:
+      receiver: Dialogporten Generic Prod + Altinn
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 900
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          mode: raw
+          query: |-
+            // Postgres disk saturation WITH request queueing (user-impacting).
+            // IOPS at 100% alone is NORMAL during autovacuum and must not alert.
+            // disk_queue_depth can spike spuriously on an idle disk, so BOTH signals are required.
+            let m = AzureMetrics
+                | where TimeGenerated > ago(10m)
+                | where ResourceId has "POSTGRES2"
+                | where MetricName in ("disk_iops_consumed_percentage", "disk_queue_depth")
+                | summarize v = avg(Average) by MetricName;
+            let iopsPct = round(coalesce(toscalar(m | where MetricName == "disk_iops_consumed_percentage" | project v), 0.0), 1);
+            let queueDepth = round(coalesce(toscalar(m | where MetricName == "disk_queue_depth" | project v), 0.0), 1);
+            print IopsPct = iopsPct, QueueDepth = queueDepth
+            | extend Value = iff(IopsPct >= 90.0 and QueueDepth >= 100.0, QueueDepth, 0.0)
+            | project Value, Environment = "prod", Resource = "postgres"
+          resources:
+          - /subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.OperationalInsights/workspaces/dp-be-prod-insightsWorkspace
+          resultFormat: logs
+          timeColumn: TimeGenerated
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: fedqsi2iaiigwc
+    title: Dialogporten Postgres Memory Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: dec85ioehih34b
+      __panelId__: '6'
+      summary: Postgres memory {{ printf "%.0f" $values.B.Value }}% (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: memory_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: microsoft.dbforpostgresql/flexibleservers
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-postgres2-adeqyizi6r4eu
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: efuxxrcnqx5hcb
+    title: Dialogporten Redis CPU Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: xDLNRKUWz
+      __panelId__: '9'
+      summary: Redis CPU {{ printf "%.0f" $values.B.Value }}% (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: percentProcessorTime
+          metricNamespace: microsoft.cache/redis
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Cache/Redis
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-redis-adeqyizi6r4eu
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: bfyeg1dhniadcf
+    title: Dialogporten Redis Memory Usage Prod
+    condition: C
+    for: 10m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      description: 'usedmemorypercentage, latest 1-minute maximum, above 85% for 10 minutes. Sustained growth toward the threshold means the distributed working set (PDP, party-resource and authorized-resources L2 caches) has outgrown the SKU: scale up (next Standard SKU with 4 vCPU is C5) or shrink the L2 working set. Scaling a Standard cache fails over and briefly raises latency; do it outside 04:00-14:00 UTC. Ref: dialogporten#4391.'
+      summary: Redis memory {{ printf "%.0f" $values.B.Value }}% of the Standard C3 (6 GB) cache (threshold 85%).
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: usedmemorypercentage
+          metricNamespace: microsoft.cache/redis
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Cache/Redis
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-redis-adeqyizi6r4eu
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: PT1M
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 60000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 85
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: efyeg1zcs6fi8f
+    title: Dialogporten Redis Server Load Prod
+    condition: C
+    for: 0s
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      description: 'Percentage of time the Redis server thread is busy (serverLoad, highest 1-minute value in the last 5 minutes); fires above 90 with no pending period. Signs of impact: FusionCache timeout and backplane warnings, and higher p95 on webapi-so, webapi-eu and graphql. Ref: dialogporten#4391.'
+      summary: Redis server load peaked at {{ printf "%.0f" $values.B.Value }}% in the last 5 minutes (threshold 90%).
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: serverLoad
+          metricNamespace: microsoft.cache/redis
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Cache/Redis
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-redis-adeqyizi6r4eu
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: PT1M
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 60000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: max
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: max
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 90
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: cee1e3b9381dsa
+    title: Dialogporten Service CPU Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: Wh6Si5g4z
+      __panelId__: '67'
+      summary: Service CPU {{ printf "%.0f" $values.B.Value }}% on pod {{ reReplaceAll "^.*-" "" $labels.podname }} (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: CpuPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-service
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: ${ds}
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: fee1drp3lfpj4e
+    title: Dialogporten Service Memory Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: Wh6Si5g4z
+      __panelId__: '68'
+      summary: Service memory {{ printf "%.0f" $values.B.Value }}% on pod {{ reReplaceAll "^.*-" "" $labels.podname }} (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: MemoryPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-service
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: ${ds}
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: cedqpesqwyjnkc
+    title: Dialogporten Servicebus Dead Letter Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      MetricType: ServiceBusDeadletter
+      Product: Dialogporten
+    annotations:
+      Count: 'Count: {{ $values.B.Value }}'
+      SBNamespaceURL: https://portal.azure.com/#@ai-dev.no/resource/subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.ServiceBus/namespaces/dp-be-prod-service-bus-adeqyizi6r4eu/overview
+      Total: 'Total: {{ $values.E.Value }}'
+      __dashboardUid__: beb91wtxa8pa8a
+      __panelId__: '33'
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: DeadletteredMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-service-bus-adeqyizi6r4eu
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: PT1M
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: max
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    - refId: D
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          metricName: DeadletteredMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-service-bus-adeqyizi6r4eu
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: PT1M
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: D
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: E
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - E
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: D
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: max
+        refId: E
+        type: reduce
+  - uid: fee1e6xcm4yyoe
+    title: Dialogporten WebAPI EU CPU Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: Wh6Si5g4z
+      __panelId__: '67'
+      summary: WebAPI EU CPU {{ printf "%.0f" $values.B.Value }}% on pod {{ reReplaceAll "^.*-" "" $labels.podname }} (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: CpuPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-webapi-eu-ca
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: ${ds}
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: dee1eaq0juj9cc
+    title: Dialogporten WebAPI SO CPU Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: Wh6Si5g4z
+      __panelId__: '67'
+      summary: WebAPI SO CPU {{ printf "%.0f" $values.B.Value }}% on pod {{ reReplaceAll "^.*-" "" $labels.podname }} (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: CpuPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-webapi-so-ca
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: ${ds}
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: dp-webapi-eu-ingress-noresponse-prod
+    title: Dialogporten WebApi EU Ingress No Response Prod
+    condition: C
+    for: 10m
+    keepFiringFor: 15m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+      Severity: Critical
+      cloud_RoleName: dp-be-prod-cae.dp-be-prod-webapi-eu-ca
+      share: altinn-alerts-prod
+    annotations:
+      description: 'Container Apps ingress counted requests to dp-be-prod-webapi-eu-ca that never received a response (statusCodeCategory 0xx). It usually means a pod is running but cannot serve traffic. Remedy: restart the revision (dispatch-restart-apps, app=webapi-eu); scaling down does not pick the dead pod. Azure Monitor returns no series when there are no 0xx, which Grafana treats as OK. To find the pod: same metric split by podName; ingress 0xx with near-zero 2xx marks the dead one.'
+      summary: '{{ printf "%.0f" $values.B.Value }} requests to webapi-eu got no response from a pod in the last 15 min (Container Apps ingress status 0xx).'
+    notificationSettings:
+      receiver: Dialogporten Generic Prod + Critical + Altinn
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 900
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Total
+          dimensionFilters:
+          - dimension: statusCodeCategory
+            filters:
+            - 0xx
+            operator: eq
+          metricName: Requests
+          metricNamespace: Microsoft.App/containerApps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-webapi-eu-ca
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: PT1M
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 60000
+        maxDataPoints: 1200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: sum
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 150
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: aee1duefcpog0a
+    title: Dialogporten WebApi EU Memory Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: Wh6Si5g4z
+      __panelId__: '68'
+      summary: WebAPI EU memory {{ printf "%.0f" $values.B.Value }}% on pod {{ reReplaceAll "^.*-" "" $labels.podname }} (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: MemoryPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-webapi-eu-ca
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: ${ds}
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: dp-webapi-so-ingress-noresponse-prod
+    title: Dialogporten WebApi SO Ingress No Response Prod
+    condition: C
+    for: 10m
+    keepFiringFor: 15m
+    noDataState: OK
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+      Severity: Critical
+      cloud_RoleName: dp-be-prod-cae.dp-be-prod-webapi-so-ca
+      share: altinn-alerts-prod
+    annotations:
+      description: 'Container Apps ingress counted requests to dp-be-prod-webapi-so-ca that never received a response (statusCodeCategory 0xx). It usually means a pod is running but cannot serve traffic. Remedy: restart the revision (dispatch-restart-apps, app=webapi-so); scaling down does not pick the dead pod. Azure Monitor returns no series when there are no 0xx, which Grafana treats as OK. To find the pod: same metric split by podName; ingress 0xx with near-zero 2xx marks the dead one.'
+      summary: '{{ printf "%.0f" $values.B.Value }} requests to webapi-so got no response from a pod in the last 15 min (Container Apps ingress status 0xx).'
+    notificationSettings:
+      receiver: Dialogporten Generic Prod + Critical + Altinn
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 900
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Total
+          dimensionFilters:
+          - dimension: statusCodeCategory
+            filters:
+            - 0xx
+            operator: eq
+          metricName: Requests
+          metricNamespace: Microsoft.App/containerApps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-webapi-so-ca
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: PT1M
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 60000
+        maxDataPoints: 1200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: sum
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 150
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: eee1dxg9wynlsb
+    title: Dialogporten WebApi SO Memory Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      __dashboardUid__: Wh6Si5g4z
+      __panelId__: '68'
+      summary: WebAPI SO memory {{ printf "%.0f" $values.B.Value }}% on pod {{ reReplaceAll "^.*-" "" $labels.podname }} (threshold 80%)
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: MemoryPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-webapi-so-ca
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: ${ds}
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: cg3dnxjnn3o5cd
+    title: Dialogporten Jumper Patching Overdue
+    condition: C
+    for: 0s
+    noDataState: NoData
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Product: Dialogporten
+    annotations:
+      description: Nightly Update Manager runs on this jumper are failing or not running, so security updates are not being installed. The latest run's error is in the VM's Updates history in the portal; the full text is in /var/log/azure/Microsoft.CPlat.Core.LinuxPatchExtension/*.core.log on the VM.
+      summary: '{{ $labels.vm }} has had no successful patch run for {{ if gt $values.A.Value 9000.0 }}30 days or more{{ else }}{{ $values.A.Value }} h{{ end }}; the nightly window normally keeps this under 25 h'
+    notificationSettings:
+      receiver: Dialogporten Slack Generic
+      repeat_interval: 1d
+    data:
+    - refId: A
+      queryType: Azure Resource Graph
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureResourceGraph:
+          query: |-
+            resources
+            | where type =~ "microsoft.compute/virtualmachines" and name endswith "-ssh-jumper"
+            | project vm = tolower(name)
+            | join kind=leftouter (
+                patchinstallationresources
+                | where type =~ "microsoft.compute/virtualmachines/patchinstallationresults"
+                | extend vm = tolower(tostring(split(id, "/")[8])), started = todatetime(properties.startDateTime), ok = tostring(properties.status) in~ ("Succeeded", "CompletedWithWarnings")
+                | summarize lastSuccess = maxif(started, ok) by vm
+              ) on vm
+            | project vm, hoursSinceSuccess = iff(isnull(lastSuccess), 9999, datetime_diff("hour", now(), lastSuccess))
+          resultFormat: table
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Resource Graph
+        refId: A
+        subscriptions:
+        - 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+        - e4926efc-0577-47b3-9c3d-757925630eca
+        - c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 30
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold

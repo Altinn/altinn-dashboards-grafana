@@ -1,11 +1,13 @@
-# Slack webhook is injected from the grafana-slack-webhooks Secret at reconcile time — never commit it.
+# Secure settings (webhook URLs, keys, tokens) are injected from Kubernetes Secrets at reconcile
+# time through valuesFrom. They are never in git or in the published artifact.
+---
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaContactPoint
 metadata:
-  name: dialogporten-slack-exceptions
+  name: dialogporten-availability-altinn
   namespace: grafana
 spec:
-  name: "Dialogporten Slack Exceptions"
+  name: Dialogporten Availability + Altinn
   instanceSelector:
     matchLabels:
       dashboards: external-grafana
@@ -14,11 +16,401 @@ spec:
     - type: slack
       disableResolveMessage: false
       settings:
-        title: '{{ template "default.title" . }}'
-        text: '{{ template "default.message" . }}'
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
       valuesFrom:
         - targetPath: url
           valueFrom:
             secretKeyRef:
-              name: grafana-slack-webhooks
-              key: dialogporten
+              name: grafana-dialogporten-alerting
+              key: slack-nonprod
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-altinn-alerts-prod
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: dialogporten-availability-prod-altinn
+  namespace: grafana
+spec:
+  name: Dialogporten Availability Prod + Altinn
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-prod
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-altinn-alerts-prod
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: dialogporten-availability-prod-critical-altinn-critical-vakttelefon
+  namespace: grafana
+spec:
+  name: Dialogporten Availability Prod + Critical + Altinn Critical + Vakttelefon
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-prod
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-prod-critical
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-altinn-alerts-prod-critical
+    - type: opsgenie
+      disableResolveMessage: false
+      settings:
+        apiUrl: https://api.eu.opsgenie.com/v2/alerts
+        autoClose: true
+        description: 'Check #altinn-alerts-prod-critical in Slack for details'
+        message: '{{ .CommonLabels.Product }}: {{ .CommonLabels.alertname }}'
+        overridePriority: true
+        sendTagsAs: details
+      valuesFrom:
+        - targetPath: apiKey
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: opsgenie-api-key
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: dialogporten-generic-prod-altinn
+  namespace: grafana
+spec:
+  name: Dialogporten Generic Prod + Altinn
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-prod
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-altinn-alerts-prod
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: dialogporten-generic-prod-critical
+  namespace: grafana
+spec:
+  name: Dialogporten Generic Prod + Critical
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-prod
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-prod-critical
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: dialogporten-generic-prod-critical-altinn
+  namespace: grafana
+spec:
+  name: Dialogporten Generic Prod + Critical + Altinn
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-prod
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-altinn-alerts-prod
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-prod-critical
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: dialogporten-slack-availability
+  namespace: grafana
+spec:
+  name: Dialogporten Slack Availability
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-nonprod
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: dialogporten-slack-exceptions
+  namespace: grafana
+spec:
+  name: Dialogporten Slack Exceptions
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+    - type: slack
+      disableResolveMessage: true
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        recipient: dialogporten-alerts
+        text: '{{ template "dialogporten.slack.exceptions.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+        username: Dialogporten Exceptions
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-nonprod
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: dialogporten-slack-exceptions-prod
+  namespace: grafana
+spec:
+  name: Dialogporten Slack Exceptions prod
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+    - type: slack
+      disableResolveMessage: true
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.exceptions.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+        username: Dialogporten Exceptions
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-prod
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: dialogporten-slack-generic
+  namespace: grafana
+spec:
+  name: Dialogporten Slack Generic
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-nonprod
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: dialogporten-slack-generic-prod
+  namespace: grafana
+spec:
+  name: Dialogporten Slack Generic Prod
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-prod
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: dialogporten-slack-generic-prod-critical
+  namespace: grafana
+spec:
+  name: Dialogporten Slack Generic Prod Critical
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+    - type: slack
+      disableResolveMessage: false
+      settings:
+        footer: '{{ template "dialogporten.slack.footer" . }}'
+        text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+        title: '{{ template "dialogporten.slack.notitle" . }}'
+      valuesFrom:
+        - targetPath: url
+          valueFrom:
+            secretKeyRef:
+              name: grafana-dialogporten-alerting
+              key: slack-prod-critical
