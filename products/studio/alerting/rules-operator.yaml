@@ -27,13 +27,10 @@ spec:
       annotations:
         summary: 'The operator for {{ index $labels "altinn.service_owner" }} has not listed its Key Vault in {{ $labels.Env }} for 30 minutes'
         description: >-
-          Every refresh of the vault's app secrets failed in the last 30 minutes. v9 apps keep their Secrets, and a new
-          app gets one from the last listing, but changes in the vault do not reach the apps, and after a change of the
-          vault credential a new app's pods wait. The operator dashboard's failed runs give the refresh's error.type
-          (controller appsecretsync_vault), which docs/maintenance.md in the runtime operator explains: credential_* is
-          the cluster's altinn-appsettings-secret, the others the service owner's vault or Azure.
+          Changes to the service owner's app secrets don't reach v9 apps, and new apps get the secrets from the last
+          listing. The operator dashboard's failed runs give the error.
         resolution: >-
-          A refresh listed the vault in the last 30 minutes.
+          The operator listed the Key Vault again.
         __dashboardUid__: altinn-studio-operator
         __panelId__: "14"
       notificationSettings:
@@ -112,15 +109,12 @@ spec:
         Product: Studio
         Severity: Critical
       annotations:
-        summary: 'The operator for {{ index $labels "altinn.service_owner" }} could not write a v9 app''s secrets in {{ $labels.Env }}: {{ index $labels "error.type" }}'
+        summary: 'The operator for {{ index $labels "altinn.service_owner" }} could not write a v9 app''s secrets in {{ $labels.Env }}'
         description: >-
-          A run of the controller appsecretsync failed in the last 15 minutes, so a v9 app's Secret of app secrets was
-          not written, and the pods of a new deploy of that app wait for it. app_release_deployment_unreadable and
-          no_app_secrets_file come from the app's HelmRelease, often an operator older than the deploy; write_secret is
-          the API server refusing the Secret, such as one over 1 MiB. The operator dashboard's failures by controller,
-          error type and object name the app.
+          The app's pods wait for its secrets, so a new deploy of the app doesn't start. The operator dashboard names
+          the app.
         resolution: >-
-          No run of the controller appsecretsync failed in the last 15 minutes.
+          No write of a v9 app's secrets failed in the last 15 minutes.
         __dashboardUid__: altinn-studio-operator
         __panelId__: "27"
       notificationSettings:
@@ -195,13 +189,10 @@ spec:
       annotations:
         summary: '{{ if eq $values.A.Value 3.0 }}No operator reports in {{ $labels.Env }}{{ else }}The operator for {{ index $labels "altinn.service_owner" }} is not running in {{ $labels.Env }}{{ end }}'
         description: >-
-          {{ if eq $values.A.Value 3.0 }}No operator in the environment has sent telemetry for over 10 minutes, so its
-          telemetry most likely stopped. This alert stands in for one per service
-          owner.{{ else if eq $values.A.Value 2.0 }}No operator process of this service owner has sent telemetry for
-          over 10 minutes: the cluster is down, the operator's pods are down, or its telemetry stopped. A removed
-          cluster stops this alert after 24 hours.{{ else }}The operator's processes report, but none of them is the
-          elected leader, so no controller runs.{{ end }} Until it runs again, no Maskinporten client is created,
-          rotated or deleted, no app secret or Key Vault secret is synced, and the operator's other alerts stay quiet.
+          {{ if eq $values.A.Value 3.0 }}No operator in the environment reports, most likely because its telemetry
+          stopped.{{ else if eq $values.A.Value 2.0 }}The operator has stopped reporting: the cluster or the operator is
+          down, or its telemetry stopped.{{ else }}The operator runs but has no leader, so it does nothing.{{ end }}
+          Meanwhile Maskinporten clients and secrets are not kept up to date, and the other operator alerts can't fire.
         resolution: >-
           The operator reports again and has a leader.
         __dashboardUid__: altinn-studio-operator
@@ -293,14 +284,11 @@ spec:
       annotations:
         summary: 'Maskinporten clients not ready for {{ index $labels "altinn.service_owner" }} in {{ $labels.Env }}: {{ $values.A.Value }}'
         description: >-
-          The last reconcile of these MaskinportenClients failed, and the retries have failed for 30 minutes. A client
-          deleted in Maskinporten's self-service portal leaves its app without tokens now. Other failures stop the
-          client's key rotation: keys rotate after 23 days and expire after 30, so the app loses its tokens when its key
-          expires. The operator dashboard's failures by controller, error type and object name the apps (controller
-          maskinporten), and each client's Ready condition has the error. docs/maintenance.md in the runtime operator
-          says how to recover a deleted client.
+          Their apps lose access to Maskinporten: at once if the client was deleted in Maskinporten, otherwise when its
+          key expires. The operator dashboard names the apps. The runtime operator's maintenance guide says how to
+          recover a deleted client.
         resolution: >-
-          Every MaskinportenClient of this service owner is ready or has not been reconciled yet.
+          No Maskinporten client of this service owner is failing.
         __dashboardUid__: altinn-studio-operator
         __panelId__: "27"
       notificationSettings:
@@ -377,16 +365,11 @@ spec:
       annotations:
         summary: 'Service owners whose operator cannot get a Maskinporten token in {{ $labels.Env }}: {{ $values.A.Value }}'
         description: >-
-          For 30 minutes these operators made at least 5 failed requests to Maskinporten's token endpoint and none that
-          succeeded. Without a token the operator cannot create, rotate or delete any Maskinporten client, so new apps
-          get no client and apps lose their tokens when their keys expire, 7 days after rotation was due. Every cluster
-          in an environment signs in with the same client, altinn_apps_supplier_client, from the environment's Key
-          Vault, mpo-prod-kv or mpo-tt02-kv. Many service owners at once point to that credential, expired or changed,
-          or to a Maskinporten outage. docs/maintenance.md in the runtime operator says how to renew the credential. One
-          service owner alone points to its cluster's network. The operator dashboard's failed external calls show the
-          status codes per service owner.
+          The operator can't create or rotate Maskinporten clients, so apps lose access as their keys expire. Many
+          service owners at once point to the operator's own Maskinporten credential, which the runtime operator's
+          maintenance guide says how to renew, or to a Maskinporten outage. One alone points to that cluster's network.
         resolution: >-
-          Every operator that called Maskinporten's token endpoint in the last 30 minutes got a token.
+          The operators get Maskinporten tokens again.
         __dashboardUid__: altinn-studio-operator
         __panelId__: "21"
       notificationSettings:
@@ -472,15 +455,12 @@ spec:
         Product: Studio
         Severity: Warning
       annotations:
-        summary: 'The nightly restarts after Maskinporten key rotation have not succeeded for {{ index $labels "altinn.service_owner" }} in {{ $labels.Env }} for a day'
+        summary: 'The nightly restarts after Maskinporten key rotation failed for {{ index $labels "altinn.service_owner" }} in {{ $labels.Env }}'
         description: >-
-          The run at 02:00 UTC that restarts apps after their Maskinporten key rotated failed, or did not run, in the
-          last 25 hours. Apps on app-lib before v8.12.5 read the key only at startup, so they keep signing with the old
-          key, which expires 7 days after the rotation. Newer apps reload the key themselves. The operator dashboard's
-          failures by controller, error type and object give the error (controller maskinporten_rotation_rollout), and
-          the run's ERROR logs name the apps.
+          Apps on app-lib before v8.12.5 keep their old Maskinporten key, which expires 7 days after the rotation. The
+          operator dashboard gives the error.
         resolution: >-
-          A nightly run succeeded in the last 25 hours.
+          The nightly restarts succeeded.
         __dashboardUid__: altinn-studio-operator
         __panelId__: "14"
       notificationSettings:
@@ -561,13 +541,10 @@ spec:
       annotations:
         summary: 'The operator for {{ index $labels "altinn.service_owner" }} has not synced its Key Vault secrets in {{ $labels.Env }} for 30 minutes'
         description: >-
-          Every sync of the cluster's secrets from Key Vault failed in the last 30 minutes. The Secrets in the cluster
-          keep their last values, so nothing breaks until a secret changes in Key Vault. Then the pdf3 relay keeps the
-          old API key and its PDFs fail, the runtime gateway keeps the old Maskinporten client for Designer, and the
-          telemetry collectors keep the old ingest token and Azure Monitor connection string. The operator's failed runs
-          (controller azurekeyvaultsync) link to traces that name the secret.
+          Nothing breaks until a secret changes in Key Vault. Then the cluster keeps the old value, and PDFs fail if it
+          was the pdf3 API key. The operator dashboard gives the error.
         resolution: >-
-          A sync succeeded in the last 30 minutes.
+          The operator synced its Key Vault secrets again.
         __dashboardUid__: altinn-studio-operator
         __panelId__: "14"
       notificationSettings:
