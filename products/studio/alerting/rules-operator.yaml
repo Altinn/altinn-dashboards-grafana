@@ -10,34 +10,33 @@ spec:
     matchLabels:
       dashboards: external-grafana
   interval: 1m
+  # Each rule covers prod and tt02, and takes Env from the data.
   rules:
-    - uid: studio-operator-app-secrets-vault-prod
-      title: App secrets vault not listed Prod
+    - uid: studio-operator-app-secrets-vault
+      title: App secrets vault not listed
       condition: C
       # Six refreshes in a row at the 5-minute poll interval failed, so the window is the pending period.
       for: 0s
-      # No refresh at all is the operator not running, which the operator dashboard shows.
+      # No refresh at all is the operator not running, which studio-operator-not-reporting reports.
       noDataState: OK
       execErrState: Error
       labels:
         AlertType: Operator
-        Env: Prod
         Product: Studio
         Severity: Critical
       annotations:
-        summary: 'The operator for {{ index $labels "altinn.service_owner" }} has not listed its Key Vault in Prod for 30 minutes'
+        summary: 'The operator for {{ index $labels "altinn.service_owner" }} has not listed its Key Vault in {{ $labels.Env }} for 30 minutes'
         description: >-
-          Every refresh of the vault's app secrets failed in the last 30 minutes. v9 apps keep their Secrets, and a
-          new app gets one from the last listing, but changes in the vault do not reach the apps, and after a change
-          of the vault credential a new app's pods wait. The operator dashboard's failed runs give the refresh's
-          error.type (controller appsecretsync_vault), which docs/maintenance.md in the runtime operator explains:
-          credential_* is the cluster's altinn-appsettings-secret, the others the service owner's vault or Azure.
+          Changes to the service owner's app secrets don't reach v9 apps, and new apps get the secrets from the last
+          listing. The operator dashboard's failed runs give the error.
         resolution: >-
-          A refresh listed the vault in the last 30 minutes.
+          The operator listed the Key Vault again.
         __dashboardUid__: altinn-studio-operator
         __panelId__: "14"
       notificationSettings:
         receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
         # One message when it fires and one when it clears tell the whole story.
         repeat_interval: 24h
       data:
@@ -53,12 +52,18 @@ spec:
             editorMode: code
             # The stalled-syncs panel's test for this sync, per service owner.
             expr: >-
-              (
-                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "service.name"="operator", "deployment.environment.name"="prod"}[30m])) > 0
-              )
-              unless on ("altinn.service_owner")
-              (
-                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "error.type"="", "service.name"="operator", "deployment.environment.name"="prod"}[30m])) > 0
+              label_map(
+                label_move(
+                  (
+                    sum by ("deployment.environment.name", "altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[30m])) > 0
+                  )
+                  unless on ("deployment.environment.name", "altinn.service_owner")
+                  (
+                    sum by ("deployment.environment.name", "altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "error.type"="", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[30m])) > 0
+                  ),
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
               )
             instant: true
             range: false
@@ -91,33 +96,525 @@ spec:
             maxDataPoints: 43200
             refId: C
             type: threshold
-    - uid: studio-operator-app-secrets-vault-tt02
-      title: App secrets vault not listed TT02
+    - uid: studio-operator-app-secrets-write
+      title: App secrets not written
       condition: C
-      # Six refreshes in a row at the 5-minute poll interval failed, so the window is the pending period.
+      # A release the operator cannot read fails once, so do not add a pending period.
       for: 0s
-      # No refresh at all is the operator not running, which the operator dashboard shows.
+      # No run at all is the operator not running, which studio-operator-not-reporting reports.
       noDataState: OK
       execErrState: Error
       labels:
         AlertType: Operator
-        Env: TT02
         Product: Studio
         Severity: Critical
       annotations:
-        summary: 'The operator for {{ index $labels "altinn.service_owner" }} has not listed its Key Vault in TT02 for 30 minutes'
+        summary: 'The operator for {{ index $labels "altinn.service_owner" }} could not write a v9 app''s secrets in {{ $labels.Env }}'
         description: >-
-          Every refresh of the vault's app secrets failed in the last 30 minutes. v9 apps keep their Secrets, and a
-          new app gets one from the last listing, but changes in the vault do not reach the apps, and after a change
-          of the vault credential a new app's pods wait. The operator dashboard's failed runs give the refresh's
-          error.type (controller appsecretsync_vault), which docs/maintenance.md in the runtime operator explains:
-          credential_* is the cluster's altinn-appsettings-secret, the others the service owner's vault or Azure.
+          The app's pods wait for its secrets, so a new deploy of the app doesn't start. The operator dashboard names
+          the app.
         resolution: >-
-          A refresh listed the vault in the last 30 minutes.
+          No write of a v9 app's secrets failed in the last 15 minutes.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "27"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 900
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # Failed runs per service owner and error type.
+            expr: >-
+              label_map(
+                label_move(
+                  sum by ("deployment.environment.name", "altinn.service_owner", "error.type") (
+                    increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync", "error.type"!="", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[15m])
+                  ),
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 900
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-operator-not-reporting
+      title: Operator not reporting
+      condition: C
+      # Long enough for a rollout or a restart.
+      for: 10m
+      # No data means no operator reported in the last day: nothing to report.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The operator for {{ index $labels "altinn.service_owner" }} has not reported in {{ $labels.Env }} for 10 minutes'
+        description: >-
+          The cluster or the operator is down, or the operator's telemetry stopped. Meanwhile Maskinporten clients and
+          secrets are not kept up to date, and the other operator alerts can't fire. A removed cluster stops this alert
+          after a day.
+        resolution: >-
+          The operator reports again.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "2"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # Service owners whose operator reported in the last day, but not in the last 2 minutes.
+            expr: >-
+              label_map(
+                label_move(
+                  group by ("deployment.environment.name", "altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[24h]))
+                  unless
+                  group by ("deployment.environment.name", "altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[2m])),
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-operator-no-leader
+      title: Operator has no leader
+      condition: C
+      # Long enough for a rollout or a restart, which elects a new leader within a minute.
+      for: 10m
+      # No data is the operator not reporting, which studio-operator-not-reporting reports.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The operator for {{ index $labels "altinn.service_owner" }} has no leader in {{ $labels.Env }}'
+        description: >-
+          The operator runs but does nothing. Meanwhile Maskinporten clients and secrets are not kept up to date, and
+          the other operator alerts can't fire.
+        resolution: >-
+          The operator has a leader again.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "3"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # 1 for service owners where no operator process is the elected leader, else 0.
+            expr: >-
+              label_map(
+                label_move(
+                  max by ("deployment.environment.name", "altinn.service_owner") (last_over_time({"altinn.operator.leader", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[2m])) == bool 0,
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-maskinporten-not-ready
+      title: Maskinporten clients not ready
+      condition: C
+      # A failed reconcile is retried within about 20 minutes, so a passing error clears before this fires.
+      for: 30m
+      # No gauge at all is the operator not running, which studio-operator-not-reporting reports.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'Maskinporten clients not ready for {{ index $labels "altinn.service_owner" }} in {{ $labels.Env }}: {{ $values.A.Value }}'
+        description: >-
+          Their apps lose access to Maskinporten: at once if the client was deleted in Maskinporten, otherwise when its
+          key expires. The operator dashboard names the apps. The runtime operator's maintenance guide says how to
+          recover a deleted client.
+        resolution: >-
+          No Maskinporten client of this service owner is failing.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "27"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # The leader's count of clients whose Ready condition is false.
+            expr: >-
+              label_map(
+                label_move(
+                  max by ("deployment.environment.name", "altinn.service_owner") (
+                    last_over_time({"altinn.operator.maskinporten.clients", "altinn.operator.maskinporten.client.state"="not_ready", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[5m])
+                  ),
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-maskinporten-token
+      title: Operator cannot get Maskinporten tokens
+      condition: C
+      # The 30-minute window with no success is the pending period.
+      for: 0s
+      # No calls to Maskinporten is no failure: operators call it only when they reconcile a client.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'Service owners whose operator cannot get a Maskinporten token in {{ $labels.Env }}: {{ $values.A.Value }}'
+        description: >-
+          The operator can't create or rotate Maskinporten clients, so apps lose access as their keys expire. Many
+          service owners at once point to the operator's own Maskinporten credential, which the runtime operator's
+          maintenance guide says how to renew, or to a Maskinporten outage. One alone points to that cluster's network.
+        resolution: >-
+          The operators get Maskinporten tokens again.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "21"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 1800
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # Per environment, the service owners whose operator's requests to the token endpoint all failed:
+            # 4xx or 5xx, or no response. A failed reconcile retries with backoff, so a lasting failure makes
+            # many requests.
+            expr: >-
+              label_map(
+                label_move(
+                  count by ("deployment.environment.name") (
+                    (
+                      sum by ("deployment.environment.name", "altinn.service_owner") (
+                        increase_pure({"http.client.request.duration_count", "service.name"="operator", "deployment.environment.name"=~"prod|tt02", "server.address"=~"maskinporten.no|test.maskinporten.no", "http.response.status_code"=~"[45].."}[30m])
+                        or increase_pure({"http.client.request.duration_count", "service.name"="operator", "deployment.environment.name"=~"prod|tt02", "server.address"=~"maskinporten.no|test.maskinporten.no", "error.type"!="", "http.response.status_code"=""}[30m])
+                      ) >= 5
+                    )
+                    unless on ("deployment.environment.name", "altinn.service_owner")
+                    (
+                      sum by ("deployment.environment.name", "altinn.service_owner") (increase_pure({"http.client.request.duration_count", "service.name"="operator", "deployment.environment.name"=~"prod|tt02", "server.address"=~"maskinporten.no|test.maskinporten.no", "http.response.status_code"=~"2.."}[30m])) > 0
+                    )
+                  ),
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 1800
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-maskinporten-rollout
+      title: Maskinporten key restarts not done
+      condition: C
+      # The run is nightly, so the 25-hour window is the pending period.
+      for: 0s
+      # No run in 7 days is the operator not running, which studio-operator-not-reporting reports.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Product: Studio
+        Severity: Warning
+      annotations:
+        summary: 'The nightly restarts after Maskinporten key rotation failed for {{ index $labels "altinn.service_owner" }} in {{ $labels.Env }}'
+        description: >-
+          Apps on app-lib before v8.12.5 keep their old Maskinporten key, which expires 7 days after the rotation. The
+          operator dashboard gives the error.
+        resolution: >-
+          The nightly restarts succeeded.
         __dashboardUid__: altinn-studio-operator
         __panelId__: "14"
       notificationSettings:
         receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # The stalled-syncs panel's test for this run, per service owner.
+            expr: >-
+              label_map(
+                label_move(
+                  (
+                    sum by ("deployment.environment.name", "altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="maskinporten_rotation_rollout", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[7d])) > 0
+                  )
+                  unless on ("deployment.environment.name", "altinn.service_owner")
+                  (
+                    sum by ("deployment.environment.name", "altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="maskinporten_rotation_rollout", "error.type"="", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[25h])) > 0
+                  ),
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-operator-keyvault-sync
+      title: Operator Key Vault sync stalled
+      condition: C
+      # Six syncs in a row at the 5-minute poll interval failed, so the window is the pending period.
+      for: 0s
+      # No sync at all is the operator not running, which studio-operator-not-reporting reports.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Product: Studio
+        Severity: Warning
+      annotations:
+        summary: 'The operator for {{ index $labels "altinn.service_owner" }} has not synced its Key Vault secrets in {{ $labels.Env }} for 30 minutes'
+        description: >-
+          Nothing breaks until a secret changes in Key Vault. Then the cluster keeps the old value, and PDFs fail if it
+          was the pdf3 API key. The operator dashboard gives the error.
+        resolution: >-
+          The operator synced its Key Vault secrets again.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "14"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
         # One message when it fires and one when it clears tell the whole story.
         repeat_interval: 24h
       data:
@@ -133,12 +630,18 @@ spec:
             editorMode: code
             # The stalled-syncs panel's test for this sync, per service owner.
             expr: >-
-              (
-                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "service.name"="operator", "deployment.environment.name"="tt02"}[30m])) > 0
-              )
-              unless on ("altinn.service_owner")
-              (
-                sum by ("altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync_vault", "error.type"="", "service.name"="operator", "deployment.environment.name"="tt02"}[30m])) > 0
+              label_map(
+                label_move(
+                  (
+                    sum by ("deployment.environment.name", "altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="azurekeyvaultsync", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[30m])) > 0
+                  )
+                  unless on ("deployment.environment.name", "altinn.service_owner")
+                  (
+                    sum by ("deployment.environment.name", "altinn.service_owner") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="azurekeyvaultsync", "error.type"="", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[30m])) > 0
+                  ),
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
               )
             instant: true
             range: false
@@ -148,146 +651,6 @@ spec:
         - refId: C
           relativeTimeRange:
             from: 1800
-            to: 0
-          datasourceUid: __expr__
-          model:
-            conditions:
-              - evaluator:
-                  params: [0]
-                  type: gt
-                operator:
-                  type: and
-                query:
-                  params: [C]
-                reducer:
-                  params: []
-                  type: last
-                type: query
-            datasource:
-              type: __expr__
-              uid: __expr__
-            expression: A
-            intervalMs: 1000
-            maxDataPoints: 43200
-            refId: C
-            type: threshold
-    - uid: studio-operator-app-secrets-write-prod
-      title: App secrets not written Prod
-      condition: C
-      # A release the operator cannot read fails once, so do not add a pending period.
-      for: 0s
-      noDataState: OK
-      execErrState: Error
-      labels:
-        AlertType: Operator
-        Env: Prod
-        Product: Studio
-        Severity: Critical
-      annotations:
-        summary: 'The operator for {{ index $labels "altinn.service_owner" }} could not write a v9 app''s secrets in Prod: {{ index $labels "error.type" }}'
-        description: >-
-          A run of the controller appsecretsync failed in the last 15 minutes, so a v9 app's Secret of app secrets
-          was not written, and the pods of a new deploy of that app wait for it.
-          app_release_deployment_unreadable and no_app_secrets_file come from the app's HelmRelease, often an
-          operator older than the deploy; write_secret is the API server refusing the Secret, such as one over
-          1 MiB. The operator dashboard's failures by controller, error type and object name the app.
-        resolution: >-
-          No run of the controller appsecretsync failed in the last 15 minutes.
-        __dashboardUid__: altinn-studio-operator
-        __panelId__: "27"
-      notificationSettings:
-        receiver: Studio Slack Critical
-      data:
-        - refId: A
-          relativeTimeRange:
-            from: 900
-            to: 0
-          datasourceUid: altinn-studio-metrics
-          model:
-            datasource:
-              type: prometheus
-              uid: altinn-studio-metrics
-            editorMode: code
-            expr: >-
-              sum by ("altinn.service_owner", "error.type") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync", "error.type"!="", "service.name"="operator", "deployment.environment.name"="prod"}[15m]))
-            instant: true
-            range: false
-            intervalMs: 1000
-            maxDataPoints: 43200
-            refId: A
-        - refId: C
-          relativeTimeRange:
-            from: 900
-            to: 0
-          datasourceUid: __expr__
-          model:
-            conditions:
-              - evaluator:
-                  params: [0]
-                  type: gt
-                operator:
-                  type: and
-                query:
-                  params: [C]
-                reducer:
-                  params: []
-                  type: last
-                type: query
-            datasource:
-              type: __expr__
-              uid: __expr__
-            expression: A
-            intervalMs: 1000
-            maxDataPoints: 43200
-            refId: C
-            type: threshold
-    - uid: studio-operator-app-secrets-write-tt02
-      title: App secrets not written TT02
-      condition: C
-      # A release the operator cannot read fails once, so do not add a pending period.
-      for: 0s
-      noDataState: OK
-      execErrState: Error
-      labels:
-        AlertType: Operator
-        Env: TT02
-        Product: Studio
-        Severity: Critical
-      annotations:
-        summary: 'The operator for {{ index $labels "altinn.service_owner" }} could not write a v9 app''s secrets in TT02: {{ index $labels "error.type" }}'
-        description: >-
-          A run of the controller appsecretsync failed in the last 15 minutes, so a v9 app's Secret of app secrets
-          was not written, and the pods of a new deploy of that app wait for it.
-          app_release_deployment_unreadable and no_app_secrets_file come from the app's HelmRelease, often an
-          operator older than the deploy; write_secret is the API server refusing the Secret, such as one over
-          1 MiB. The operator dashboard's failures by controller, error type and object name the app.
-        resolution: >-
-          No run of the controller appsecretsync failed in the last 15 minutes.
-        __dashboardUid__: altinn-studio-operator
-        __panelId__: "27"
-      notificationSettings:
-        receiver: Studio Slack Critical
-      data:
-        - refId: A
-          relativeTimeRange:
-            from: 900
-            to: 0
-          datasourceUid: altinn-studio-metrics
-          model:
-            datasource:
-              type: prometheus
-              uid: altinn-studio-metrics
-            editorMode: code
-            expr: >-
-              sum by ("altinn.service_owner", "error.type") (increase_pure({"altinn.operator.run.duration_count", "altinn.operator.controller"="appsecretsync", "error.type"!="", "service.name"="operator", "deployment.environment.name"="tt02"}[15m]))
-            instant: true
-            range: false
-            intervalMs: 1000
-            maxDataPoints: 43200
-            refId: A
-        - refId: C
-          relativeTimeRange:
-            from: 900
             to: 0
           datasourceUid: __expr__
           model:
