@@ -17,7 +17,7 @@ spec:
       condition: C
       # Six refreshes in a row at the 5-minute poll interval failed, so the window is the pending period.
       for: 0s
-      # No refresh at all is the operator not running, which studio-operator-not-reporting reports.
+      # No refresh at all is the operator not running, which studio-workload-not-reporting reports.
       noDataState: OK
       execErrState: Error
       labels:
@@ -101,7 +101,7 @@ spec:
       condition: C
       # A release the operator cannot read fails once, so do not add a pending period.
       for: 0s
-      # No run at all is the operator not running, which studio-operator-not-reporting reports.
+      # No run at all is the operator not running, which studio-workload-not-reporting reports.
       noDataState: OK
       execErrState: Error
       labels:
@@ -174,93 +174,12 @@ spec:
             maxDataPoints: 43200
             refId: C
             type: threshold
-    - uid: studio-operator-not-reporting
-      title: Operator not reporting
-      condition: C
-      # Long enough for a rollout or a restart.
-      for: 10m
-      # No data means no operator reported in the last day: nothing to report.
-      noDataState: OK
-      execErrState: Error
-      labels:
-        AlertType: Operator
-        Product: Studio
-        Severity: Critical
-      annotations:
-        summary: 'The operator for {{ index $labels "altinn.service_owner" }} has not reported in {{ $labels.Env }} for 10 minutes'
-        description: >-
-          The cluster or the operator is down, or the operator's telemetry stopped. Meanwhile Maskinporten clients and
-          secrets are not kept up to date, and the other operator alerts can't fire. A removed cluster stops this alert
-          after a day.
-        resolution: >-
-          The operator reports again.
-        __dashboardUid__: altinn-studio-operator
-        __panelId__: "2"
-      notificationSettings:
-        receiver: Studio Slack Critical
-        # One message per environment, so the title names it.
-        group_by: [alertname, grafana_folder, Env]
-        # One message when it fires and one when it clears tell the whole story.
-        repeat_interval: 24h
-      data:
-        - refId: A
-          relativeTimeRange:
-            from: 600
-            to: 0
-          datasourceUid: altinn-studio-metrics
-          model:
-            datasource:
-              type: prometheus
-              uid: altinn-studio-metrics
-            editorMode: code
-            # Service owners whose operator reported in the last day, but not in the last 2 minutes.
-            expr: >-
-              label_map(
-                label_move(
-                  group by ("deployment.environment.name", "altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[24h]))
-                  unless
-                  group by ("deployment.environment.name", "altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[2m])),
-                  "deployment.environment.name", "Env"
-                ),
-                "Env", "prod", "Prod", "tt02", "TT02"
-              )
-            instant: true
-            range: false
-            intervalMs: 1000
-            maxDataPoints: 43200
-            refId: A
-        - refId: C
-          relativeTimeRange:
-            from: 600
-            to: 0
-          datasourceUid: __expr__
-          model:
-            conditions:
-              - evaluator:
-                  params: [0]
-                  type: gt
-                operator:
-                  type: and
-                query:
-                  params: [C]
-                reducer:
-                  params: []
-                  type: last
-                type: query
-            datasource:
-              type: __expr__
-              uid: __expr__
-            expression: A
-            intervalMs: 1000
-            maxDataPoints: 43200
-            refId: C
-            type: threshold
     - uid: studio-operator-no-leader
       title: Operator has no leader
       condition: C
       # Long enough for a rollout or a restart, which elects a new leader within a minute.
       for: 10m
-      # No data is the operator not reporting, which studio-operator-not-reporting reports.
+      # No data is the operator not reporting, which studio-workload-not-reporting reports.
       noDataState: OK
       execErrState: Error
       labels:
@@ -338,7 +257,7 @@ spec:
       condition: C
       # A failed reconcile is retried within about 20 minutes, so a passing error clears before this fires.
       for: 30m
-      # No gauge at all is the operator not running, which studio-operator-not-reporting reports.
+      # No gauge at all is the operator not running, which studio-workload-not-reporting reports.
       noDataState: OK
       execErrState: Error
       labels:
@@ -511,7 +430,7 @@ spec:
       condition: C
       # The run is nightly, so the 25-hour window is the pending period.
       for: 0s
-      # No run in 7 days is the operator not running, which studio-operator-not-reporting reports.
+      # No run in 7 days is the operator not running, which studio-workload-not-reporting reports.
       noDataState: OK
       execErrState: Error
       labels:
@@ -595,7 +514,7 @@ spec:
       condition: C
       # Six syncs in a row at the 5-minute poll interval failed, so the window is the pending period.
       for: 0s
-      # No sync at all is the operator not running, which studio-operator-not-reporting reports.
+      # No sync at all is the operator not running, which studio-workload-not-reporting reports.
       noDataState: OK
       execErrState: Error
       labels:
