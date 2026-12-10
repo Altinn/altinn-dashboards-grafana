@@ -1,5 +1,5 @@
 # Do not change a uid: a new uid creates a second rule, and the old one is deleted with the group.
-# 40 of 40 rules are paused. A paused rule is evaluated on the old company Grafana
+# 41 of 41 rules are paused. A paused rule is evaluated on the old company Grafana
 # instance and regenerated from it, so it is edited there. Setting isPaused to false moves the rule
 # here, and from then on it is edited in this file.
 ---
@@ -2584,6 +2584,82 @@ spec:
         maxDataPoints: 43200
         refId: C
         type: threshold
+  - uid: dp-jumper-patching-overdue-prod
+    title: Dialogporten Jumper Patching Overdue Prod
+    condition: C
+    for: 0s
+    noDataState: NoData
+    execErrState: Error
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Dialogporten
+    annotations:
+      description: Nightly Update Manager runs on this jumper are failing or not running, so security updates are not being installed. The latest run's error is in the VM's Updates history in the portal; the full text is in /var/log/azure/Microsoft.CPlat.Core.LinuxPatchExtension/*.core.log on the VM.
+      summary: '{{ $labels.vm }} has had no successful patch run for {{ if gt $values.A.Value 9000.0 }}30 days or more{{ else }}{{ $values.A.Value }} h{{ end }}; the nightly window normally keeps this under 25 h'
+    notificationSettings:
+      receiver: Dialogporten Slack Generic Prod
+      repeat_interval: 1d
+    data:
+    - refId: A
+      queryType: Azure Resource Graph
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureResourceGraph:
+          query: |-
+            resources
+            | where type =~ "microsoft.compute/virtualmachines" and name endswith "-ssh-jumper"
+            | project vm = tolower(name)
+            | join kind=leftouter (
+                patchinstallationresources
+                | where type =~ "microsoft.compute/virtualmachines/patchinstallationresults"
+                | extend vm = tolower(tostring(split(id, "/")[8])), started = todatetime(properties.startDateTime), ok = tostring(properties.status) in~ ("Succeeded", "CompletedWithWarnings")
+                | summarize lastSuccess = maxif(started, ok) by vm
+              ) on vm
+            | project vm, hoursSinceSuccess = iff(isnull(lastSuccess), 9999, datetime_diff("hour", now(), lastSuccess))
+          resultFormat: table
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Resource Graph
+        refId: A
+        subscriptions:
+        - c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 30
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
   - uid: efccigv1naqkga
     title: Dialogporten Outbox Queue Size (MT) Prod
     condition: C
@@ -4485,7 +4561,6 @@ spec:
         subscriptions:
         - 8a353de8-d81d-468d-a40d-f3574b6bb3f4
         - e4926efc-0577-47b3-9c3d-757925630eca
-        - c595f787-450d-4c57-84fa-abc5f95d5459
     - refId: C
       queryType: ''
       relativeTimeRange:
