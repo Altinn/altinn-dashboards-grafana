@@ -444,9 +444,9 @@ spec:
       MetricType: ServiceBusDeadletter
       Product: Dialogporten
     annotations:
-      Count: 'Count: {{ $values.B.Value }}'
+      Count: 'Count: {{ $values.K.Value }}'
       SBNamespaceURL: https://portal.azure.com/#@ai-dev.no/resource/subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-be-test-rg/providers/Microsoft.ServiceBus/namespaces/dp-be-test-service-bus-i7se3jtjey3lo/overview
-      Total: 'Total: {{ $values.E.Value }}'
+      Total: '{{ if ge $values.E.Value $values.K.Value }}Total: {{ $values.E.Value }}{{ end }}'
       __dashboardUid__: azure-service-bus
       __panelId__: '19'
     notificationSettings:
@@ -485,6 +485,7 @@ spec:
             resourceName: dp-be-test-service-bus-i7se3jtjey3lo
             subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
           timeGrain: PT1M
+          top: '100'
         intervalMs: 1000
         maxDataPoints: 43200
         queryType: Azure Monitor
@@ -519,6 +520,204 @@ spec:
         reducer: max
         refId: B
         type: reduce
+    - refId: F
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1980
+        to: 180
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: Messages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-test-rg
+            resourceName: dp-be-test-service-bus-i7se3jtjey3lo
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: PT1M
+          top: '100'
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: F
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: G
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1980
+        to: 180
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: ActiveMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-test-rg
+            resourceName: dp-be-test-service-bus-i7se3jtjey3lo
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: PT1M
+          top: '100'
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: G
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: H
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1980
+        to: 180
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: ScheduledMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-test-rg
+            resourceName: dp-be-test-service-bus-i7se3jtjey3lo
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: PT1M
+          top: '100'
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: H
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: I
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: $F - $G - $H
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: I
+        type: math
+    - refId: P
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: $I > 0
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: P
+        type: math
+    - refId: R
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: P
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: mean
+        refId: R
+        settings:
+          mode: dropNN
+        type: reduce
+    - refId: Q
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: I
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: median
+        refId: Q
+        settings:
+          mode: dropNN
+        type: reduce
+    - refId: K
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: $B + $Q * ($R >= 0.9) * ($B == 0)
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: K
+        type: math
     - refId: C
       queryType: ''
       relativeTimeRange:
@@ -543,7 +742,7 @@ spec:
         datasource:
           type: __expr__
           uid: __expr__
-        expression: B
+        expression: K
         intervalMs: 1000
         maxDataPoints: 43200
         refId: C
@@ -1038,9 +1237,9 @@ spec:
       MetricType: ServiceBusDeadletter
       Product: Dialogporten
     annotations:
-      Count: 'Count: {{ $values.B.Value }}'
+      Count: 'Count: {{ $values.K.Value }}'
       SBNamespaceURL: https://portal.azure.com/#@ai-dev.no/resource/subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-be-yt01-rg/providers/Microsoft.ServiceBus/namespaces/dp-be-yt01-service-bus-kqvtgk2puprvm/overview
-      Total: 'Total: {{ $values.E.Value }}'
+      Total: '{{ if ge $values.E.Value $values.K.Value }}Total: {{ $values.E.Value }}{{ end }}'
       __dashboardUid__: beb91wtxa8pa8a
       __panelId__: '33'
     notificationSettings:
@@ -1079,6 +1278,7 @@ spec:
             resourceName: dp-be-yt01-service-bus-kqvtgk2puprvm
             subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
           timeGrain: PT1M
+          top: '100'
         intervalMs: 1000
         maxDataPoints: 43200
         queryType: Azure Monitor
@@ -1113,6 +1313,204 @@ spec:
         reducer: max
         refId: B
         type: reduce
+    - refId: F
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1980
+        to: 180
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: Messages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-yt01-rg
+            resourceName: dp-be-yt01-service-bus-kqvtgk2puprvm
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: PT1M
+          top: '100'
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: F
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: G
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1980
+        to: 180
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: ActiveMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-yt01-rg
+            resourceName: dp-be-yt01-service-bus-kqvtgk2puprvm
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: PT1M
+          top: '100'
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: G
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: H
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1980
+        to: 180
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: ScheduledMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-yt01-rg
+            resourceName: dp-be-yt01-service-bus-kqvtgk2puprvm
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: PT1M
+          top: '100'
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: H
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: I
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: $F - $G - $H
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: I
+        type: math
+    - refId: P
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: $I > 0
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: P
+        type: math
+    - refId: R
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: P
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: mean
+        refId: R
+        settings:
+          mode: dropNN
+        type: reduce
+    - refId: Q
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: I
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: median
+        refId: Q
+        settings:
+          mode: dropNN
+        type: reduce
+    - refId: K
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: $B + $Q * ($R >= 0.9) * ($B == 0)
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: K
+        type: math
     - refId: C
       queryType: ''
       relativeTimeRange:
@@ -1137,7 +1535,7 @@ spec:
         datasource:
           type: __expr__
           uid: __expr__
-        expression: B
+        expression: K
         intervalMs: 1000
         maxDataPoints: 43200
         refId: C
@@ -1632,9 +2030,9 @@ spec:
       MetricType: ServiceBusDeadletter
       Product: Dialogporten
     annotations:
-      Count: 'Count: {{ $values.B.Value }}'
+      Count: 'Count: {{ $values.K.Value }}'
       SBNamespaceURL: https://portal.azure.com/#@ai-dev.no/resource/subscriptions/e4926efc-0577-47b3-9c3d-757925630eca/resourceGroups/dp-be-staging-rg/providers/Microsoft.ServiceBus/namespaces/dp-be-staging-service-bus-ryymdlozopam2/overview
-      Total: 'Total: {{ $values.E.Value }}'
+      Total: '{{ if ge $values.E.Value $values.K.Value }}Total: {{ $values.E.Value }}{{ end }}'
       __dashboardUid__: beb91wtxa8pa8a
       __panelId__: '33'
     notificationSettings:
@@ -1673,6 +2071,7 @@ spec:
             resourceName: dp-be-staging-service-bus-ryymdlozopam2
             subscription: e4926efc-0577-47b3-9c3d-757925630eca
           timeGrain: PT1M
+          top: '100'
         intervalMs: 1000
         maxDataPoints: 43200
         queryType: Azure Monitor
@@ -1707,6 +2106,204 @@ spec:
         reducer: max
         refId: B
         type: reduce
+    - refId: F
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1980
+        to: 180
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: Messages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-staging-rg
+            resourceName: dp-be-staging-service-bus-ryymdlozopam2
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: PT1M
+          top: '100'
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: F
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: G
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1980
+        to: 180
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: ActiveMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-staging-rg
+            resourceName: dp-be-staging-service-bus-ryymdlozopam2
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: PT1M
+          top: '100'
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: G
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: H
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1980
+        to: 180
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: ScheduledMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-staging-rg
+            resourceName: dp-be-staging-service-bus-ryymdlozopam2
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: PT1M
+          top: '100'
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: H
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: I
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: $F - $G - $H
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: I
+        type: math
+    - refId: P
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: $I > 0
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: P
+        type: math
+    - refId: R
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: P
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: mean
+        refId: R
+        settings:
+          mode: dropNN
+        type: reduce
+    - refId: Q
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: I
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: median
+        refId: Q
+        settings:
+          mode: dropNN
+        type: reduce
+    - refId: K
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: $B + $Q * ($R >= 0.9) * ($B == 0)
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: K
+        type: math
     - refId: C
       queryType: ''
       relativeTimeRange:
@@ -1731,7 +2328,7 @@ spec:
         datasource:
           type: __expr__
           uid: __expr__
-        expression: B
+        expression: K
         intervalMs: 1000
         maxDataPoints: 43200
         refId: C
@@ -3682,9 +4279,9 @@ spec:
       MetricType: ServiceBusDeadletter
       Product: Dialogporten
     annotations:
-      Count: 'Count: {{ $values.B.Value }}'
+      Count: 'Count: {{ $values.K.Value }}'
       SBNamespaceURL: https://portal.azure.com/#@ai-dev.no/resource/subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-be-prod-rg/providers/Microsoft.ServiceBus/namespaces/dp-be-prod-service-bus-adeqyizi6r4eu/overview
-      Total: 'Total: {{ $values.E.Value }}'
+      Total: '{{ if ge $values.E.Value $values.K.Value }}Total: {{ $values.E.Value }}{{ end }}'
       __dashboardUid__: beb91wtxa8pa8a
       __panelId__: '33'
     notificationSettings:
@@ -3723,6 +4320,7 @@ spec:
             resourceName: dp-be-prod-service-bus-adeqyizi6r4eu
             subscription: c595f787-450d-4c57-84fa-abc5f95d5459
           timeGrain: PT1M
+          top: '100'
         intervalMs: 1000
         maxDataPoints: 43200
         queryType: Azure Monitor
@@ -3757,6 +4355,204 @@ spec:
         reducer: max
         refId: B
         type: reduce
+    - refId: F
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1980
+        to: 180
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: Messages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-service-bus-adeqyizi6r4eu
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: PT1M
+          top: '100'
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: F
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: G
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1980
+        to: 180
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: ActiveMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-service-bus-adeqyizi6r4eu
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: PT1M
+          top: '100'
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: G
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: H
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1980
+        to: 180
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          alias: '{{EntityName}}'
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          dimensionFilters:
+          - dimension: EntityName
+            filters: []
+            operator: eq
+          metricName: ScheduledMessages
+          metricNamespace: microsoft.servicebus/namespaces
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.ServiceBus/namespaces
+            region: norwayeast
+            resourceGroup: dp-be-prod-rg
+            resourceName: dp-be-prod-service-bus-adeqyizi6r4eu
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: PT1M
+          top: '100'
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: H
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: I
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: $F - $G - $H
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: I
+        type: math
+    - refId: P
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: $I > 0
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: P
+        type: math
+    - refId: R
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: P
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: mean
+        refId: R
+        settings:
+          mode: dropNN
+        type: reduce
+    - refId: Q
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: I
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: median
+        refId: Q
+        settings:
+          mode: dropNN
+        type: reduce
+    - refId: K
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: $B + $Q * ($R >= 0.9) * ($B == 0)
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: K
+        type: math
     - refId: C
       queryType: ''
       relativeTimeRange:
@@ -3781,7 +4577,7 @@ spec:
         datasource:
           type: __expr__
           uid: __expr__
-        expression: B
+        expression: K
         intervalMs: 1000
         maxDataPoints: 43200
         refId: C
