@@ -121,6 +121,8 @@ spec:
         __panelId__: "38"
       notificationSettings:
         receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
       data:
         - refId: A
           relativeTimeRange:
@@ -205,6 +207,8 @@ spec:
         __panelId__: "39"
       notificationSettings:
         receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
       data:
         - refId: A
           relativeTimeRange:
@@ -290,6 +294,8 @@ spec:
         __panelId__: "40"
       notificationSettings:
         receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
       data:
         - refId: A
           relativeTimeRange:
