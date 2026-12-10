@@ -31,6 +31,9 @@ configMapGenerator:
   - name: dashboard-dis-edge-envoy-resource-mon
     files:
       - dis-edge/envoy-resource-mon.json
+  - name: dashboard-dis-edge-envoy-tls-hardening
+    files:
+      - dis-edge/envoy-tls-hardening.json
   - name: dashboard-dis-edge-sla-envoy-gateway-edge
     files:
       - dis-edge/sla-envoy-gateway-edge.json
