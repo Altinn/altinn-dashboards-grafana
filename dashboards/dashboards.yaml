@@ -145,6 +145,20 @@ spec:
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard
 metadata:
+  name: external-grafana-dis-edge-envoy-tls-hardening
+  namespace: grafana
+spec:
+  folderRef: external-grafana-dis-edge
+  instanceSelector:
+    matchLabels:
+      dashboards: "external-grafana"
+  configMapRef:
+    name: dashboard-dis-edge-envoy-tls-hardening
+    key: envoy-tls-hardening.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
   name: external-grafana-dis-edge-sla-envoy-gateway-edge
   namespace: grafana
 spec:

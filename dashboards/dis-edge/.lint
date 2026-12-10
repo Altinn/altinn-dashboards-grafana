@@ -12,6 +12,7 @@ exclusions:
       - dashboard: Global Ratelimit
       - dashboard: Resources Monitor
       - dashboard: SLA Envoy Gateway / Edge
+      - dashboard: TLS & Hardening Baseline
   template-instance-rule:
     reason: >-
       No instance template by design; see template-job-rule.
@@ -21,6 +22,7 @@ exclusions:
       - dashboard: Global Ratelimit
       - dashboard: Resources Monitor
       - dashboard: SLA Envoy Gateway / Edge
+      - dashboard: TLS & Hardening Baseline
   target-job-rule:
     reason: >-
       Queries filter on the OpenTelemetry resource labels and the dashboard
@@ -31,6 +33,7 @@ exclusions:
       - dashboard: Global Ratelimit
       - dashboard: Resources Monitor
       - dashboard: SLA Envoy Gateway / Edge
+      - dashboard: TLS & Hardening Baseline
   target-instance-rule:
     reason: >-
       Queries filter on the OpenTelemetry resource labels and the dashboard
@@ -41,6 +44,7 @@ exclusions:
       - dashboard: Global Ratelimit
       - dashboard: Resources Monitor
       - dashboard: SLA Envoy Gateway / Edge
+      - dashboard: TLS & Hardening Baseline
   panel-title-description-rule:
     reason: >-
       Imported from the upstream Envoy Gateway dashboards, whose panels have
@@ -63,3 +67,7 @@ exclusions:
       the time picker. $__rate_interval would make them drift from the alerts.
     entries:
       - dashboard: SLA Envoy Gateway / Edge
+      - dashboard: TLS & Hardening Baseline
+        # The readiness tiles and share tables use increase(...[$__range]) on
+        # purpose: they answer "how many handshakes over the selected period
+        # would this hardening change reject", not a per-interval rate.
