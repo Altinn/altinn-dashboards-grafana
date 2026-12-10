@@ -16,7 +16,7 @@ spec:
       title: Workflow Engine degraded
       condition: C
       for: 2m
-      # An engine that stops reporting is studio-we-engine-missing-tt02's to report.
+      # An engine that stops reporting is studio-workload-not-reporting's to report.
       noDataState: OK
       execErrState: Error
       labels:
@@ -93,7 +93,7 @@ spec:
       title: Workflow Engine queue nearly full
       condition: C
       for: 5m
-      # An engine that stops reporting is studio-we-engine-missing-tt02's to report.
+      # An engine that stops reporting is studio-workload-not-reporting's to report.
       noDataState: OK
       execErrState: Error
       labels:
@@ -151,99 +151,6 @@ spec:
             conditions:
               - evaluator:
                   params: [0.8]
-                  type: gt
-                operator:
-                  type: and
-                query:
-                  params: [C]
-                reducer:
-                  params: []
-                  type: last
-                type: query
-            datasource:
-              type: __expr__
-              uid: __expr__
-            expression: A
-            intervalMs: 1000
-            maxDataPoints: 43200
-            refId: C
-            type: threshold
-    - uid: studio-we-engine-missing-tt02
-      title: Workflow Engine not reporting
-      condition: C
-      # Long enough for a restart of both processes, short of a real outage.
-      for: 5m
-      # The query answers for every service owner seen in tt02 in the last 7 days while anything in
-      # tt02 reports, so no data means all of tt02 went quiet: one monitoring failure, not one
-      # alert per service owner.
-      noDataState: NoData
-      execErrState: Error
-      labels:
-        AlertType: WorkflowEngine
-        Env: TT02
-        Product: Studio
-        Severity: Critical
-      annotations:
-        summary: 'No Workflow Engine process for {{ index $labels "altinn.service_owner" }} is reporting'
-        description: >-
-          {{ if eq $values.A.Value 2.0 }}Neither the engine nor the operator of this service owner
-          has sent telemetry for 5 minutes: the cluster is down or its telemetry stopped. If the
-          service owner has left tt02, silence this alert; it stops on its own after 7 days.{{ else
-          }}The operator reports, but no process of the service owner's Workflow Engine has sent
-          telemetry for 5 minutes: the engine is not deployed, its pods are down, or it stopped
-          sending telemetry. Workflows for this service owner do not move while it is down.{{ end }}
-        resolution: >-
-          An engine process for {{ index $labels "altinn.service_owner" }} reports again.
-        __dashboardUid__: altinn-studio-workflow-engine
-        __panelId__: "112"
-      notificationSettings:
-        receiver: Studio Slack Critical
-        # The same outage needs no reminder every 4 hours.
-        repeat_interval: 24h
-      data:
-        - refId: A
-          relativeTimeRange:
-            from: 300
-            to: 0
-          datasourceUid: altinn-studio-metrics
-          model:
-            datasource:
-              type: prometheus
-              uid: altinn-studio-metrics
-            editorMode: code
-            # For each service owner whose operator or engine reported in the last 7 days: 2 when
-            # neither has reported in the last minute, 1 when only the engine has not, else 0.
-            # The 7 days keep an owner whose whole cluster went quiet, and outlast a weekend.
-            expr: >-
-              (
-                (
-                  group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[7d]))
-                  unless group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"="workflow-engine-app", "deployment.environment.name"="tt02"}[1m]))
-                )
-                + (
-                  (
-                    group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[7d]))
-                    unless group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"="operator", "deployment.environment.name"="tt02"}[1m]))
-                  )
-                  or 0 * group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[7d]))
-                )
-                or 0 * group by ("altinn.service_owner") (present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[7d]))
-              )
-              and on () group (present_over_time({"altinn.workload.start_time", "service.name"=~"operator|workflow-engine-app", "deployment.environment.name"="tt02"}[1m]))
-            instant: true
-            range: false
-            intervalMs: 1000
-            maxDataPoints: 43200
-            refId: A
-        - refId: C
-          relativeTimeRange:
-            from: 300
-            to: 0
-          datasourceUid: __expr__
-          model:
-            conditions:
-              - evaluator:
-                  params: [0]
                   type: gt
                 operator:
                   type: and
