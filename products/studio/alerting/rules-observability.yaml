@@ -16,7 +16,8 @@ spec:
       condition: C
       # A drop is already data loss from this copy, so do not add a pending period.
       for: 0s
-      noDataState: NoData
+      # No data is the stack's own failure, which studio-obs-heartbeat reports.
+      noDataState: OK
       execErrState: Error
       labels:
         AlertType: Observability
@@ -141,13 +142,13 @@ spec:
                 label_move(
                   sum by ("deployment.environment.name", "k8s.cluster.name", "altinn.service_owner", "k8s.deployment.name", exporter, signal) (
                     label_replace(
-                      increase({__name__=~"otelcol_exporter_(send|enqueue)_failed_(spans|metric_points|log_records)"}[5m]) keep_metric_names,
+                      increase({__name__=~"otelcol_exporter_(send|enqueue)_failed_(spans|metric_points|log_records)", "deployment.environment.name"=~"prod|tt02"}[5m]) keep_metric_names,
                       "signal", "$1", "__name__", "otelcol_exporter_[a-z]+_failed_(.+)"
                     )
                   ),
                   "deployment.environment.name", "Env"
                 ),
-                "Env", "prod", "Prod", "tt02", "TT02", "yt01", "YT01", "at22", "AT22", "at23", "AT23", "at24", "AT24", "staging", "Staging", "dev", "Dev"
+                "Env", "prod", "Prod", "tt02", "TT02"
               )
             instant: true
             range: false
@@ -227,13 +228,13 @@ spec:
                 label_move(
                   sum by ("deployment.environment.name", "k8s.cluster.name", "altinn.service_owner", "k8s.deployment.name", receiver, signal) (
                     label_replace(
-                      increase({__name__=~"otelcol_receiver_refused_(spans|metric_points|log_records)"}[1m]) keep_metric_names,
+                      increase({__name__=~"otelcol_receiver_refused_(spans|metric_points|log_records)", "deployment.environment.name"=~"prod|tt02"}[1m]) keep_metric_names,
                       "signal", "$1", "__name__", "otelcol_receiver_refused_(.+)"
                     )
                   ),
                   "deployment.environment.name", "Env"
                 ),
-                "Env", "prod", "Prod", "tt02", "TT02", "yt01", "YT01", "at22", "AT22", "at23", "AT23", "at24", "AT24", "staging", "Staging", "dev", "Dev"
+                "Env", "prod", "Prod", "tt02", "TT02"
               )
             instant: true
             range: false
@@ -314,13 +315,13 @@ spec:
                 label_move(
                   sum by ("deployment.environment.name", "k8s.cluster.name", "altinn.service_owner", "k8s.deployment.name", signal) (
                     label_replace(
-                      increase({__name__=~"otelcol_processor_filter_(spans|datapoints|logs).filtered", filter="filter/unrouted"}[5m]) keep_metric_names,
+                      increase({__name__=~"otelcol_processor_filter_(spans|datapoints|logs).filtered", filter="filter/unrouted", "deployment.environment.name"=~"prod|tt02"}[5m]) keep_metric_names,
                       "signal", "$1", "__name__", "otelcol_processor_filter_(spans|datapoints|logs).filtered"
                     )
                   ),
                   "deployment.environment.name", "Env"
                 ),
-                "Env", "prod", "Prod", "tt02", "TT02", "yt01", "YT01", "at22", "AT22", "at23", "AT23", "at24", "AT24", "staging", "Staging", "dev", "Dev"
+                "Env", "prod", "Prod", "tt02", "TT02"
               )
             instant: true
             range: false
