@@ -4,7 +4,7 @@
   "description": "Health of the Victoria observability stack in Studio prod (namespace observability): the metrics, logs and traces storage pairs (copies a and b), observability-proxy in front of them, the agents replicating to them, and the VictoriaMetrics operator. From the stack's own metrics, scraped every 30 s by vmagent-self into the stack itself. This dashboard has no environment variable: these self-monitoring metrics describe only the Studio prod observability stack and have no deployment.environment.name dimension. The Collectors row is the exception. It shows the OpenTelemetry Collectors that send telemetry to the stack from Studio's, DIS Core's and Runtime's clusters, from the metrics they send with it, and names each one's environment, cluster and service owner in the legend.",
   "tags": [
     "altinn-studio",
-    "altinn-studio-observability"
+    "observability"
   ],
   "editable": false,
   "graphTooltip": 1,
