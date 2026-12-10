@@ -2321,16 +2321,16 @@
               {
                 "metricNamespace": "microsoft.servicebus/namespaces",
                 "region": "norwayeast",
-                "resourceGroup": "altinnplatform-$env-rg",
-                "resourceName": "altinn-notifications-$env-service-bus",
-                "subscription": "1ab2d164-1861-4ff8-be8c-069c3ee3b70a"
+                "resourceGroup": "altinnplatform-$aenv-rg",
+                "resourceName": "altinn-notifications-$aenv-service-bus",
+                "subscription": "$asub"
               }
             ],
             "timeGrain": "PT1M"
           },
           "queryType": "Azure Monitor",
           "refId": "B",
-          "subscription": "1ab2d164-1861-4ff8-be8c-069c3ee3b70a"
+          "subscription": "$asub"
         }
       ],
       "timeShift": "1m",
@@ -2453,16 +2453,16 @@
               {
                 "metricNamespace": "microsoft.servicebus/namespaces",
                 "region": "norwayeast",
-                "resourceGroup": "altinnplatform-$env-rg",
-                "resourceName": "altinn-notifications-$env-service-bus",
-                "subscription": "1ab2d164-1861-4ff8-be8c-069c3ee3b70a"
+                "resourceGroup": "altinnplatform-$aenv-rg",
+                "resourceName": "altinn-notifications-$aenv-service-bus",
+                "subscription": "$asub"
               }
             ],
             "timeGrain": "PT1M"
           },
           "queryType": "Azure Monitor",
           "refId": "B",
-          "subscription": "1ab2d164-1861-4ff8-be8c-069c3ee3b70a"
+          "subscription": "$asub"
         }
       ],
       "timeShift": "1m",
@@ -4158,6 +4158,72 @@
         },
         "refresh": 1,
         "regex": "^dp-be-$env-postgres2-(?<text>[a-z0-9]+)$",
+        "regexApplyTo": "value",
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "definition": "",
+        "description": "Altinn environment whose notifications Service Bus carries this Dialogporten environment's adapter queue (test: at23, staging: tt02)",
+        "hide": 2,
+        "label": "Altinn environment",
+        "name": "aenv",
+        "options": [],
+        "query": {
+          "azureLogAnalytics": {
+            "query": "",
+            "resources": []
+          },
+          "azureResourceGraph": {
+            "query": "resources\n| where type =~ 'microsoft.servicebus/namespaces' and name startswith 'altinn-notifications-'\n| extend aenv = extract('^altinn-notifications-(.+)-service-bus$', 1, name)\n| where aenv == case('$env' == 'test', 'at23', '$env' == 'staging', 'tt02', '$env')\n| project aenv"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "1ab2d164-1861-4ff8-be8c-069c3ee3b70a",
+            "dd6d3e08-a70f-4f71-8847-781ddc5d8468",
+            "de41df22-8dd0-435b-98dd-6152cd371e92"
+          ]
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "grafana-azure-monitor-datasource",
+          "uid": "azure-monitor-oob"
+        },
+        "definition": "",
+        "description": "Subscription of that notifications Service Bus",
+        "hide": 2,
+        "label": "Altinn notifications subscription",
+        "name": "asub",
+        "options": [],
+        "query": {
+          "azureLogAnalytics": {
+            "query": "",
+            "resources": []
+          },
+          "azureResourceGraph": {
+            "query": "resources\n| where type =~ 'microsoft.servicebus/namespaces' and name startswith 'altinn-notifications-'\n| extend aenv = extract('^altinn-notifications-(.+)-service-bus$', 1, name)\n| where aenv == case('$env' == 'test', 'at23', '$env' == 'staging', 'tt02', '$env')\n| project subscriptionId"
+          },
+          "queryType": "Azure Resource Graph",
+          "refId": "A",
+          "subscriptions": [
+            "1ab2d164-1861-4ff8-be8c-069c3ee3b70a",
+            "dd6d3e08-a70f-4f71-8847-781ddc5d8468",
+            "de41df22-8dd0-435b-98dd-6152cd371e92"
+          ]
+        },
+        "refresh": 1,
+        "regex": "",
         "regexApplyTo": "value",
         "type": "query"
       }
