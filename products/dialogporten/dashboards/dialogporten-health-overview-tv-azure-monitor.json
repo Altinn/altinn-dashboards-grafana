@@ -2185,7 +2185,7 @@
         "type": "grafana-azure-monitor-datasource",
         "uid": "azure-monitor-oob"
       },
-      "description": "Messages that failed processing and were parked. Dialogporten covers its whole Service Bus namespace; Storage covers the Dialogporten adapter queue in Altinn's notifications bus. Anything above zero needs a look - nothing retries out of a dead-letter queue on its own.",
+      "description": "Messages that failed processing and were parked. Dialogporten covers every queue and subscription in its Service Bus namespace; Storage covers the Dialogporten adapter queue in Altinn's notifications bus. Azure's dead-letter metric sometimes drops to zero while messages are still parked, so per entity the Dialogporten count falls back to all messages minus active and scheduled ones when that difference has stayed above zero in at least 54 minutes and 90% of the last hour. Anything above zero needs a look - nothing retries out of a dead-letter queue on its own.",
       "fieldConfig": {
         "defaults": {
           "decimals": 0,
@@ -2209,8 +2209,8 @@
         "overrides": [
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "A"
+              "id": "byName",
+              "options": "Last *"
             },
             "properties": [
               {
@@ -2261,6 +2261,30 @@
       "pluginVersion": "12.4.8",
       "targets": [
         {
+          "datasource": {
+            "name": "Expression",
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          },
+          "refId": "L",
+          "type": "reduce"
+        },
+        {
+          "datasource": {
+            "name": "Expression",
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "$Q * ($R >= 0.9) * ($N >= 54) * ($L == 0)",
+          "refId": "X",
+          "type": "math"
+        },
+        {
           "azureMonitor": {
             "aggregation": "Maximum",
             "allowedTimeGrainsMs": [
@@ -2273,7 +2297,13 @@
               43200000,
               86400000
             ],
-            "dimensionFilters": [],
+            "dimensionFilters": [
+              {
+                "dimension": "EntityName",
+                "filters": [],
+                "operator": "eq"
+              }
+            ],
             "metricName": "DeadletteredMessages",
             "metricNamespace": "microsoft.servicebus/namespaces",
             "region": "norwayeast",
@@ -2286,11 +2316,13 @@
                 "subscription": "$sub"
               }
             ],
-            "timeGrain": "PT1M"
+            "timeGrain": "PT1M",
+            "top": "100"
           },
           "queryType": "Azure Monitor",
           "refId": "A",
-          "subscription": "$sub"
+          "subscription": "$sub",
+          "hide": true
         },
         {
           "azureMonitor": {
@@ -2331,11 +2363,234 @@
           "queryType": "Azure Monitor",
           "refId": "B",
           "subscription": "$asub"
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [
+              {
+                "dimension": "EntityName",
+                "filters": [],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "Messages",
+            "metricNamespace": "microsoft.servicebus/namespaces",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.servicebus/namespaces",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "dp-be-$env-service-bus-$envval",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "top": "100"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "F",
+          "subscription": "$sub",
+          "hide": true
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [
+              {
+                "dimension": "EntityName",
+                "filters": [],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "ActiveMessages",
+            "metricNamespace": "microsoft.servicebus/namespaces",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.servicebus/namespaces",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "dp-be-$env-service-bus-$envval",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "top": "100"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "G",
+          "subscription": "$sub",
+          "hide": true
+        },
+        {
+          "azureMonitor": {
+            "aggregation": "Maximum",
+            "allowedTimeGrainsMs": [
+              60000,
+              300000,
+              900000,
+              1800000,
+              3600000,
+              21600000,
+              43200000,
+              86400000
+            ],
+            "dimensionFilters": [
+              {
+                "dimension": "EntityName",
+                "filters": [],
+                "operator": "eq"
+              }
+            ],
+            "metricName": "ScheduledMessages",
+            "metricNamespace": "microsoft.servicebus/namespaces",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "microsoft.servicebus/namespaces",
+                "region": "norwayeast",
+                "resourceGroup": "dp-be-$env-rg",
+                "resourceName": "dp-be-$env-service-bus-$envval",
+                "subscription": "$sub"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "top": "100"
+          },
+          "queryType": "Azure Monitor",
+          "refId": "H",
+          "subscription": "$sub",
+          "hide": true
+        },
+        {
+          "datasource": {
+            "name": "Expression",
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "$F - $G - $H",
+          "refId": "I",
+          "type": "math",
+          "hide": true
+        },
+        {
+          "datasource": {
+            "name": "Expression",
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "$I > 0",
+          "refId": "P",
+          "type": "math",
+          "hide": true
+        },
+        {
+          "datasource": {
+            "name": "Expression",
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "P",
+          "reducer": "mean",
+          "settings": {
+            "mode": "replaceNN",
+            "replaceWithValue": 0
+          },
+          "refId": "R",
+          "type": "reduce",
+          "hide": true
+        },
+        {
+          "datasource": {
+            "name": "Expression",
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "P",
+          "reducer": "sum",
+          "settings": {
+            "mode": "replaceNN",
+            "replaceWithValue": 0
+          },
+          "refId": "N",
+          "type": "reduce",
+          "hide": true
+        },
+        {
+          "datasource": {
+            "name": "Expression",
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "I",
+          "reducer": "median",
+          "settings": {
+            "mode": "replaceNN",
+            "replaceWithValue": 0
+          },
+          "refId": "Q",
+          "type": "reduce",
+          "hide": true
         }
       ],
       "timeShift": "1m",
       "title": "DLQ",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "1h",
+      "transformations": [
+        {
+          "id": "reduce",
+          "filter": {
+            "id": "byRefId",
+            "options": "/^(L|X)$/"
+          },
+          "options": {
+            "mode": "seriesToRows",
+            "reducers": [
+              "lastNotNull"
+            ]
+          }
+        },
+        {
+          "id": "reduce",
+          "filter": {
+            "id": "byRefId",
+            "options": "/^reduce-/"
+          },
+          "options": {
+            "mode": "reduceFields",
+            "reducers": [
+              "sum"
+            ],
+            "fields": {
+              "id": "byName",
+              "options": "Last *"
+            }
+          }
+        }
+      ]
     },
     {
       "datasource": {
