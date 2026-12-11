@@ -4,6 +4,12 @@ Your product's Grafana dashboards, alerts and datasources, as code. Everything h
 [grafana-operator](https://github.com/grafana/grafana-operator) custom resource; when it is merged
 to `main` it is deployed to the central Grafana (`dis-grafana-prod`) within about five minutes.
 
+New here? The DIS guide [Grafana dashboards and alerts for your product][dis-guide] walks you
+through onboarding step by step, including Slack webhook secrets, AI agents and the Grafana MCP.
+This README is the technical reference.
+
+[dis-guide]: https://digdir.atlassian.net/wiki/spaces/DIS/pages/5079793728/Grafana+dashboards+and+alerts+for+your+product
+
 - **Edit in Git, not in the Grafana UI.** The UI is for building and trying things out; anything
   you want to keep goes through a pull request. UI edits to a dashboard or rule managed from
   this repository are overwritten on the next sync.
@@ -130,9 +136,9 @@ python3 scripts/validate-dashboards.py   # dashboard JSON ↔ ConfigMap ↔ Graf
 
 ## Questions
 
-Ask the platform team (`@Altinn/team-platform`). Shared platform dashboards (`dashboards/`), the
-public dashboards ([`public/`](public/README.md)) and the delivery pipeline
-([`docs/platform.md`](docs/platform.md)) are maintained by them.
+Start with the [DIS guide][dis-guide], then ask the platform team (`@Altinn/team-platform`).
+Shared platform dashboards (`dashboards/`), the public dashboards ([`public/`](public/README.md))
+and the delivery pipeline ([`docs/platform.md`](docs/platform.md)) are maintained by them.
 
 ## License
 
