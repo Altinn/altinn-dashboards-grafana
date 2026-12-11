@@ -509,6 +509,166 @@ spec:
             maxDataPoints: 43200
             refId: C
             type: threshold
+    - uid: studio-maskinporten-key-expiry
+      title: Maskinporten key expiring
+      condition: C
+      # The threshold is already two days past when the key should have rotated.
+      for: 0s
+      # No series is the operator not running, which studio-workload-not-reporting reports, or no app with a key.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Product: Studio
+        Severity: Warning
+      annotations:
+        summary: 'An app''s Maskinporten key for {{ index $labels "altinn.service_owner" }} in {{ $labels.Env }} {{ if gt $values.A.Value 0.0 }}expires in {{ humanizeDuration $values.A.Value }}{{ else }}has expired{{ end }}'
+        description: >-
+          The operator stopped rotating the key, and the app can't get Maskinporten tokens once it expires. The
+          MaskinportenClient's status has the key and the error.
+        resolution: >-
+          The key was rotated.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "30"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
+        # One message when it fires and one when it clears tell the whole story.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # Seconds until the first app's key expires, per service owner. Keys rotate at 23 days and expire at 30,
+            # and clients reconcile daily, so about 6 days remain while rotation works.
+            expr: >-
+              label_map(
+                label_move(
+                  min by ("deployment.environment.name", "altinn.service_owner") (last_over_time({"altinn.operator.maskinporten.active_key.earliest_expiry", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[5m])) - time(),
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  # 4 days
+                  params: [345600]
+                  type: lt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-maskinporten-credentials-expiry
+      title: Operator's Maskinporten key expiring
+      condition: C
+      for: 0s
+      # No series is the operator not running, which studio-workload-not-reporting reports, or a key without an expiry.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Operator
+        Product: Studio
+        Severity: Warning
+      annotations:
+        summary: 'The operator''s Maskinporten key in {{ $labels.Env }} {{ if gt $values.A.Value 0.0 }}expires in {{ humanizeDuration $values.A.Value }}{{ else }}has expired{{ end }}'
+        description: >-
+          Every operator in the environment uses it. Once it expires, no app's Maskinporten client can be created,
+          updated or rotated. Renew it as
+          https://github.com/Altinn/altinn-studio/blob/main/src/Runtime/operator/docs/maintenance.md#renew-the-operators-maskinporten-credentials
+          describes.
+        resolution: >-
+          The key was renewed.
+        __dashboardUid__: altinn-studio-operator
+        __panelId__: "31"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
+        # A daily reminder until someone renews it.
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # Seconds until the key expires. The environment's operators share it.
+            expr: >-
+              label_map(
+                label_move(
+                  min by ("deployment.environment.name") (last_over_time({"altinn.operator.maskinporten.credentials.expiry", "service.name"="operator", "deployment.environment.name"=~"prod|tt02"}[5m])) - time(),
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  # 30 days, time to renew it by hand
+                  params: [2592000]
+                  type: lt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
     - uid: studio-operator-keyvault-sync
       title: Operator Key Vault sync stalled
       condition: C
