@@ -274,7 +274,7 @@
             "uid": "altinn-studio-metrics"
           },
           "refId": "A",
-          "expr": "sum(label_match(label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.cipher\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\"}[$__range])), \"source\", \"Studio\"), label_set(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_cipher) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__range])), \"tls_cipher\", \"tls.cipher\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\"), \"tls.cipher\", \".*_CBC_.*\"))",
+          "expr": "sum(label_match(label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.cipher\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\", \"tls.cipher\"!=\"\"}[$__range])), \"source\", \"Studio\"), label_set(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_cipher) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__range])), \"tls_cipher\", \"tls.cipher\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\"), \"tls.cipher\", \".*_CBC_.*\"))",
           "instant": true,
           "range": false
         }
@@ -590,8 +590,7 @@
           },
           "color": {
             "mode": "palette-classic"
-          },
-          "max": 1
+          }
         },
         "overrides": []
       }
@@ -737,7 +736,7 @@
             "uid": "altinn-studio-metrics"
           },
           "refId": "A",
-          "expr": "sum by (\"tls.cipher\") (label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.cipher\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)), \"source\", \"Studio\"), label_set(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_cipher) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)), \"tls_cipher\", \"tls.cipher\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\"))",
+          "expr": "sum by (\"tls.cipher\") (label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.cipher\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\", \"tls.cipher\"!=\"\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)), \"source\", \"Studio\"), label_set(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_cipher) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)), \"tls_cipher\", \"tls.cipher\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\"))",
           "legendFormat": "{{tls.cipher}}"
         }
       ],
