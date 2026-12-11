@@ -14,6 +14,7 @@ resources:
   - gateway.yaml
   - app-deploys.yaml
   - runtime-ingress.yaml
+  - tls.yaml
 configMapGenerator:
   - name: dashboard-studio-pdf3
     files:
@@ -42,3 +43,6 @@ configMapGenerator:
   - name: dashboard-studio-runtime-ingress
     files:
       - runtime-ingress.json
+  - name: dashboard-studio-tls
+    files:
+      - tls.json

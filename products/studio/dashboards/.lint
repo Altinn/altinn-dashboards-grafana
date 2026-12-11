@@ -25,6 +25,8 @@ exclusions:
       The runtime ingress dashboard reads Traefik's request metric from
       altinn-studio-metrics, and its spans through altinn-studio-traces-logsql,
       and links them to altinn-studio-traces.
+      The TLS dashboard reads the load balancer's and Traefik's TLS metrics and
+      the certificate expiry gauges from altinn-studio-metrics.
     entries:
       - dashboard: "Altinn Studio - PDF3"
       - dashboard: "Altinn Studio - Observability"
@@ -35,6 +37,7 @@ exclusions:
       - dashboard: "Altinn Studio - Gateway"
       - dashboard: "Altinn Studio - App deploys"
       - dashboard: "Altinn Studio - Runtime ingress"
+      - dashboard: "Altinn Studio - TLS"
   template-datasource-rule:
     reason: >-
       No datasource template variable by design; see panel-datasource-rule.
@@ -48,3 +51,4 @@ exclusions:
       - dashboard: "Altinn Studio - Gateway"
       - dashboard: "Altinn Studio - App deploys"
       - dashboard: "Altinn Studio - Runtime ingress"
+      - dashboard: "Altinn Studio - TLS"
