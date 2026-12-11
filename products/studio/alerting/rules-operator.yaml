@@ -512,8 +512,9 @@ spec:
     - uid: studio-maskinporten-key-expiry
       title: Maskinporten key expiring
       condition: C
-      # The threshold is already two days past when the key should have rotated.
-      for: 0s
+      # The threshold is already two days past when the key should have rotated. The pending period lets the
+      # rotations an operator makes when it starts after an outage finish first.
+      for: 30m
       # No series is the operator not running, which studio-workload-not-reporting reports, or no app with a key.
       noDataState: OK
       execErrState: Error
@@ -592,7 +593,8 @@ spec:
     - uid: studio-maskinporten-credentials-expiry
       title: Operator's Maskinporten key expiring
       condition: C
-      for: 0s
+      # The key is renewed by hand, weeks ahead; half an hour costs nothing.
+      for: 30m
       # No series is the operator not running, which studio-workload-not-reporting reports, or a key without an expiry.
       noDataState: OK
       execErrState: Error
