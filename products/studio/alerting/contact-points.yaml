@@ -18,8 +18,10 @@ spec:
         title: >-
           {{ if eq .Status "resolved" }}Resolved: {{ end }}
           {{- if eq (len .Alerts) 1 }}{{ with index .Alerts 0 }}
-            {{- if or (eq .Labels.alertname "DatasourceNoData") (eq .Labels.alertname "DatasourceError") }}Monitoring failure for {{ .Labels.rulename }}
-            {{- else }}{{ with .Annotations.summary }}{{ . }}{{ else }}{{ .Labels.alertname }}{{ end }}{{ end }}
+            {{- $title := .Labels.alertname }}
+            {{- if or (eq .Labels.alertname "DatasourceNoData") (eq .Labels.alertname "DatasourceError") }}{{ $title = printf "Monitoring failure for %s" .Labels.rulename }}
+            {{- else if .Annotations.summary }}{{ $title = .Annotations.summary }}{{ end }}
+            {{- $title }}{{ with .Labels.Env }}{{ if not (match (printf "\\b%s\\b" .) $title) }} in {{ . }}{{ end }}{{ end }}
           {{- end }}{{ else }}
             {{- if or (eq .CommonLabels.alertname "DatasourceNoData") (eq .CommonLabels.alertname "DatasourceError") }}Monitoring failure{{ with .CommonLabels.rulename }} for {{ . }}{{ end }}
             {{- else }}{{ .CommonLabels.alertname }}{{ end }}
