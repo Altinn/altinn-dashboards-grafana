@@ -15,13 +15,25 @@ spec:
     - type: slack
       disableResolveMessage: false
       settings:
-        title: 'Studio critical alert - {{ .Status }}{{ with .CommonLabels.Env }} - {{ . }}{{ end }}'
+        title: >-
+          {{ if eq .Status "resolved" }}Resolved: {{ end }}
+          {{- if eq (len .Alerts) 1 }}{{ with index .Alerts 0 }}
+            {{- $title := .Labels.alertname }}
+            {{- if or (eq .Labels.alertname "DatasourceNoData") (eq .Labels.alertname "DatasourceError") }}{{ $title = printf "Monitoring failure for %s" .Labels.rulename }}
+            {{- else if .Annotations.summary }}{{ $title = .Annotations.summary }}{{ end }}
+            {{- $title }}{{ with .Labels.Env }}{{ if not (match (printf "\\b%s\\b" .) $title) }} in {{ . }}{{ end }}{{ end }}
+          {{- end }}{{ else }}
+            {{- if or (eq .CommonLabels.alertname "DatasourceNoData") (eq .CommonLabels.alertname "DatasourceError") }}Monitoring failure{{ with .CommonLabels.rulename }} for {{ . }}{{ end }}
+            {{- else }}{{ .CommonLabels.alertname }}{{ end }}
+            {{- with .CommonLabels.Env }} in {{ . }}{{ end }}: {{ if eq .Status "resolved" }}{{ len .Alerts }} alerts{{ else }}{{ len .Alerts.Firing }} firing{{ end }}
+          {{- end }}
         # Predefined tests have no rule UID and supply dummy link targets.
+        # A lone alert's summary is already the title.
         text: |
-          {{ range .Alerts }}{{ .Labels.alertname }} - {{ .Status }}
+          {{ $single := eq (len .Alerts) 1 }}{{ range .Alerts }}{{ .Labels.alertname }} - {{ .Status }}
           {{ if or (eq .Labels.alertname "DatasourceNoData") (eq .Labels.alertname "DatasourceError") }}Monitoring failure for {{ .Labels.rulename }} (datasource {{ .Labels.datasource_uid }}).
-          {{ else }}{{ .Annotations.summary }}
-          {{ if eq .Status "resolved" }}{{ with .Annotations.grafana_state_reason }}Grafana resolved this alert with reason {{ . }}. Recovery is not confirmed.
+          {{ else }}{{ if not $single }}{{ .Annotations.summary }}
+          {{ end }}{{ if eq .Status "resolved" }}{{ with .Annotations.grafana_state_reason }}Grafana resolved this alert with reason {{ . }}. Recovery is not confirmed.
           {{ else }}{{ with .Annotations.resolution }}{{ . }}{{ else }}The alert condition cleared.{{ end }}
           {{ end }}
           {{ else }}{{ .Annotations.description }}
