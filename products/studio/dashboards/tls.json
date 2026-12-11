@@ -1,0 +1,1175 @@
+{
+  "uid": "altinn-studio-tls",
+  "title": "Altinn Studio - TLS",
+  "description": "TLS versions, cipher suites, key exchange groups and certificate expiry where TLS ends: Studio's load balancer and Traefik, the ingress of every service owner's runtime cluster. The two sources are shown together under the semantic conventions' names; Source tells them apart. The load balancer's figures come from the http.server.request.duration the Studio gateway makes from its spans. Traefik's come from its traefik_entrypoint_requests_tls_total, whose tls_version and tls_cipher are shown as tls.protocol.version and tls.cipher; it has no key exchange group, so those figures are the load balancer's only. Both count requests, not TLS handshakes, so a client that sends many requests over one connection counts many times. Certificate expiry comes from the Studio router's tls_check (tlscheck.time_left) and Traefik's traefik_tls_certs_not_after. The load balancer has no service owner, so a service owner filter leaves it out. Datasource UIDs are pinned, matching the other Altinn Studio dashboards.",
+  "tags": [
+    "altinn-studio",
+    "tls"
+  ],
+  "editable": false,
+  "schemaVersion": 42,
+  "refresh": "5m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "graphTooltip": 1,
+  "timepicker": {
+    "refresh_intervals": [
+      "1m",
+      "5m",
+      "15m",
+      "1h"
+    ]
+  },
+  "links": [
+    {
+      "asDropdown": true,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [
+        "altinn-studio"
+      ],
+      "targetBlank": false,
+      "title": "Studio dashboards",
+      "type": "dashboards"
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "env",
+        "label": "Environment",
+        "description": "Environment (deployment.environment.name): Studio's dev, staging and prod, and the runtime environments.",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "altinn-studio-metrics"
+        },
+        "query": {
+          "qryType": 1,
+          "query": "label_values({__name__=~\"tlscheck.time_left|traefik_tls_certs_not_after\"}, \"deployment.environment.name\")",
+          "refId": "env"
+        },
+        "definition": "label_values({__name__=~\"tlscheck.time_left|traefik_tls_certs_not_after\"}, \"deployment.environment.name\")",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": [
+            "prod"
+          ],
+          "value": [
+            "prod"
+          ]
+        },
+        "sort": 1
+      },
+      {
+        "name": "source",
+        "label": "Source",
+        "description": "Where TLS ends: Studio's load balancer, or Traefik in the service owners' runtime clusters.",
+        "type": "custom",
+        "query": "Studio,Runtime",
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "name": "service_owner",
+        "label": "Service owner",
+        "description": "Service owner whose runtime cluster Traefik runs in (altinn.service_owner). The load balancer has none, so selecting one leaves it out.",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "altinn-studio-metrics"
+        },
+        "query": {
+          "qryType": 1,
+          "query": "label_values({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}, \"altinn.service_owner\")",
+          "refId": "service_owner"
+        },
+        "definition": "label_values({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}, \"altinn.service_owner\")",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "TLS requests",
+      "description": "TLS requests in the time range, at the load balancer and at Traefik.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "sum(label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.protocol.version\", \"tls.curve\", \"tls.cipher\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\"}[$__range])), \"source\", \"Studio\"), label_set(label_move(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_version, tls_cipher) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__range])), \"tls_version\", \"tls.protocol.version\"), \"tls_cipher\", \"tls.cipher\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\"))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "TLS 1.2",
+      "description": "Share of the TLS requests in the time range that came over TLS 1.2 rather than 1.3.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "sum(label_match(label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.protocol.version\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\"}[$__range])), \"source\", \"Studio\"), label_set(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_version) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__range])), \"tls_version\", \"tls.protocol.version\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\"), \"tls.protocol.version\", \"1\\\\.2\")) / sum(label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.protocol.version\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\"}[$__range])), \"source\", \"Studio\"), label_set(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_version) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__range])), \"tls_version\", \"tls.protocol.version\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\"))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "0",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "CBC cipher suites",
+      "description": "TLS requests in the time range over a CBC cipher suite. Traefik's TLS options still allow TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256; the load balancer offers none. Zero means removing it cuts off no client seen here.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "sum(label_match(label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.cipher\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\"}[$__range])), \"source\", \"Studio\"), label_set(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_cipher) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__range])), \"tls_cipher\", \"tls.cipher\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\"), \"tls.cipher\", \".*_CBC_.*\"))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "No ML-KEM",
+      "description": "Share of the load balancer's TLS requests in the time range whose key exchange had no post-quantum part, such as X25519 rather than X25519MLKEM768. Traefik does not record the key exchange group, so this is the load balancer's only, whatever Source is set to.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "sum(increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.curve\"!=\"\", \"tls.curve\"!~\".*MLKEM.*\"}[$__range])) / sum(increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.curve\"!=\"\"}[$__range]))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "0",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Days to next expiry",
+      "description": "Days until the first of the selected certificates expires.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "min(label_match(label_match(union(label_set(min by (\"deployment.environment.name\", \"tlscheck.target\", \"tlscheck.x509.cn\") (last_over_time({\"tlscheck.time_left\", \"deployment.environment.name\"=~\"$env\"}[10m])) / 86400, \"source\", \"Studio\"), label_set(label_move((min by (\"deployment.environment.name\", \"altinn.service_owner\", \"cn\") (last_over_time({\"traefik_tls_certs_not_after\", \"deployment.environment.name\"=~\"$env\"}[10m])) - time()) / 86400, \"cn\", \"tlscheck.x509.cn\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\"))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "-",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 14
+              },
+              {
+                "color": "green",
+                "value": 30
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Under 30 days left",
+      "description": "Certificates that expire within 30 days.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "count(label_match(label_match(union(label_set(min by (\"deployment.environment.name\", \"tlscheck.target\", \"tlscheck.x509.cn\") (last_over_time({\"tlscheck.time_left\", \"deployment.environment.name\"=~\"$env\"}[10m])) / 86400, \"source\", \"Studio\"), label_set(label_move((min by (\"deployment.environment.name\", \"altinn.service_owner\", \"cn\") (last_over_time({\"traefik_tls_certs_not_after\", \"deployment.environment.name\"=~\"$env\"}[10m])) - time()) / 86400, \"cn\", \"tlscheck.x509.cn\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\") < 30)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "0",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "row",
+      "title": "Requests",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "TLS 1.2 share",
+      "description": "Share of each source's TLS requests that came over TLS 1.2.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 8,
+        "h": 8
+      },
+      "interval": "1m",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "sum by (source) (label_match(label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.protocol.version\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)), \"source\", \"Studio\"), label_set(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_version) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)), \"tls_version\", \"tls.protocol.version\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\"), \"tls.protocol.version\", \"1\\\\.2\")) / sum by (source) (label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.protocol.version\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)), \"source\", \"Studio\"), label_set(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_version) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)), \"tls_version\", \"tls.protocol.version\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\"))",
+          "legendFormat": "{{source}}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "max": 1
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "TLS versions",
+      "description": "Share of the TLS requests per TLS version.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 5,
+        "w": 8,
+        "h": 8
+      },
+      "interval": "1m",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "sum by (\"tls.protocol.version\") (label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.protocol.version\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)), \"source\", \"Studio\"), label_set(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_version) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)), \"tls_version\", \"tls.protocol.version\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\"))",
+          "legendFormat": "TLS {{tls.protocol.version}}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 70,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "percent",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Key exchange groups",
+      "description": "Share of the load balancer's TLS requests per key exchange group. X25519MLKEM768 is post-quantum. Traefik does not record the group.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 5,
+        "w": 8,
+        "h": 8
+      },
+      "interval": "1m",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "sum by (\"tls.curve\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.curve\"!=\"\"}[$__rate_interval]) / ($__rate_interval_ms / 1000))",
+          "legendFormat": "{{tls.curve}}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 70,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "percent",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Cipher suites",
+      "description": "Share of the TLS requests per cipher suite, by its IANA name.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 8
+      },
+      "interval": "1m",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "sum by (\"tls.cipher\") (label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.cipher\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)), \"source\", \"Studio\"), label_set(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_cipher) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)), \"tls_cipher\", \"tls.cipher\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\"))",
+          "legendFormat": "{{tls.cipher}}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 70,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "percent",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "By source, version and cipher suite",
+      "description": "TLS requests in the time range per source, environment and service owner, TLS version, key exchange group and cipher suite, with each row's share of that source's requests in that environment, or that service owner's. Filter on TLS 1.2 or a CBC suite to see whose clients a change would affect. Traefik does not record the key exchange group.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.protocol.version\", \"tls.curve\", \"tls.cipher\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\"}[$__range])), \"source\", \"Studio\"), label_set(label_move(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_version, tls_cipher) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__range])), \"tls_version\", \"tls.protocol.version\"), \"tls_cipher\", \"tls.cipher\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "B",
+          "expr": "label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.protocol.version\", \"tls.curve\", \"tls.cipher\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\"}[$__range])), \"source\", \"Studio\"), label_set(label_move(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_version, tls_cipher) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__range])), \"tls_version\", \"tls.protocol.version\"), \"tls_cipher\", \"tls.cipher\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\") / on (\"source\", \"deployment.environment.name\", \"altinn.service_owner\") group_left sum by (\"source\", \"deployment.environment.name\", \"altinn.service_owner\") (label_match(label_match(union(label_set(sum by (\"deployment.environment.name\", \"tls.protocol.version\", \"tls.curve\", \"tls.cipher\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"studio-loadbalancer\", \"deployment.environment.name\"=~\"$env\", \"tls.protocol.version\"!=\"\"}[$__range])), \"source\", \"Studio\"), label_set(label_move(label_move(sum by (\"deployment.environment.name\", \"altinn.service_owner\", tls_version, tls_cipher) (increase_pure({\"traefik_entrypoint_requests_tls_total\", \"deployment.environment.name\"=~\"$env\"}[$__range])), \"tls_version\", \"tls.protocol.version\"), \"tls_cipher\", \"tls.cipher\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "source": 0,
+              "deployment.environment.name": 1,
+              "altinn.service_owner": 2,
+              "tls.protocol.version": 3,
+              "tls.curve": 4,
+              "tls.cipher": 5,
+              "Value #A": 6,
+              "Value #B": 7
+            },
+            "renameByName": {
+              "source": "Source",
+              "deployment.environment.name": "Environment",
+              "altinn.service_owner": "Service owner",
+              "tls.protocol.version": "TLS version",
+              "tls.curve": "Key exchange",
+              "tls.cipher": "Cipher suite",
+              "Value #A": "Requests",
+              "Value #B": "Share"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true,
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Source"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Environment"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Service owner"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "TLS version"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Key exchange"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "noValue",
+                "value": "0"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Share"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Requests",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "type": "row",
+      "title": "Certificates",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "Certificates",
+      "description": "Days left on each certificate: those the load balancer serves on Studio's and preview's hosts, as the Studio router's tls_check finds them when it connects as a client does, and those Traefik holds in each service owner's cluster, from Traefik's own gauge.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "label_match(label_match(union(label_set(min by (\"deployment.environment.name\", \"tlscheck.target\", \"tlscheck.x509.cn\") (last_over_time({\"tlscheck.time_left\", \"deployment.environment.name\"=~\"$env\"}[10m])) / 86400, \"source\", \"Studio\"), label_set(label_move((min by (\"deployment.environment.name\", \"altinn.service_owner\", \"cn\") (last_over_time({\"traefik_tls_certs_not_after\", \"deployment.environment.name\"=~\"$env\"}[10m])) - time()) / 86400, \"cn\", \"tlscheck.x509.cn\"), \"source\", \"Runtime\")), \"source\", \"$source\"), \"altinn.service_owner\", \"$service_owner\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "source": 0,
+              "deployment.environment.name": 1,
+              "altinn.service_owner": 2,
+              "tlscheck.x509.cn": 3,
+              "tlscheck.target": 4,
+              "Value": 5
+            },
+            "renameByName": {
+              "source": "Source",
+              "deployment.environment.name": "Environment",
+              "altinn.service_owner": "Service owner",
+              "tlscheck.x509.cn": "Certificate",
+              "tlscheck.target": "Host",
+              "Value": "Days left"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true,
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Source"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Environment"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Service owner"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Days left"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 14
+                    },
+                    {
+                      "color": "green",
+                      "value": 30
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Days left",
+            "desc": false
+          }
+        ]
+      }
+    }
+  ]
+}
