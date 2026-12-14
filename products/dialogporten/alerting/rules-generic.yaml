@@ -3331,8 +3331,8 @@ spec:
       Env: Prod
       Product: Dialogporten
     annotations:
-      description: 'Percentage of time the Redis server thread is busy (serverLoad, highest 1-minute value in the last 5 minutes); fires above 90 with no pending period. Signs of impact: FusionCache timeout and backplane warnings, and higher p95 on webapi-so, webapi-eu and graphql. Ref: dialogporten#4391.'
-      summary: Redis server load peaked at {{ printf "%.0f" $values.B.Value }}% in the last 5 minutes (threshold 90%).
+      description: 'Percentage of time the Redis server thread is busy (serverLoad). Fires when at least 2 of the last 5 one-minute maxima are 50 or more (E counts them), with no pending period. Signs of impact: FusionCache timeout and backplane warnings, and higher p95 on webapi-so, webapi-eu and graphql. Ref: dialogporten#4391.'
+      summary: Redis server load was 50% or higher in {{ printf "%.0f" $values.E.Value }} of the last 5 minutes (peak {{ printf "%.0f" $values.B.Value }}%).
     notificationSettings:
       receiver: Dialogporten Slack Generic Prod
     data:
@@ -3403,6 +3403,8 @@ spec:
         maxDataPoints: 43200
         reducer: max
         refId: B
+        settings:
+          mode: dropNN
         type: reduce
     - refId: C
       queryType: ''
@@ -3414,7 +3416,7 @@ spec:
         conditions:
         - evaluator:
             params:
-            - 90
+            - 1
             type: gt
           operator:
             type: and
@@ -3428,11 +3430,44 @@ spec:
         datasource:
           type: __expr__
           uid: __expr__
-        expression: B
+        expression: E
         intervalMs: 1000
         maxDataPoints: 43200
         refId: C
         type: threshold
+    - refId: D
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: $A >= 50
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: D
+        type: math
+    - refId: E
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: D
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: sum
+        refId: E
+        settings:
+          mode: dropNN
+        type: reduce
   - uid: cee1e3b9381dsa
     title: Dialogporten Service CPU Usage Prod
     condition: C
