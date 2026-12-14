@@ -2943,6 +2943,82 @@
         }
       },
       "links": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Traces dropped before sampling",
+      "description": "Traces a gateway dropped before its tail sampling decided on them, because it already held num_traces traces (otelcol_processor_tail_sampling_sampling_trace_dropped_too_early). Empty when nothing was dropped: anything here is lost, whatever the sampling would have decided.",
+      "id": 42,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "altinn-studio-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 104,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "altinn-studio-metrics"
+          },
+          "refId": "A",
+          "expr": "label_replace(sum by (Env, cluster, service_owner, collector) (label_move(increase(otelcol_processor_tail_sampling_sampling_trace_dropped_too_early[$__interval]), \"deployment.environment.name\", \"Env\", \"k8s.cluster.name\", \"cluster\", \"altinn.service_owner\", \"service_owner\", \"k8s.deployment.name\", \"collector\")), \"collector\", \"$1\", \"collector\", \"otel-(.+)-collector\") > 0",
+          "legendFormat": "{{Env}} {{cluster}} {{service_owner}} {{collector}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "interval": "1m",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "links": []
     }
   ]
 }

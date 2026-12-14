@@ -354,6 +354,89 @@ spec:
             maxDataPoints: 43200
             refId: C
             type: threshold
+    - uid: studio-obs-collector-tail-sampling-drops
+      title: Telemetry gateway dropping traces before sampling them
+      condition: C
+      # A drop is already data loss, so do not add a pending period.
+      for: 0s
+      # A missing series is no failure: a counter may appear only once it has counted
+      # something, and the stack's own failure is studio-obs-agent-queue-drops-prod's to report.
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: Observability
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The {{ index $labels "k8s.deployment.name" }} in {{ index $labels "k8s.cluster.name" }} dropped traces before sampling them'
+        description: >-
+          More new traces reached the gateway within its tail sampling's decision wait than
+          num_traces lets it hold, so it dropped the oldest before deciding on them, and they are
+          lost whatever it would have decided. num_traces is in tail_sampling in altinn-studio's
+          infra/observability/base/gateway.yaml.
+        resolution: >-
+          No traces were dropped before sampling in the last 5 minutes. The traces already
+          dropped are lost.
+        __dashboardUid__: altinn-studio-observability
+        __panelId__: "42"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        # One message per environment, so the title names it.
+        group_by: [alertname, grafana_folder, Env]
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # Match panel 42 with a fixed window. Env, from the collector's environment,
+            # names it in the notification's title.
+            expr: >-
+              label_map(
+                label_move(
+                  sum by ("deployment.environment.name", "k8s.cluster.name", "altinn.service_owner", "k8s.deployment.name") (
+                    increase(otelcol_processor_tail_sampling_sampling_trace_dropped_too_early{"deployment.environment.name"=~"prod|tt02"}[5m])
+                  ),
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
     - uid: studio-obs-heartbeat
       title: Observability self-monitoring stopped
       condition: C
