@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: grafana
+generatorOptions:
+  disableNameSuffixHash: true
+resources:
+  - application-gateway.yaml
+  - container-apps.yaml
+  - exceptions-and-failed-requests.yaml
+  - fordeling-mellom-enheter.yaml
+  - overview.yaml
+  - postgresql-flexible-server.yaml
+  - redis.yaml
+configMapGenerator:
+  - name: dashboard-arbeidsflate-application-gateway
+    files:
+      - application-gateway.json
+  - name: dashboard-arbeidsflate-container-apps
+    files:
+      - container-apps.json
+  - name: dashboard-arbeidsflate-exceptions-and-failed-requests
+    files:
+      - exceptions-and-failed-requests.json
+  - name: dashboard-arbeidsflate-fordeling-mellom-enheter
+    files:
+      - fordeling-mellom-enheter.json
+  - name: dashboard-arbeidsflate-overview
+    files:
+      - overview.json
+  - name: dashboard-arbeidsflate-postgresql-flexible-server
+    files:
+      - postgresql-flexible-server.json
+  - name: dashboard-arbeidsflate-redis
+    files:
+      - redis.json

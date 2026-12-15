@@ -1,0 +1,14 @@
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: external-grafana-arbeidsflate-postgresql-flexible-server
+  namespace: grafana
+spec:
+  folderRef: external-grafana-arbeidsflate
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  configMapRef:
+    name: dashboard-arbeidsflate-postgresql-flexible-server
+    key: postgresql-flexible-server.json
