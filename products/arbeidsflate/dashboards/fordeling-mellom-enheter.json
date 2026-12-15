@@ -1,0 +1,142 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Brukes for å se fordeling mellom mobil, nettbrett og desktop basert på viewport",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "azure-monitor-oob"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "pieType": "pie",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "sort": "desc",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.8",
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "dashboardTime": true,
+            "mode": "raw",
+            "query": "pageViews\n| where $__timeFilter(timestamp)\n| extend Bredde = toint(customDimensions[\"viewport.width\"])\n| where isnotnull(Bredde)\n| summarize Mobil = dcountif(user_Id, Bredde < 768),\n            Nettbrett = dcountif(user_Id, Bredde >= 768 and Bredde < 1024),\n            PC = dcountif(user_Id, Bredde >= 1024)",
+            "resources": [
+              "/subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-fe-prod-rg/providers/Microsoft.Insights/components/dp-fe-prod-applicationInsights"
+            ],
+            "resultFormat": "logs",
+            "timeColumn": "timestamp"
+          },
+          "azureMonitor": {
+            "allowedTimeGrainsMs": [],
+            "dimensionFilters": [],
+            "metricNamespace": "microsoft.insights/components",
+            "region": "norwayeast",
+            "resources": [
+              {
+                "metricNamespace": "Microsoft.Insights/components",
+                "region": "norwayeast",
+                "resourceGroup": "dp-fe-prod-rg",
+                "resourceName": "dp-fe-prod-applicationInsights",
+                "subscription": "c595f787-450d-4c57-84fa-abc5f95d5459"
+              }
+            ],
+            "timeGrain": "auto"
+          },
+          "azureTraces": {
+            "resultFormat": "table",
+            "traceTypes": [
+              "availabilityResults",
+              "dependencies",
+              "customEvents",
+              "exceptions",
+              "pageViews",
+              "requests",
+              "traces"
+            ]
+          },
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "azure-monitor-oob"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A",
+          "subscription": "c595f787-450d-4c57-84fa-abc5f95d5459"
+        }
+      ],
+      "title": "Enhet",
+      "type": "piechart"
+    }
+  ],
+  "preload": false,
+  "schemaVersion": 42,
+  "tags": [],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-1y",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Fordeling mellom enheter",
+  "uid": "exmhq94",
+  "weekStart": ""
+}

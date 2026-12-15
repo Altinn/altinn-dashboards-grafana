@@ -1,0 +1,14 @@
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: external-grafana-arbeidsflate-container-apps
+  namespace: grafana
+spec:
+  folderRef: external-grafana-arbeidsflate
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  configMapRef:
+    name: dashboard-arbeidsflate-container-apps
+    key: container-apps.json
