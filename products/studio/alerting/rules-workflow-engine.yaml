@@ -9,6 +9,8 @@ spec:
   instanceSelector:
     matchLabels:
       dashboards: external-grafana
+  # VictoriaMetrics evaluates current data 30 seconds behind wall time. With the minute
+  # between evaluations, a new condition typically takes another 30 to 90 seconds to fire.
   interval: 1m
   rules:
     # The original rule UIDs retain their TT02 suffix so Grafana updates them in place.
@@ -37,8 +39,10 @@ spec:
         __panelId__: "112"
       notificationSettings:
         receiver: Studio Slack Critical
-        group_by: ["..."]
-        group_wait: 0s
+        group_by: [alertname, grafana_folder, Env]
+        # Give Grafana time to group all owners from the same evaluation before the first post.
+        group_wait: 10s
+        group_interval: 1m
         repeat_interval: 24h
       data:
         - refId: A
@@ -115,8 +119,9 @@ spec:
         __panelId__: "112"
       notificationSettings:
         receiver: Studio Slack Critical
-        group_by: ["..."]
-        group_wait: 0s
+        group_by: [alertname, grafana_folder, Env]
+        group_wait: 10s
+        group_interval: 1m
         repeat_interval: 4h
       data:
         - refId: A
@@ -193,8 +198,9 @@ spec:
         __panelId__: "112"
       notificationSettings:
         receiver: Studio Slack Critical
-        group_by: ["..."]
-        group_wait: 0s
+        group_by: [alertname, grafana_folder, Env]
+        group_wait: 10s
+        group_interval: 1m
         repeat_interval: 4h
       data:
         - refId: A
@@ -270,7 +276,7 @@ spec:
         Product: Studio
         Severity: Critical
       annotations:
-        summary: 'No Workflow Engine process for {{ index $labels "altinn.service_owner" }} has reported for a minute'
+        summary: 'No Workflow Engine process for {{ index $labels "altinn.service_owner" }} has reported for over a minute'
         description: >-
           The engine normally reports every 15 seconds. Check its pods in {{ index $labels "k8s.cluster.name" }}.
           If other workloads also stopped reporting, check the cluster and its telemetry collectors.
@@ -280,8 +286,9 @@ spec:
         __panelId__: "112"
       notificationSettings:
         receiver: Studio Slack Critical
-        group_by: ["..."]
-        group_wait: 0s
+        group_by: [alertname, grafana_folder, Env]
+        group_wait: 10s
+        group_interval: 1m
         repeat_interval: 24h
       data:
         - refId: A
@@ -346,7 +353,7 @@ spec:
         Product: Studio
         Severity: Critical
       annotations:
-        summary: 'No Workflow Engine process for {{ index $labels "altinn.service_owner" }} has reported for 10 minutes'
+        summary: 'No Workflow Engine process for {{ index $labels "altinn.service_owner" }} has reported for over 10 minutes'
         description: >-
           Workflows may have stalled. Check the engine pods in {{ index $labels "k8s.cluster.name" }}.
           If other workloads also stopped reporting, check the cluster and its telemetry collectors.
@@ -356,8 +363,9 @@ spec:
         __panelId__: "112"
       notificationSettings:
         receiver: Studio Slack Critical
-        group_by: ["..."]
-        group_wait: 0s
+        group_by: [alertname, grafana_folder, Env]
+        group_wait: 10s
+        group_interval: 1m
         repeat_interval: 24h
       data:
         - refId: A
