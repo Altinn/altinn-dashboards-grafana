@@ -2,6 +2,8 @@
 # 4 of 4 rules are paused. A paused rule is evaluated on the old company Grafana
 # instance and regenerated from it, so it is edited there. Setting isPaused to false moves the rule
 # here, and from then on it is edited in this file.
+# The Test, YT01 and Staging rules (cen16rjgueuiob, aen1759ocp4owb, aen177fz03z0gb) are also paused on
+# the old instance, so nothing evaluates them anywhere.
 ---
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaAlertRuleGroup
