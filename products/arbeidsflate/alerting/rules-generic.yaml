@@ -1,0 +1,2205 @@
+# Do not change a uid: a new uid creates a second rule, and the old one is deleted with the group.
+# 19 of 19 rules are paused. A paused rule is evaluated on the old company Grafana
+# instance and regenerated from it, so it is edited there. Setting isPaused to false moves the rule
+# here, and from then on it is edited in this file.
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaAlertRuleGroup
+metadata:
+  name: arbeidsflate-generic
+  namespace: grafana
+spec:
+  name: Generic
+  folderRef: external-grafana-arbeidsflate
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  interval: 5m
+  rules:
+  - uid: fevo4xdnc3thcf
+    title: Arbeidsflate BFF CPU Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: Wh6Si5g4a
+      __panelId__: '33'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: CpuPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-fe-prod-rg
+            resourceName: dp-fe-prod-bff
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: ceuv4de0ix9fkb
+    title: Arbeidsflate Postgres CPU Usage Test
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Test
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: dec85ioehih34a
+      __panelId__: '2'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: cpu_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.DBforPostgreSQL/flexibleServers
+            region: norwayeast
+            resourceGroup: dp-fe-test-rg
+            resourceName: dp-fe-test-postgres
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: ceuv4hsuzyyv4c
+    title: Arbeidsflate Postgres CPU Usage YT01
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: YT01
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: dec85ioehih34a
+      __panelId__: '2'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: cpu_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.DBforPostgreSQL/flexibleServers
+            region: norwayeast
+            resourceGroup: dp-fe-yt01-rg
+            resourceName: dp-fe-yt01-postgres
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: deuv4njels0sge
+    title: Arbeidsflate Postgres CPU Usage Staging
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: dec85ioehih34a
+      __panelId__: '2'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: cpu_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.DBforPostgreSQL/flexibleServers
+            region: norwayeast
+            resourceGroup: dp-fe-staging-rg
+            resourceName: dp-fe-staging-postgres
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: feuvgjsqyswzkd
+    title: Arbeidsflate Postgres Memory Usage Test
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Test
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: dec85ioehih34a
+      __panelId__: '2'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: memory_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.DBforPostgreSQL/flexibleServers
+            region: norwayeast
+            resourceGroup: dp-fe-test-rg
+            resourceName: dp-fe-test-postgres
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: deuvgm49n30g0e
+    title: Arbeidsflate Postgres Memory Usage YT01
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: YT01
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: dec85ioehih34a
+      __panelId__: '2'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: memory_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.DBforPostgreSQL/flexibleServers
+            region: norwayeast
+            resourceGroup: dp-fe-yt01-rg
+            resourceName: dp-fe-yt01-postgres
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: ceuvgp4yf3apsb
+    title: Arbeidsflate Postgres Memory Usage Staging
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: dec85ioehih34a
+      __panelId__: '2'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: memory_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.DBforPostgreSQL/flexibleServers
+            region: norwayeast
+            resourceGroup: dp-fe-staging-rg
+            resourceName: dp-fe-staging-postgres
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: beuvgyh6a0lq8c
+    title: Arbeidsflate BFF Memory Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: Wh6Si5g4z
+      __panelId__: '68'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: MemoryPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-fe-prod-rg
+            resourceName: dp-fe-prod-bff
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: aevnkaarurrwge
+    title: Arbeidsflate Postgres Memory Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: dec85ioehih34a
+      __panelId__: '2'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: memory_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.DBforPostgreSQL/flexibleServers
+            region: norwayeast
+            resourceGroup: dp-fe-prod-rg
+            resourceName: dp-fe-prod-postgres
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: eevnke7wd924ga
+    title: Arbeidsflate Postgres CPU Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: dec85ioehih34a
+      __panelId__: '2'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: cpu_percent
+          metricNamespace: microsoft.dbforpostgresql/flexibleservers
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.DBforPostgreSQL/flexibleServers
+            region: norwayeast
+            resourceGroup: dp-fe-prod-rg
+            resourceName: dp-fe-prod-postgres
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: eevnq73mezitca
+    title: Arbeidsflate Redis CPU Usage Test
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Test
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: xDLNRKUWa
+      __panelId__: '9'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: percentProcessorTime
+          metricNamespace: microsoft.cache/redis
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Cache/Redis
+            region: norwayeast
+            resourceGroup: dp-fe-test-rg
+            resourceName: dp-fe-test-redis
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: cevnqc5ojkcn4f
+    title: Arbeidsflate Redis CPU Usage Staging
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: xDLNRKUWa
+      __panelId__: '9'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: percentProcessorTime
+          metricNamespace: microsoft.cache/redis
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Cache/Redis
+            region: norwayeast
+            resourceGroup: dp-fe-staging-rg
+            resourceName: dp-fe-staging-redis
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: cevnregew0npca
+    title: Arbeidsflate Redis CPU Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: xDLNRKUWa
+      __panelId__: '9'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Maximum
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters: []
+          metricName: percentProcessorTime
+          metricNamespace: microsoft.cache/redis
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Cache/Redis
+            region: norwayeast
+            resourceGroup: dp-fe-prod-rg
+            resourceName: dp-fe-prod-redis
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: eevo3audns16ob
+    title: Arbeidsflate BFF Memory Usage Staging
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: Wh6Si5g4a
+      __panelId__: '33'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: MemoryPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-fe-staging-rg
+            resourceName: dp-fe-staging-bff
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: devo4bmlsxmgwe
+    title: Arbeidsflate BFF CPU Usage Staging
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: Wh6Si5g4a
+      __panelId__: '33'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: ''
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: CpuPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-fe-staging-rg
+            resourceName: dp-fe-staging-bff
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: eevo5b2tgetc0c
+    title: Arbeidsflate Frontend Memory Usage Staging
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: Wh6Si5g4a
+      __panelId__: '33'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: microsoft.app/containerapps
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: MemoryPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-fe-staging-rg
+            resourceName: dp-fe-staging-frontend
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: bevo5dz5q5szke
+    title: Arbeidsflate Frontend Memory Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: Wh6Si5g4a
+      __panelId__: '33'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: microsoft.app/containerapps
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: MemoryPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-fe-prod-rg
+            resourceName: dp-fe-prod-frontend
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: fevo5pqg1siyoe
+    title: Arbeidsflate Frontend CPU Usage Staging
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Staging
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: Wh6Si5g4a
+      __panelId__: '33'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: microsoft.app/containerapps
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: CpuPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-fe-staging-rg
+            resourceName: dp-fe-staging-frontend
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: eevo5st14wiyoe
+    title: Arbeidsflate Frontend CPU Usage Prod
+    condition: C
+    for: 5m
+    noDataState: KeepLast
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Generic
+      Env: Prod
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: Wh6Si5g4a
+      __panelId__: '33'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Generic Prod
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: microsoft.app/containerapps
+          dimensionFilters:
+          - dimension: podName
+            filters: []
+            operator: eq
+          metricName: CpuPercentage
+          metricNamespace: microsoft.app/containerapps
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.App/containerApps
+            region: norwayeast
+            resourceGroup: dp-fe-prod-rg
+            resourceName: dp-fe-prod-frontend
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params: []
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 80
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold

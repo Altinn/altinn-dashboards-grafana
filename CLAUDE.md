@@ -85,7 +85,7 @@ machinery.**
 | Namespace | `grafana` |
 | Instance binding | `instanceSelector: { matchLabels: { dashboards: external-grafana } }` |
 | Folder | `folderRef: external-grafana-<product>` (rules + dashboards share it) |
-| Labels on every rule | `Product`, `Env`, plus `AlertType`/`Severity` as needed. Use the environment names the product's own platform uses — Dialogporten's own Azure envs are `Test`/`YT01`/`Staging`/`Prod`; products hosted in dis-core (infoportal, ki-norge) use `AT22`/`AT23`/`TT02`/`Prod`, matching the dashboards and how the teams speak |
+| Labels on every rule | `Product`, `Env`, plus `AlertType`/`Severity` as needed. Use the environment names the product's own platform uses — Dialogporten's and Arbeidsflate's own Azure envs are `Test`/`YT01`/`Staging`/`Prod`; products hosted in dis-core (infoportal, ki-norge) use `AT22`/`AT23`/`TT02`/`Prod`, matching the dashboards and how the teams speak |
 | Contact point | human name in `spec.name` (rules reference this string); DNS-safe `metadata.name` |
 | Routing | per-rule `notificationSettings.receiver: "<human contact-point name>"` (Option A) |
 | Rule `for` | **required by the CRD** on every rule. UI export omits it → add `for: 0s` |
@@ -115,6 +115,11 @@ The webhook value is **never in git** (public repo). The chain:
            name: grafana-slack-webhooks
            key: <product>          # == secretKey above
    ```
+
+Dialogporten and Arbeidsflate instead own an ExternalSecret in
+`products/<product>/alerting/external-secret.yaml` (target `grafana-<product>-alerting`), because
+they read several vault secrets and one missing vault secret fails a whole ExternalSecret. Their
+contact points read that Secret, and they have no entry in `grafana-slack-webhooks`.
 
 ## Datasource conventions
 

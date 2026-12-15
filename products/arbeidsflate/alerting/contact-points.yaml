@@ -1,0 +1,163 @@
+# Secure settings (webhook URLs, keys) are injected from Kubernetes Secrets at reconcile
+# time through valuesFrom. They are never in git or in the published artifact.
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: arbeidsflate-availability-prod-altinn-critical-vakttelefon
+  namespace: grafana
+spec:
+  name: Arbeidsflate Availability Prod + Altinn Critical + Vakttelefon
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+  - type: slack
+    disableResolveMessage: false
+    settings: {}
+    valuesFrom:
+    - targetPath: url
+      valueFrom:
+        secretKeyRef:
+          name: grafana-arbeidsflate-alerting
+          key: slack-prod
+  - type: slack
+    disableResolveMessage: false
+    settings:
+      footer: '{{ template "dialogporten.slack.footer" . }}'
+      text: '{{ template "dialogporten.slack.dispatch.body" . }}'
+      title: '{{ template "dialogporten.slack.notitle" . }}'
+    valuesFrom:
+    - targetPath: url
+      valueFrom:
+        secretKeyRef:
+          name: grafana-arbeidsflate-alerting
+          key: slack-altinn-alerts-prod-critical
+  - type: opsgenie
+    disableResolveMessage: false
+    settings:
+      apiUrl: https://api.eu.opsgenie.com/v2/alerts
+      autoClose: true
+      description: 'Check #altinn-alerts-prod-critical in Slack for details'
+      message: '{{ .CommonLabels.Product }}: {{ .CommonLabels.alertname }}'
+      overridePriority: true
+      sendTagsAs: details
+    valuesFrom:
+    - targetPath: apiKey
+      valueFrom:
+        secretKeyRef:
+          name: grafana-arbeidsflate-alerting
+          key: opsgenie-api-key
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: arbeidsflate-slack-availability
+  namespace: grafana
+spec:
+  name: Arbeidsflate Slack Availability
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+  - type: slack
+    disableResolveMessage: false
+    settings: {}
+    valuesFrom:
+    - targetPath: url
+      valueFrom:
+        secretKeyRef:
+          name: grafana-arbeidsflate-alerting
+          key: slack-nonprod
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: arbeidsflate-slack-exceptions
+  namespace: grafana
+spec:
+  name: Arbeidsflate Slack Exceptions
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+  - type: slack
+    disableResolveMessage: true
+    settings: {}
+    valuesFrom:
+    - targetPath: url
+      valueFrom:
+        secretKeyRef:
+          name: grafana-arbeidsflate-alerting
+          key: slack-nonprod
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: arbeidsflate-slack-exceptions-prod
+  namespace: grafana
+spec:
+  name: Arbeidsflate Slack Exceptions Prod
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+  - type: slack
+    disableResolveMessage: true
+    settings:
+      text: '{{ template "arbeidsflate.slack.exceptions.body" . }}'
+      title: '{{ template "arbeidsflate.slack.exceptions.title" . }}'
+    valuesFrom:
+    - targetPath: url
+      valueFrom:
+        secretKeyRef:
+          name: grafana-arbeidsflate-alerting
+          key: slack-prod
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: arbeidsflate-slack-generic
+  namespace: grafana
+spec:
+  name: Arbeidsflate Slack Generic
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+  - type: slack
+    disableResolveMessage: false
+    settings: {}
+    valuesFrom:
+    - targetPath: url
+      valueFrom:
+        secretKeyRef:
+          name: grafana-arbeidsflate-alerting
+          key: slack-nonprod
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: arbeidsflate-slack-generic-prod
+  namespace: grafana
+spec:
+  name: Arbeidsflate Slack Generic Prod
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  resyncPeriod: 10m0s
+  receivers:
+  - type: slack
+    disableResolveMessage: false
+    settings: {}
+    valuesFrom:
+    - targetPath: url
+      valueFrom:
+        secretKeyRef:
+          name: grafana-arbeidsflate-alerting
+          key: slack-prod

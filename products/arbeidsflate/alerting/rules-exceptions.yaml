@@ -1,0 +1,368 @@
+# Do not change a uid: a new uid creates a second rule, and the old one is deleted with the group.
+# 4 of 4 rules are paused. A paused rule is evaluated on the old company Grafana
+# instance and regenerated from it, so it is edited there. Setting isPaused to false moves the rule
+# here, and from then on it is edited in this file.
+# The Test, YT01 and Staging rules (cen16rjgueuiob, aen1759ocp4owb, aen177fz03z0gb) are also paused on
+# the old instance, so nothing evaluates them anywhere.
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaAlertRuleGroup
+metadata:
+  name: arbeidsflate-exceptions
+  namespace: grafana
+spec:
+  name: Exceptions
+  folderRef: external-grafana-arbeidsflate
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  interval: 5m
+  rules:
+  - uid: cen16rjgueuiob
+    title: Exceptions Staging
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Exception
+      Env: Staging
+      Product: Arbeidsflate
+    annotations:
+      Count: '{{ $values.A.Value }}'
+      appInsightsURL: https://portal.azure.com/#@ai-dev.no/resource/subscriptions/e4926efc-0577-47b3-9c3d-757925630eca/resourceGroups/dp-fe-staging-rg/providers/microsoft.insights/components/dp-fe-staging-applicationInsights/searchV1
+    notificationSettings:
+      receiver: Arbeidsflate Slack Exceptions
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          query: |-
+            let dataset = exceptions
+            | where client_Type == "Browser";
+
+            dataset
+            | extend errorKey = coalesce(tostring(customDimensions.errorMessage), problemId)
+            | where errorKey !startswith "GraphQL Error: Request failed with status code 401"
+            | summarize
+                count = sum(itemCount),
+                impactedUsers = dcount(user_Id),
+                sampleSessionId = anyif(session_Id, isnotempty(session_Id)),
+                sampleEventId = anyif(itemId, isnotempty(itemId))
+              by errorKey
+            | where count > 0
+            | extend impactedUsers = tostring(impactedUsers),
+                     sampleSessionId = tostring(sampleSessionId),
+                     sampleEventId = tostring(sampleEventId)
+            | project count, errorKey, impactedUsers, sampleSessionId, sampleEventId
+            | order by count desc
+          resources:
+          - /subscriptions/e4926efc-0577-47b3-9c3d-757925630eca/resourceGroups/dp-fe-staging-rg/providers/Microsoft.Insights/components/dp-fe-staging-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+          workspace: ''
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: aen1759ocp4owb
+    title: Exceptions Test
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Exception
+      Env: Test
+      Product: Arbeidsflate
+    annotations:
+      Count: '{{ $values.A.Value }}'
+      appInsightsURL: https://portal.azure.com/#@ai-dev.no/resource/subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-fe-test-rg/providers/Microsoft.Insights/components/dp-fe-test-applicationInsights/searchV1
+    notificationSettings:
+      receiver: Arbeidsflate Slack Exceptions
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          query: |-
+            let dataset = exceptions
+            | where client_Type == "Browser";
+
+            dataset
+            | extend errorKey = coalesce(tostring(customDimensions.errorMessage), problemId)
+            | where errorKey !startswith "GraphQL Error: Request failed with status code 401"
+            | summarize
+                count = sum(itemCount),
+                impactedUsers = dcount(user_Id),
+                sampleSessionId = anyif(session_Id, isnotempty(session_Id)),
+                sampleEventId = anyif(itemId, isnotempty(itemId))
+              by errorKey
+            | where count > 0
+            | extend impactedUsers = tostring(impactedUsers),
+                     sampleSessionId = tostring(sampleSessionId),
+                     sampleEventId = tostring(sampleEventId)
+            | project count, errorKey, impactedUsers, sampleSessionId, sampleEventId
+            | order by count desc
+          resources:
+          - /subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-fe-test-rg/providers/Microsoft.Insights/components/dp-fe-test-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+          workspace: ''
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: aen177fz03z0gb
+    title: Exceptions YT01
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Exception
+      Env: YT01
+      Product: Arbeidsflate
+    annotations:
+      Count: '{{ $values.A.Value }}'
+      appInsightsURL: https://portal.azure.com/#@ai-dev.no/resource/subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-fe-yt01-rg/providers/Microsoft.Insights/components/dp-fe-yt01-applicationInsights/searchV1
+    notificationSettings:
+      receiver: Arbeidsflate Slack Exceptions
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          query: |-
+            let dataset = exceptions
+            | where client_Type == "Browser";
+
+            dataset
+            | extend errorKey = coalesce(tostring(customDimensions.errorMessage), problemId)
+            | where errorKey !startswith "GraphQL Error: Request failed with status code 401"
+            | summarize
+                count = sum(itemCount),
+                impactedUsers = dcount(user_Id),
+                sampleSessionId = anyif(session_Id, isnotempty(session_Id)),
+                sampleEventId = anyif(itemId, isnotempty(itemId))
+              by errorKey
+            | where count > 0
+            | extend impactedUsers = tostring(impactedUsers),
+                     sampleSessionId = tostring(sampleSessionId),
+                     sampleEventId = tostring(sampleEventId)
+            | project count, errorKey, impactedUsers, sampleSessionId, sampleEventId
+            | order by count desc
+          resources:
+          - /subscriptions/8a353de8-d81d-468d-a40d-f3574b6bb3f4/resourceGroups/dp-fe-yt01-rg/providers/Microsoft.Insights/components/dp-fe-yt01-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+          workspace: ''
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+  - uid: een17a7xktw5cb
+    title: Exceptions Prod
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Exception
+      Env: Prod
+      Product: Arbeidsflate
+    annotations:
+      Count: '{{ $values.A.Value }}'
+      appInsightsURL: https://portal.azure.com/#@ai-dev.no/resource/subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-fe-prod-rg/providers/Microsoft.Insights/components/dp-fe-prod-applicationInsights/searchV1
+    notificationSettings:
+      receiver: Arbeidsflate Slack Exceptions Prod
+    data:
+    - refId: A
+      queryType: Azure Log Analytics
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureLogAnalytics:
+          dashboardTime: true
+          query: |-
+            let dataset = exceptions
+            | where client_Type == "Browser"
+            | where outerMessage !in ("GraphQLClientError: GraphQL ClientError") and customDimensions.status != 401;
+
+            dataset
+            | extend errorKey = coalesce(tostring(customDimensions.errorMessage), problemId)
+            | where errorKey !startswith "GraphQL Error: Request failed with status code 401"
+            | where errorKey !startswith "Failed to fetch content: 401 Unauthorized"
+            | where errorKey !startswith "Failed to fetch content: 403 Forbidden"
+            | where errorKey !startswith "EventSource connection error"
+            | summarize
+                count = sum(itemCount),
+                impactedUsers = dcount(user_Id),
+                sampleSessionId = anyif(session_Id, isnotempty(session_Id)),
+                sampleEventId = anyif(itemId, isnotempty(itemId))
+              by errorKey
+            | where count > 0
+            | extend impactedUsers = tostring(impactedUsers),
+                     sampleSessionId = tostring(sampleSessionId),
+                     sampleEventId = tostring(sampleEventId)
+            | project count, errorKey, impactedUsers, sampleSessionId, sampleEventId
+            | order by count desc
+          resources:
+          - /subscriptions/c595f787-450d-4c57-84fa-abc5f95d5459/resourceGroups/dp-fe-prod-rg/providers/Microsoft.Insights/components/dp-fe-prod-applicationInsights
+          resultFormat: logs
+          timeColumn: timestamp
+          workspace: ''
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Log Analytics
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
