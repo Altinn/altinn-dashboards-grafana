@@ -1,0 +1,496 @@
+# Do not change a uid: a new uid creates a second rule, and the old one is deleted with the group.
+# 4 of 4 rules are paused. A paused rule is evaluated on the old company Grafana
+# instance and regenerated from it, so it is edited there. Setting isPaused to false moves the rule
+# here, and from then on it is edited in this file.
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaAlertRuleGroup
+metadata:
+  name: arbeidsflate-availability
+  namespace: grafana
+spec:
+  name: Availability
+  folderRef: external-grafana-arbeidsflate
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  interval: 1m
+  rules:
+  - uid: dewqsfdndzy0wb
+    title: Arbeidsflate Availability Prod
+    condition: C
+    for: 1m
+    noDataState: OK
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Availability
+      Env: Prod
+      Product: Arbeidsflate
+      Severity: Critical
+      og_priority: P1
+    annotations:
+      __dashboardUid__: beb91wtxa8pa8b
+      __panelId__: '50'
+      summary: '{{ index $labels "availabilityresult/name" }} is failing its availability test: the latest probe failed'
+    notificationSettings:
+      receiver: Arbeidsflate Availability Prod + Altinn Critical + Vakttelefon
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: microsoft.insights/components
+          dimensionFilters:
+          - dimension: availabilityResult/name
+            filters: []
+            operator: eq
+          metricName: availabilityResults/availabilityPercentage
+          metricNamespace: microsoft.insights/components
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Insights/components
+            region: norwayeast
+            resourceGroup: dp-fe-prod-rg
+            resourceName: dp-fe-prod-applicationInsights
+            subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: c595f787-450d-4c57-84fa-abc5f95d5459
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 1
+            type: lt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: avg
+          type: query
+        datasource:
+          name: Expression
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        settings:
+          mode: dropNN
+        type: reduce
+  - uid: fedn1svxye9z4a
+    title: Arbeidsflate Availability Test
+    condition: C
+    for: 1m
+    noDataState: OK
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Availability
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: beb91wtxa8pa8b
+      __panelId__: '50'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Availability
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: microsoft.insights/components
+          dimensionFilters:
+          - dimension: availabilityResult/name
+            filters: []
+            operator: eq
+          metricName: availabilityResults/availabilityPercentage
+          metricNamespace: microsoft.insights/components
+          region: norwayeast
+          resources:
+          - metricNamespace: microsoft.insights/components
+            region: norwayeast
+            resourceGroup: dp-fe-test-rg
+            resourceName: dp-fe-test-applicationInsights
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 2
+            type: lt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: avg
+          type: query
+        datasource:
+          name: Expression
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+  - uid: cedn40x0ei6m8e
+    title: Arbeidsflate Availability YT01
+    condition: C
+    for: 1m
+    noDataState: OK
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Availability
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: beb91wtxa8pa8b
+      __panelId__: '50'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Availability
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: microsoft.insights/components
+          dimensionFilters:
+          - dimension: availabilityResult/name
+            filters: []
+            operator: eq
+          metricName: availabilityResults/availabilityPercentage
+          metricNamespace: microsoft.insights/components
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Insights/components
+            region: norwayeast
+            resourceGroup: dp-fe-yt01-rg
+            resourceName: dp-fe-yt01-applicationInsights
+            subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: 8a353de8-d81d-468d-a40d-f3574b6bb3f4
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 1
+            type: lt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: avg
+          type: query
+        datasource:
+          name: Expression
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce
+  - uid: cedn48n9rsz5sa
+    title: Arbeidsflate Availability Staging
+    condition: C
+    for: 1m
+    noDataState: OK
+    execErrState: KeepLast
+    isPaused: true
+    labels:
+      AlertType: Availability
+      Product: Arbeidsflate
+    annotations:
+      __dashboardUid__: beb91wtxa8pa8b
+      __panelId__: '50'
+    notificationSettings:
+      receiver: Arbeidsflate Slack Availability
+    data:
+    - refId: A
+      queryType: Azure Monitor
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: azure-monitor-oob
+      model:
+        azureMonitor:
+          aggregation: Average
+          allowedTimeGrainsMs:
+          - 60000
+          - 300000
+          - 900000
+          - 1800000
+          - 3600000
+          - 21600000
+          - 43200000
+          - 86400000
+          customNamespace: microsoft.insights/components
+          dimensionFilters:
+          - dimension: availabilityResult/name
+            filters: []
+            operator: eq
+          metricName: availabilityResults/availabilityPercentage
+          metricNamespace: microsoft.insights/components
+          region: norwayeast
+          resources:
+          - metricNamespace: Microsoft.Insights/components
+            region: norwayeast
+            resourceGroup: dp-fe-staging-rg
+            resourceName: dp-fe-staging-applicationInsights
+            subscription: e4926efc-0577-47b3-9c3d-757925630eca
+          timeGrain: auto
+          top: '10'
+        datasource:
+          type: grafana-azure-monitor-datasource
+          uid: azure-monitor-oob
+        intervalMs: 1000
+        maxDataPoints: 43200
+        queryType: Azure Monitor
+        refId: A
+        subscription: e4926efc-0577-47b3-9c3d-757925630eca
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 1
+            type: lt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    - refId: B
+      queryType: ''
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params: []
+          reducer:
+            params: []
+            type: avg
+          type: query
+        datasource:
+          name: Expression
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        reducer: last
+        refId: B
+        type: reduce

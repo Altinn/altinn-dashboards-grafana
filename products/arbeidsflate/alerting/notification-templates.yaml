@@ -1,0 +1,32 @@
+# Slack message templates for the Arbeidsflate contact points.
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaNotificationTemplate
+metadata:
+  name: arbeidsflate-template-exceptions
+  namespace: grafana
+spec:
+  name: Arbeidsflate exceptions
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  template: |-
+    {{ define "arbeidsflate.slack.exceptions.title" -}}
+    {{ .CommonLabels.Env }} Exception alert(s): {{ len .Alerts }}
+    {{ end -}}
+
+    {{ define "arbeidsflate.slack.exceptions.body" -}}
+    See <{{ .CommonAnnotations.appInsightsURL }}|application insights> for more information. (copy eventId)
+    {{ range .Alerts -}}
+      {{ template "arbeidsflate.slack.exceptions.alert.summary_and_description" . -}}
+    {{ end -}}
+
+    {{ end -}}
+
+    {{ define "arbeidsflate.slack.exceptions.alert.summary_and_description" }}
+      ==================================
+      Error: {{ .Labels.errorKey }}
+      Count: {{ .Annotations.Count }}
+      Event ID: {{ .Labels.sampleEventId }}
+      URL: {{ .Annotations.appInsightsURL }}
+    {{ end -}}
