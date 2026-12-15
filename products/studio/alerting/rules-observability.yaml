@@ -545,14 +545,13 @@ spec:
               type: prometheus
               uid: altinn-studio-metrics
             editorMode: code
-            # Every long-running process of ours reports when it started, every 15 or 30 seconds: workloads that
-            # reported in the last day, but not in the last 2 minutes. Jobs are left out, since they stop by design.
+            # Jobs stop by design. The Workflow Engine has its own alerts for missing reports.
             expr: >-
               label_map(
                 label_move(
-                  group by ("deployment.environment.name", "k8s.cluster.name", "altinn.service_owner", "service.name") (present_over_time({"altinn.workload.start_time", "k8s.job.name"="", "deployment.environment.name"=~"prod|tt02"}[24h]))
+                  group by ("deployment.environment.name", "k8s.cluster.name", "altinn.service_owner", "service.name") (present_over_time({"altinn.workload.start_time", "k8s.job.name"="", "service.name"!="workflow-engine-app", "deployment.environment.name"=~"prod|tt02"}[24h]))
                   unless
-                  group by ("deployment.environment.name", "k8s.cluster.name", "altinn.service_owner", "service.name") (present_over_time({"altinn.workload.start_time", "k8s.job.name"="", "deployment.environment.name"=~"prod|tt02"}[2m])),
+                  group by ("deployment.environment.name", "k8s.cluster.name", "altinn.service_owner", "service.name") (present_over_time({"altinn.workload.start_time", "k8s.job.name"="", "service.name"!="workflow-engine-app", "deployment.environment.name"=~"prod|tt02"}[2m])),
                   "deployment.environment.name", "Env"
                 ),
                 "Env", "prod", "Prod", "tt02", "TT02"
