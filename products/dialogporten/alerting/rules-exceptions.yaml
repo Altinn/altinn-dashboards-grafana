@@ -1,5 +1,5 @@
 # Do not change a uid: a new uid creates a second rule, and the old one is deleted with the group.
-# 5 of 5 rules are paused. A paused rule is evaluated on the old company Grafana
+# 3 of 5 rules are paused. A paused rule is evaluated on the old company Grafana
 # instance and regenerated from it, so it is edited there. Setting isPaused to false moves the rule
 # here, and from then on it is edited in this file.
 ---
@@ -23,7 +23,7 @@ spec:
     keepFiringFor: 30m
     noDataState: OK
     execErrState: KeepLast
-    isPaused: true
+    isPaused: false
     labels:
       AlertType: Exception
       Env: Test
@@ -154,7 +154,7 @@ spec:
     keepFiringFor: 30m
     noDataState: OK
     execErrState: KeepLast
-    isPaused: true
+    isPaused: false
     labels:
       AlertType: Exception
       Env: YT01
