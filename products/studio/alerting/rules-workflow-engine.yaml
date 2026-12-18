@@ -1,4 +1,3 @@
-# The Workflow Engine in tt02 only: prod has no service owner but ttd on the engine yet.
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaAlertRuleGroup
 metadata:
@@ -10,18 +9,19 @@ spec:
   instanceSelector:
     matchLabels:
       dashboards: external-grafana
+  # VictoriaMetrics evaluates current data 30 seconds behind wall time. With the minute
+  # between evaluations, a new condition typically takes another 30 to 90 seconds to fire.
   interval: 1m
   rules:
+    # The original rule UIDs retain their TT02 suffix so Grafana updates them in place.
     - uid: studio-we-degraded-tt02
       title: Workflow Engine degraded
       condition: C
-      for: 2m
-      # An engine that stops reporting is studio-workload-not-reporting's to report.
+      for: 0s
       noDataState: OK
       execErrState: Error
       labels:
         AlertType: WorkflowEngine
-        Env: TT02
         Product: Studio
         Severity: Critical
       annotations:
@@ -39,8 +39,11 @@ spec:
         __panelId__: "112"
       notificationSettings:
         receiver: Studio Slack Critical
-        # The engine refuses or stalls work while this fires, so keep the default reminder.
-        repeat_interval: 4h
+        group_by: [alertname, grafana_folder, Env]
+        # Give Grafana time to group all owners from the same evaluation before the first post.
+        group_wait: 10s
+        group_interval: 1m
+        repeat_interval: 24h
       data:
         - refId: A
           relativeTimeRange:
@@ -55,8 +58,92 @@ spec:
             # Any process of the service owner's engine reporting the reason counts. last_over_time
             # over 1m, because an instant query keeps a stopped process's last value for 5 minutes.
             expr: >-
-              max by ("altinn.service_owner", "altinn.workflow_engine.reason") (
-                last_over_time({"altinn.workflow_engine.health.reason", "deployment.environment.name"="tt02"}[1m])
+              label_map(
+                label_move(
+                  max by ("deployment.environment.name", "altinn.service_owner", "altinn.workflow_engine.reason") (
+                    last_over_time({"altinn.workflow_engine.health.reason", "deployment.environment.name"=~"prod|tt02"}[1m])
+                  ),
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-we-degraded-10m
+      title: Workflow Engine degraded for 10 minutes
+      condition: C
+      for: 10m
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: WorkflowEngine
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'The Workflow Engine for {{ index $labels "altinn.service_owner" }} has been degraded for 10 minutes'
+        description: >-
+          Check Health and Why under Service Owners on the dashboard. A full queue prevents the engine
+          from accepting new workflows. A database outage prevents it from fetching work.
+        resolution: >-
+          The engine no longer reports degradation.
+        __dashboardUid__: altinn-studio-workflow-engine
+        __panelId__: "112"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        group_by: [alertname, grafana_folder, Env]
+        group_wait: 10s
+        group_interval: 1m
+        repeat_interval: 4h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            # Keep the timer running if the reason or the affected replica changes.
+            expr: >-
+              label_map(
+                label_move(
+                  max by ("deployment.environment.name", "altinn.service_owner") (
+                    last_over_time({"altinn.workflow_engine.health.reason", "deployment.environment.name"=~"prod|tt02"}[1m])
+                  ),
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
               )
             instant: true
             range: false
@@ -92,27 +179,28 @@ spec:
     - uid: studio-we-queue-nearly-full-tt02
       title: Workflow Engine queue nearly full
       condition: C
-      for: 5m
-      # An engine that stops reporting is studio-workload-not-reporting's to report.
+      for: 0s
       noDataState: OK
       execErrState: Error
       labels:
         AlertType: WorkflowEngine
-        Env: TT02
         Product: Studio
-        Severity: Warning
+        Severity: Critical
       annotations:
-        summary: 'The Workflow Engine queue for {{ index $labels "altinn.service_owner" }} is {{ humanizePercentage $values.A.Value }} full'
+        summary: 'The Workflow Engine queue for {{ index $labels "altinn.service_owner" }} is {{ with $values.A }}{{ humanizePercentage .Value }} full{{ else }}nearly full{{ end }}'
         description: >-
           Unfinished workflows fill more than 80 % of the backpressure threshold. At 100 % the
           engine refuses new workflows. Check whether workflows are failing, waiting or retrying
           instead of finishing.
         resolution: >-
-          The queue is below 80 % of the backpressure threshold.
+          The queue is at or below 80 % of the backpressure threshold.
         __dashboardUid__: altinn-studio-workflow-engine
         __panelId__: "112"
       notificationSettings:
         receiver: Studio Slack Critical
+        group_by: [alertname, grafana_folder, Env]
+        group_wait: 10s
+        group_interval: 1m
         repeat_interval: 4h
       data:
         - refId: A
@@ -130,12 +218,18 @@ spec:
             # count; dividing the maxima would mix them. A process that has not counted yet
             # reports 0 of 0, which gives no value.
             expr: >-
-              max by ("altinn.service_owner") (
-                last_over_time({"altinn.workflow_engine.slot.inbox.used", "deployment.environment.name"="tt02"}[1m])
-                / (
-                  last_over_time({"altinn.workflow_engine.slot.inbox.used", "deployment.environment.name"="tt02"}[1m])
-                  + last_over_time({"altinn.workflow_engine.slot.inbox.available", "deployment.environment.name"="tt02"}[1m])
-                )
+              label_map(
+                label_move(
+                  max by ("deployment.environment.name", "altinn.service_owner") (
+                    last_over_time({"altinn.workflow_engine.slot.inbox.used", "deployment.environment.name"=~"prod|tt02"}[1m])
+                    / (
+                      last_over_time({"altinn.workflow_engine.slot.inbox.used", "deployment.environment.name"=~"prod|tt02"}[1m])
+                      + last_over_time({"altinn.workflow_engine.slot.inbox.available", "deployment.environment.name"=~"prod|tt02"}[1m])
+                    )
+                  ),
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
               )
             instant: true
             range: false
@@ -151,6 +245,163 @@ spec:
             conditions:
               - evaluator:
                   params: [0.8]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    # Only expect engines seen in the last day. Some production clusters have no engine.
+    # The shortest lag is the time since any replica last reported. Measure both thresholds
+    # from that report so the first minute counts towards the ten.
+    - uid: studio-we-not-reporting
+      title: Workflow Engine not reporting
+      condition: C
+      for: 0s
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: WorkflowEngine
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'No Workflow Engine process for {{ index $labels "altinn.service_owner" }} has reported for over a minute'
+        description: >-
+          The engine normally reports every 15 seconds. Check its pods in {{ index $labels "k8s.cluster.name" }}.
+          If other workloads also stopped reporting, check the cluster and its telemetry collectors.
+        resolution: >-
+          A Workflow Engine process is reporting again.
+        __dashboardUid__: altinn-studio-workflow-engine
+        __panelId__: "112"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        group_by: [alertname, grafana_folder, Env]
+        group_wait: 10s
+        group_interval: 1m
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            expr: >-
+              label_map(
+                label_move(
+                  min by ("deployment.environment.name", "k8s.cluster.name", "altinn.service_owner") (
+                    lag({"altinn.workload.start_time", "service.name"="workflow-engine-app", "k8s.job.name"="", "deployment.environment.name"=~"prod|tt02"}[24h])
+                  ) >= bool 60,
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params: [C]
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+    - uid: studio-we-not-reporting-10m
+      title: Workflow Engine not reporting for 10 minutes
+      condition: C
+      for: 0s
+      noDataState: OK
+      execErrState: Error
+      labels:
+        AlertType: WorkflowEngine
+        Product: Studio
+        Severity: Critical
+      annotations:
+        summary: 'No Workflow Engine process for {{ index $labels "altinn.service_owner" }} has reported for over 10 minutes'
+        description: >-
+          Workflows may have stalled. Check the engine pods in {{ index $labels "k8s.cluster.name" }}.
+          If other workloads also stopped reporting, check the cluster and its telemetry collectors.
+        resolution: >-
+          A Workflow Engine process is reporting again.
+        __dashboardUid__: altinn-studio-workflow-engine
+        __panelId__: "112"
+      notificationSettings:
+        receiver: Studio Slack Critical
+        group_by: [alertname, grafana_folder, Env]
+        group_wait: 10s
+        group_interval: 1m
+        repeat_interval: 24h
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: altinn-studio-metrics
+          model:
+            datasource:
+              type: prometheus
+              uid: altinn-studio-metrics
+            editorMode: code
+            expr: >-
+              label_map(
+                label_move(
+                  min by ("deployment.environment.name", "k8s.cluster.name", "altinn.service_owner") (
+                    lag({"altinn.workload.start_time", "service.name"="workflow-engine-app", "k8s.job.name"="", "deployment.environment.name"=~"prod|tt02"}[24h])
+                  ) >= bool 600,
+                  "deployment.environment.name", "Env"
+                ),
+                "Env", "prod", "Prod", "tt02", "TT02"
+              )
+            instant: true
+            range: false
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: C
+          relativeTimeRange:
+            from: 300
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: [0]
                   type: gt
                 operator:
                   type: and
