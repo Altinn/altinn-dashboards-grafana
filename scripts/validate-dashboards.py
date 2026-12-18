@@ -18,7 +18,12 @@ public/ may target the public-grafana instance.
 Apps-cluster dashboards (apps-clusters/<folder>/*.json) are wired the same way in
 apps-clusters/kustomization.yaml and apps-clusters/dashboards.yaml, against the folders in
 apps-clusters/folders.yaml. The apps clusters apply that folder by path, so it must stay out of
-the repo-root kustomization, and its UIDs must be unique. Exits non-zero listing every problem.
+the repo-root kustomization, and its UIDs must be unique.
+
+Product folders (products/<product>/, except the platform-owned datasources/) are reviewed by
+the product team alone, so they may only hold dashboards, folders, alert rules, contact points
+and notification templates for the central instance, in namespace grafana and in the product's
+own folders. Exits non-zero listing every problem.
 """
 import os
 import sys
@@ -33,6 +38,14 @@ PUBLIC = os.path.join(ROOT, "public")
 APPS = os.path.join(ROOT, "apps-clusters")
 PUBLIC_INSTANCE = "public-grafana"
 PUBLIC_RESYNC = "1m"
+CENTRAL_SELECTOR = {"matchLabels": {"dashboards": "external-grafana"}}
+PRODUCT_KINDS = {"GrafanaFolder", "GrafanaDashboard", "GrafanaAlertRuleGroup",
+                 "GrafanaContactPoint", "GrafanaNotificationTemplate"}
+# Platform-owned paths inside a product folder (see CODEOWNERS).
+PLATFORM_DIRS = {"datasources"}
+PLATFORM_FILES = {"alerting/external-secret.yaml": {"ExternalSecret"}}
+KUSTOMIZATION_KEYS = {"apiVersion", "kind", "namespace", "resources",
+                      "configMapGenerator", "generatorOptions"}
 
 
 def load_all(path):
@@ -149,8 +162,96 @@ def product_hint(product):
     return _hint
 
 
+def check_product_kustomization(path, errors):
+    kust = load_all(path)[0]
+    where = rel(path)
+    for key in sorted(set(kust) - KUSTOMIZATION_KEYS):
+        errors.append(f"{where}: '{key}' is not allowed in a product kustomization.")
+    if kust.get("namespace", "grafana") != "grafana":
+        errors.append(f"{where}: namespace must be grafana.")
+    local = lambda f: isinstance(f, str) and "/" not in f and f not in (".", "..")
+    for res in kust.get("resources", []) or []:
+        if not local(res) or not os.path.isfile(os.path.join(os.path.dirname(path), res)):
+            errors.append(f"{where}: resource '{res}' must be a file in the same directory.")
+    for gen in kust.get("configMapGenerator", []) or []:
+        for key in sorted(set(gen) - {"name", "files"}):
+            errors.append(f"{where}: configMapGenerator '{gen.get('name')}': '{key}' is not allowed.")
+        for f in gen.get("files", []) or []:
+            if not local(f):
+                errors.append(f"{where}: configMapGenerator file '{f}' must be in the same directory.")
+    for key in sorted(set(kust.get("generatorOptions") or {}) - {"disableNameSuffixHash"}):
+        errors.append(f"{where}: generatorOptions '{key}' is not allowed.")
+
+
+def check_product(pdir, errors):
+    """Everything a product team can merge on its own review stays in its lane."""
+    product = os.path.basename(pdir)
+    prefix = f"external-grafana-{product}"
+    docs = []
+    for dirpath, dirnames, filenames in os.walk(pdir):
+        if dirpath == pdir:
+            dirnames[:] = [d for d in dirnames if d not in PLATFORM_DIRS]
+        for fname in filenames:
+            path = os.path.join(dirpath, fname)
+            sub = os.path.relpath(path, pdir).replace(os.sep, "/")
+            if os.path.islink(path):
+                errors.append(f"{rel(path)}: symlinks are not allowed in product folders.")
+                continue
+            if not fname.endswith((".yaml", ".yml")):
+                continue
+            if fname == "kustomization.yaml":
+                check_product_kustomization(path, errors)
+                continue
+            for doc in load_all(path):
+                docs.append((sub, path, doc))
+
+    own_folders = {d.get("metadata", {}).get("name")
+                   for _, _, d in docs if isinstance(d, dict) and d.get("kind") == "GrafanaFolder"}
+
+    for sub, path, doc in docs:
+        if not isinstance(doc, dict):
+            errors.append(f"{rel(path)}: not a Kubernetes object.")
+            continue
+        kind = doc.get("kind")
+        meta = doc.get("metadata") or {}
+        spec = doc.get("spec") or {}
+        what = f"{rel(path)}: {kind} '{meta.get('name')}'"
+        if kind not in PRODUCT_KINDS | PLATFORM_FILES.get(sub, set()):
+            errors.append(f"{what}: kind {kind} is not allowed in a product folder; ask the "
+                          f"platform team.")
+            continue
+        if meta.get("namespace") != "grafana":
+            errors.append(f"{what}: metadata.namespace must be grafana.")
+        if kind not in PRODUCT_KINDS:
+            continue
+        if spec.get("instanceSelector") != CENTRAL_SELECTOR:
+            errors.append(f"{what}: spec.instanceSelector must be exactly "
+                          f"matchLabels: {{dashboards: external-grafana}}.")
+        if spec.get("allowCrossNamespaceImport"):
+            errors.append(f"{what}: spec.allowCrossNamespaceImport is not allowed.")
+        if kind == "GrafanaFolder":
+            name = meta.get("name") or ""
+            if name != prefix and not name.startswith(prefix + "-"):
+                errors.append(f"{what}: folder name must be {prefix} or start with {prefix}-.")
+            if "parentFolderUID" in spec:
+                errors.append(f"{what}: use parentFolderRef, not parentFolderUID.")
+            if "parentFolderRef" in spec and spec["parentFolderRef"] not in own_folders:
+                errors.append(f"{what}: parentFolderRef '{spec['parentFolderRef']}' is not "
+                              f"one of this product's folders.")
+        elif kind in ("GrafanaDashboard", "GrafanaAlertRuleGroup"):
+            if "folderUID" in spec:
+                errors.append(f"{what}: use folderRef, not folderUID.")
+            if spec.get("folderRef") not in own_folders:
+                errors.append(f"{what}: folderRef '{spec.get('folderRef')}' is not one of "
+                              f"this product's folders ({', '.join(sorted(own_folders)) or 'none'}).")
+
+
 def main():
     errors = []
+    for pdir in sorted(glob.glob(os.path.join(PRODUCTS, "*"))):
+        if os.path.isdir(pdir):
+            check_product(pdir, errors)
+
     folders = known_folders()
     total = 0
 

@@ -46,7 +46,9 @@ with rules exported from the Grafana UI.
    `/products/<product>/    @Altinn/team-<product>` (keep the trailing slash).
 4. **Ask the platform team for a Slack webhook secret** if you want alert notifications (see
    [Alerts](#alerts)).
-5. **Validate locally, open a PR, merge.** CI runs the same checks.
+5. **Validate locally, open a PR, merge.** CI runs the same checks. Onboarding touches shared
+   files, so the platform team reviews it. After that, a PR that only changes your own
+   `products/<product>/` folder needs an approval from another member of your team.
 
 ## Dashboards
 

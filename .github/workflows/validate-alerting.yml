@@ -6,17 +6,7 @@ on:
   pull_request:
     # labeled/unlabeled re-run the immutable-fields job when `immutable-change-ack` changes.
     types: [opened, synchronize, reopened, labeled, unlabeled]
-    paths:
-      - "products/**"
-      - "platform/**"
-      - "dashboards/**"
-      - "apps-clusters/**"
-      - "public/**"
-      - "scripts/**"
-      - "schemas/**"
-      - "examples/**"
-      - "kustomization.yaml"
-      - ".github/workflows/validate-alerting.yml"
+    # No paths filter: these jobs are required checks, and a filtered-out run never reports.
   push:
     branches: [main]
     paths:
@@ -100,6 +90,10 @@ jobs:
     name: no immutable CR field changed
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v5
         with:
@@ -118,6 +112,8 @@ jobs:
         # The base branch stands in for what is live, since merging to main is the release.
         env:
           ACK: ${{ contains(github.event.pull_request.labels.*.name, 'immutable-change-ack') }}
+          PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 -m pip install --quiet pyyaml
@@ -140,7 +136,19 @@ jobs:
           if [ "$rc" -eq 0 ]; then
             exit 0
           elif [ "$rc" -eq 1 ] && [ "$ACK" = "true" ]; then
-            echo "::warning::Immutable fields change; acknowledged with the immutable-change-ack label. Delete the live objects after merging."
+            # Only the platform team (maintain or admin) may acknowledge: the live objects
+            # must be deleted on admin-prod-aks after merging, or every deploy stays blocked.
+            actor=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/events" \
+              --jq '.[] | select(.event == "labeled" and .label.name == "immutable-change-ack") | .actor.login' | tail -n 1)
+            role=none
+            if [ -n "$actor" ]; then
+              role=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$actor/permission" --jq .role_name || echo none)
+            fi
+            if [ "$role" != "maintain" ] && [ "$role" != "admin" ]; then
+              echo "::error::immutable-change-ack was added by $actor ($role); only a maintainer or admin can acknowledge an immutable change."
+              exit 1
+            fi
+            echo "::warning::Immutable fields change; acknowledged by $actor with the immutable-change-ack label. Delete the live objects after merging."
           else
             echo "::error::check-immutable-fields.py failed; see the log."
             exit 1
