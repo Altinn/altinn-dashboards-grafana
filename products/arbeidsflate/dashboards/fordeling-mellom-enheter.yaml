@@ -1,0 +1,14 @@
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: external-grafana-arbeidsflate-fordeling-mellom-enheter
+  namespace: grafana
+spec:
+  folderRef: external-grafana-arbeidsflate
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  configMapRef:
+    name: dashboard-arbeidsflate-fordeling-mellom-enheter
+    key: fordeling-mellom-enheter.json

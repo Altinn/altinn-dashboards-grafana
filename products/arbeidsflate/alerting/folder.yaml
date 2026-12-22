@@ -1,0 +1,12 @@
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaFolder
+metadata:
+  name: external-grafana-arbeidsflate
+  namespace: grafana
+spec:
+  title: Arbeidsflate
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  uid: feb9uoj9tvy80b

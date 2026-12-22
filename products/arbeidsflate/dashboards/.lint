@@ -1,0 +1,59 @@
+# dashboard-linter exclusions for the Arbeidsflate dashboards. CI lints each changed JSON with --strict.
+exclusions:
+  panel-datasource-rule:
+    reason: >-
+      Panels pin azure-monitor-oob or use the Azure Monitor-typed ${ds} variable, whose saved
+      default is azure-monitor-oob. A ${datasource} variable would save 'default'. See CLAUDE.md.
+    entries:
+      - dashboard: Application Gateway
+      - dashboard: Container Apps
+      - dashboard: Exceptions and failed requests
+      - dashboard: Fordeling mellom enheter
+      - dashboard: Overview
+      - dashboard: PostgreSQL Flexible Server
+      - dashboard: Redis
+  template-datasource-rule:
+    reason: >-
+      No variable named datasource; see panel-datasource-rule.
+    entries:
+      - dashboard: Application Gateway
+      - dashboard: Container Apps
+      - dashboard: Exceptions and failed requests
+      - dashboard: Fordeling mellom enheter
+      - dashboard: Overview
+      - dashboard: PostgreSQL Flexible Server
+      - dashboard: Redis
+  uneditable-dashboard:
+    reason: >-
+      Kept editable so a change can be tried in the Grafana UI before it goes into git. The
+      operator re-applies the JSON from git, so edits made in the UI do not last.
+    entries:
+      - dashboard: Application Gateway
+      - dashboard: Container Apps
+      - dashboard: Exceptions and failed requests
+      - dashboard: Fordeling mellom enheter
+      - dashboard: Overview
+      - dashboard: PostgreSQL Flexible Server
+      - dashboard: Redis
+  template-on-time-change-reload-rule:
+    reason: >-
+      Variables load with the dashboard, as on the company Grafana. They list Azure resources
+      (subscriptions, resource groups, resource names), which do not change with the time range.
+    entries:
+      - dashboard: Application Gateway
+      - dashboard: Container Apps
+      - dashboard: Exceptions and failed requests
+      - dashboard: Overview
+      - dashboard: PostgreSQL Flexible Server
+      - dashboard: Redis
+  panel-title-description-rule:
+    reason: >-
+      Ported from the company Grafana, where these panels have no description. Descriptions are
+      added when a dashboard is reworked.
+    entries:
+      - dashboard: Application Gateway
+      - dashboard: Container Apps
+      - dashboard: Exceptions and failed requests
+      - dashboard: Overview
+      - dashboard: PostgreSQL Flexible Server
+      - dashboard: Redis

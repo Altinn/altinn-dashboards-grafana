@@ -1,0 +1,14 @@
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: external-grafana-arbeidsflate-exceptions-and-failed-requests
+  namespace: grafana
+spec:
+  folderRef: external-grafana-arbeidsflate
+  instanceSelector:
+    matchLabels:
+      dashboards: external-grafana
+  configMapRef:
+    name: dashboard-arbeidsflate-exceptions-and-failed-requests
+    key: exceptions-and-failed-requests.json
