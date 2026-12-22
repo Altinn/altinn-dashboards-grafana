@@ -38,9 +38,11 @@
         "current": {
           "selected": true,
           "text": [
+            "tt02",
             "prod"
           ],
           "value": [
+            "tt02",
             "prod"
           ]
         },
@@ -745,7 +747,7 @@
       "id": 3,
       "type": "stat",
       "title": "Server errors",
-      "description": "Share of PDF requests that failed in pdf3 (5xx). Invalid requests from apps (4xx) are shown under Proxy responses by status code.",
+      "description": "Share of PDF requests that failed in pdf3 (5xx). Invalid requests from apps (4xx) are shown under Proxy responses by status code. One value per environment.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
@@ -758,8 +760,8 @@
       },
       "targets": [
         {
-          "expr": "(sum(increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"pdf3-proxy\", \"http.route\"=\"/pdf\", \"deployment.environment.name\"=~\"$env\", \"http.response.status_code\"=~\"5..\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)) or vector(0)) / sum(increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"pdf3-proxy\", \"http.route\"=\"/pdf\", \"deployment.environment.name\"=~\"$env\"}[$__rate_interval]) / ($__rate_interval_ms / 1000))",
-          "legendFormat": "__auto",
+          "expr": "(sum by (\"deployment.environment.name\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"pdf3-proxy\", \"http.route\"=\"/pdf\", \"deployment.environment.name\"=~\"$env\", \"http.response.status_code\"=~\"5..\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)) or 0 * sum by (\"deployment.environment.name\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"pdf3-proxy\", \"http.route\"=\"/pdf\", \"deployment.environment.name\"=~\"$env\"}[$__rate_interval]) / ($__rate_interval_ms / 1000))) / sum by (\"deployment.environment.name\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"pdf3-proxy\", \"http.route\"=\"/pdf\", \"deployment.environment.name\"=~\"$env\"}[$__rate_interval]) / ($__rate_interval_ms / 1000))",
+          "legendFormat": "{{deployment.environment.name}}",
           "datasource": {
             "type": "prometheus",
             "uid": "altinn-studio-metrics"
@@ -802,14 +804,14 @@
         },
         "colorMode": "value",
         "graphMode": "area",
-        "textMode": "value"
+        "textMode": "value_and_name"
       }
     },
     {
       "id": 4,
       "type": "stat",
       "title": "p95 latency",
-      "description": "95th percentile of the proxy's response time, including the retries when every worker is busy.",
+      "description": "95th percentile of the proxy's response time, including the retries when every worker is busy. One value per environment.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
@@ -822,8 +824,8 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (increase_pure({\"http.server.request.duration_bucket\", \"service.name\"=\"pdf3-proxy\", \"http.route\"=\"/pdf\", \"deployment.environment.name\"=~\"$env\"}[$__rate_interval])))",
-          "legendFormat": "__auto",
+          "expr": "histogram_quantile(0.95, sum by (\"deployment.environment.name\", le) (increase_pure({\"http.server.request.duration_bucket\", \"service.name\"=\"pdf3-proxy\", \"http.route\"=\"/pdf\", \"deployment.environment.name\"=~\"$env\"}[$__rate_interval])))",
+          "legendFormat": "{{deployment.environment.name}}",
           "datasource": {
             "type": "prometheus",
             "uid": "altinn-studio-metrics"
@@ -847,7 +849,7 @@
         },
         "colorMode": "value",
         "graphMode": "area",
-        "textMode": "value"
+        "textMode": "value_and_name"
       }
     },
     {
@@ -1068,7 +1070,7 @@
       "id": 22,
       "type": "stat",
       "title": "Relay failures",
-      "description": "Share of the relays' PDF requests that failed: 5xx and 429, apps retry the latter. A request the app gave up on (error.type client_dropped) is left out. Invalid requests (other 4xx) are under Relay responses by status code. The causes are in Relay failures by cause. Requires the relay error.type rollout.",
+      "description": "Share of the relays' PDF requests that failed: 5xx and 429, apps retry the latter. A request the app gave up on (error.type client_dropped) is left out. Invalid requests (other 4xx) are under Relay responses by status code. The causes are in Relay failures by cause. Requires the relay error.type rollout. One value per environment.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
@@ -1081,8 +1083,8 @@
       },
       "targets": [
         {
-          "expr": "(sum(increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"pdf3-relay\", \"http.route\"=\"/pdf\", \"deployment.environment.name\"=~\"$env\", \"http.response.status_code\"=~\"5..|429\", \"error.type\"!=\"client_dropped\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)) or vector(0)) / sum(increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"pdf3-relay\", \"http.route\"=\"/pdf\", \"deployment.environment.name\"=~\"$env\"}[$__rate_interval]) / ($__rate_interval_ms / 1000))",
-          "legendFormat": "__auto",
+          "expr": "(sum by (\"deployment.environment.name\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"pdf3-relay\", \"http.route\"=\"/pdf\", \"deployment.environment.name\"=~\"$env\", \"http.response.status_code\"=~\"5..|429\", \"error.type\"!=\"client_dropped\"}[$__rate_interval]) / ($__rate_interval_ms / 1000)) or 0 * sum by (\"deployment.environment.name\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"pdf3-relay\", \"http.route\"=\"/pdf\", \"deployment.environment.name\"=~\"$env\"}[$__rate_interval]) / ($__rate_interval_ms / 1000))) / sum by (\"deployment.environment.name\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"pdf3-relay\", \"http.route\"=\"/pdf\", \"deployment.environment.name\"=~\"$env\"}[$__rate_interval]) / ($__rate_interval_ms / 1000))",
+          "legendFormat": "{{deployment.environment.name}}",
           "datasource": {
             "type": "prometheus",
             "uid": "altinn-studio-metrics"
@@ -1125,14 +1127,14 @@
         },
         "colorMode": "value",
         "graphMode": "area",
-        "textMode": "value"
+        "textMode": "value_and_name"
       }
     },
     {
       "id": 23,
       "type": "stat",
       "title": "Relay p95 latency",
-      "description": "95th percentile of the time the relays take to answer a PDF request that succeeded. It includes the shared pdf3.",
+      "description": "95th percentile of the time the relays take to answer a PDF request that succeeded. It includes the shared pdf3. One value per environment.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
@@ -1145,8 +1147,8 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (increase_pure({\"http.server.request.duration_bucket\", \"service.name\"=\"pdf3-relay\", \"http.route\"=\"/pdf\", \"deployment.environment.name\"=~\"$env\", \"http.response.status_code\"=\"200\"}[$__rate_interval])))",
-          "legendFormat": "__auto",
+          "expr": "histogram_quantile(0.95, sum by (\"deployment.environment.name\", le) (increase_pure({\"http.server.request.duration_bucket\", \"service.name\"=\"pdf3-relay\", \"http.route\"=\"/pdf\", \"deployment.environment.name\"=~\"$env\", \"http.response.status_code\"=\"200\"}[$__rate_interval])))",
+          "legendFormat": "{{deployment.environment.name}}",
           "datasource": {
             "type": "prometheus",
             "uid": "altinn-studio-metrics"
@@ -1170,7 +1172,7 @@
         },
         "colorMode": "value",
         "graphMode": "area",
-        "textMode": "value"
+        "textMode": "value_and_name"
       }
     },
     {

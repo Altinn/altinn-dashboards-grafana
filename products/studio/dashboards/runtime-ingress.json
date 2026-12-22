@@ -65,9 +65,11 @@
         "current": {
           "selected": true,
           "text": [
+            "tt02",
             "prod"
           ],
           "value": [
+            "tt02",
             "prod"
           ]
         },
@@ -216,7 +218,7 @@
       "id": 2,
       "type": "stat",
       "title": "Server errors (5xx)",
-      "description": "Requests Traefik answered with a 5xx in the time range, whether the app returned it or Traefik did, such as a 503 when the app has no ready pod.",
+      "description": "Requests Traefik answered with a 5xx in the time range, whether the app returned it or Traefik did, such as a 503 when the app has no ready pod. One value per environment.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
@@ -234,9 +236,10 @@
             "uid": "altinn-studio-metrics"
           },
           "refId": "A",
-          "expr": "sum (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"traefik\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\", \"http.response.status_code\"=~\"5..\"}[$__range]))",
+          "expr": "sort_by_label(sum by (\"deployment.environment.name\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"traefik\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\", \"http.response.status_code\"=~\"5..\"}[$__range])) or 0 * sum by (\"deployment.environment.name\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"traefik\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\"}[$__range])), \"deployment.environment.name\")",
           "instant": true,
-          "range": false
+          "range": false,
+          "legendFormat": "{{deployment.environment.name}}"
         }
       ],
       "options": {
@@ -250,9 +253,9 @@
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "auto",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "orientation": "auto",
-        "wideLayout": true,
+        "wideLayout": false,
         "showPercentChange": false
       },
       "fieldConfig": {
@@ -346,7 +349,7 @@
       "id": 4,
       "type": "stat",
       "title": "Requests over 1 s",
-      "description": "Requests that took longer than 1 s in Traefik in the time range, from when Traefik received the request until it sent the response.",
+      "description": "Requests that took longer than 1 s in Traefik in the time range, from when Traefik received the request until it sent the response. One value per environment.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
@@ -364,9 +367,10 @@
             "uid": "altinn-studio-metrics"
           },
           "refId": "A",
-          "expr": "(sum (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"traefik\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\"}[$__range])) - sum (increase_pure({\"http.server.request.duration_bucket\", \"service.name\"=\"traefik\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\", \"le\"=\"1\"}[$__range])))",
+          "expr": "(sum by (\"deployment.environment.name\") (increase_pure({\"http.server.request.duration_count\", \"service.name\"=\"traefik\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\"}[$__range])) - sum by (\"deployment.environment.name\") (increase_pure({\"http.server.request.duration_bucket\", \"service.name\"=\"traefik\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\", \"le\"=\"1\"}[$__range])))",
           "instant": true,
-          "range": false
+          "range": false,
+          "legendFormat": "{{deployment.environment.name}}"
         }
       ],
       "options": {
@@ -380,9 +384,9 @@
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "auto",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "orientation": "auto",
-        "wideLayout": true,
+        "wideLayout": false,
         "showPercentChange": false
       },
       "fieldConfig": {
@@ -409,7 +413,7 @@
       "id": 5,
       "type": "stat",
       "title": "p95 latency",
-      "description": "95th percentile of the time Traefik took to answer, over the time range, interpolated within Traefik's histogram buckets (0.5, 0.75, 1, 2.5 s and so on).",
+      "description": "95th percentile of the time Traefik took to answer, over the time range, interpolated within Traefik's histogram buckets (0.5, 0.75, 1, 2.5 s and so on). One value per environment.",
       "datasource": {
         "type": "prometheus",
         "uid": "altinn-studio-metrics"
@@ -427,9 +431,10 @@
             "uid": "altinn-studio-metrics"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le) (increase_pure({\"http.server.request.duration_bucket\", \"service.name\"=\"traefik\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\"}[$__range])))",
+          "expr": "histogram_quantile(0.95, sum by (\"deployment.environment.name\", le) (increase_pure({\"http.server.request.duration_bucket\", \"service.name\"=\"traefik\", \"deployment.environment.name\"=~\"$env\", \"altinn.service_owner\"=~\"$service_owner\"}[$__range])))",
           "instant": true,
-          "range": false
+          "range": false,
+          "legendFormat": "{{deployment.environment.name}}"
         }
       ],
       "options": {
@@ -443,9 +448,9 @@
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "auto",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "orientation": "auto",
-        "wideLayout": true,
+        "wideLayout": false,
         "showPercentChange": false
       },
       "fieldConfig": {
