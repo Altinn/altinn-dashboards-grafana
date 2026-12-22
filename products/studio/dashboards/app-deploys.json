@@ -86,10 +86,10 @@
         "current": {
           "selected": true,
           "text": [
-            "All"
+            "prod"
           ],
           "value": [
-            "$__all"
+            "prod"
           ]
         }
       },
@@ -116,10 +116,12 @@
         "current": {
           "selected": true,
           "text": [
-            "All"
+            "tt02",
+            "prod"
           ],
           "value": [
-            "$__all"
+            "tt02",
+            "prod"
           ]
         }
       },

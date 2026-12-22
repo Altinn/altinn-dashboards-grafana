@@ -60,10 +60,12 @@
         "current": {
           "selected": true,
           "text": [
-            "tt02"
+            "tt02",
+            "prod"
           ],
           "value": [
-            "tt02"
+            "tt02",
+            "prod"
           ]
         },
         "sort": 1
