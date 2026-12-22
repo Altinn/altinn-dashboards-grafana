@@ -90,6 +90,7 @@ machinery.**
 | Routing | per-rule `notificationSettings.receiver: "<human contact-point name>"` (Option A) |
 | Rule `for` | **required by the CRD** on every rule. UI export omits it → add `for: 0s` |
 | Rule `uid` | stable + explicit per rule. **Reuse on edit, never regenerate** (regenerating duplicates the rule in Grafana) |
+| Review | a product team approves its own `products/<product>/` alone (code owner review). Platform owns `datasources/`, `alerting/external-secret.yaml`, the root `kustomization.yaml`, `CODEOWNERS` and `.github/`, so `scripts/validate-dashboards.py` keeps the rest of a product folder to Grafana folders, dashboards, alert rules, contact points and notification templates in namespace `grafana`, selector `external-grafana`, inside the product's own `external-grafana-<product>[-*]` folders, with plain local kustomizations. Widen that guard and CODEOWNERS together |
 
 ## The Slack-webhook secret flow
 
@@ -464,6 +465,6 @@ python3 scripts/check-immutable-fields.py /tmp/base.yaml /tmp/head.yaml
   `studio-observability` to another folder and blocked deploys from 2026-10-15 14:33 until
   2026-10-16 09:38. The `no immutable CR field changed` CI job
   (`scripts/check-immutable-fields.py`) compares the PR's `kustomize build .` with the base
-  branch's, using the transition rules in `schemas/`. If the change is intended, add the
-  `immutable-change-ack` label. After merging, delete each listed object on admin-prod-aks and
+  branch's, using the transition rules in `schemas/`. If the change is intended, a maintainer
+  or admin adds the `immutable-change-ack` label (the job rejects the label from anyone else). After merging, delete each listed object on admin-prod-aks and
   reconcile `grafana-central-grafana-content`; Flux recreates it. Keep the rule UIDs.

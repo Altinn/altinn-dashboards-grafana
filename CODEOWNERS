@@ -17,3 +17,10 @@
 # Everything here is published on the internet (dashboards.altinn.cloud).
 /public/                   @Altinn/team-platform
 /scripts/build-public-dashboards.py  @Altinn/team-platform
+
+# Shared files inside or around product folders stay with platform, so a product team's
+# own approval only ever covers its own dashboards and alerts.
+/products/*/alerting/external-secret.yaml  @Altinn/team-platform
+/kustomization.yaml                        @Altinn/team-platform
+/CODEOWNERS                                @Altinn/team-platform
+/.github/                                  @Altinn/team-platform
